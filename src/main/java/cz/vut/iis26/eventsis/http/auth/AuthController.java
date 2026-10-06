@@ -1,4 +1,4 @@
-package cz.vut.iis26.eventsis.presentation.http.auth;
+package cz.vut.iis26.eventsis.http.auth;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;

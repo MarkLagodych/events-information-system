@@ -1,4 +1,4 @@
-package cz.vut.iis26.eventsis.presentation.http.healthcheck;
+package cz.vut.iis26.eventsis.http.healthcheck;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
