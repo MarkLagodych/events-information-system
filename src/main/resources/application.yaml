@@ -1,0 +1,6 @@
+spring:
+  application:
+    name: EventsIS
+
+jwt:
+  secret: ${JWT_SECRET}
