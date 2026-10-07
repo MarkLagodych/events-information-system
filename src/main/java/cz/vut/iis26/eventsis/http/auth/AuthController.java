@@ -12,7 +12,9 @@ public class AuthController {
 
     @PostMapping("/auth/register")
     @ResponseStatus(HttpStatus.CREATED)
-    public void register() {
+    public void register(
+
+    ) {
         // TODO
     }
 
