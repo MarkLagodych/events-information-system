@@ -18,19 +18,18 @@ repositories {
 }
 
 dependencies {
-    // Spring Web
 	implementation("org.springframework.boot:spring-boot-starter-webmvc")
-
-    // Spring Security
     implementation("org.springframework.security:spring-security-config")
     implementation("org.springframework.security:spring-security-oauth2-resource-server")
     implementation("org.springframework.security:spring-security-oauth2-jose")
-
-    // Dev tools
+    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+    implementation("org.springframework.boot:spring-boot-starter-validation")
     // TODO: later may be deleted
     implementation("org.springframework.boot:spring-boot-devtools")
 
     compileOnly("org.projectlombok:lombok")
+    runtimeOnly("org.postgresql:postgresql")
+
 	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
 	testRuntimeOnly ("org.junit.platform:junit-platform-launcher")
     testAnnotationProcessor ("org.projectlombok:lombok")
