@@ -2,6 +2,7 @@ plugins {
 	java
 	id("org.springframework.boot") version "4.1.1"
 	id("io.spring.dependency-management") version "1.1.7"
+    id("com.diffplug.spotless") version "8.10.1"
 }
 
 group = "cz.vut.iis26"
@@ -11,6 +12,12 @@ java {
 	toolchain {
 		languageVersion = JavaLanguageVersion.of(25)
 	}
+}
+
+spotless {
+    java {
+        googleJavaFormat().aosp() // Google/Android style
+    }
 }
 
 repositories {
