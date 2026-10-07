@@ -1,0 +1,14 @@
+package cz.vut.iis26.eventsis.persistence.user;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.UUID;
+
+@Repository
+public interface UserJpaRepository extends JpaRepository<UserEntity, UUID> {
+
+    boolean existsByLogin(String login);
+
+    boolean existsByEmail(String email);
+}
