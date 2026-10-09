@@ -2,11 +2,13 @@ package cz.vut.iis26.eventsis.persistence.user;
 
 import cz.vut.iis26.eventsis.domain.shared.enums.UserRole;
 import jakarta.persistence.*;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.util.Objects;
 import java.util.UUID;
 
+@Getter
 @Entity
 @NoArgsConstructor
 public class UserEntity {

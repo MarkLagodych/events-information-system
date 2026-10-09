@@ -1,6 +1,7 @@
 package cz.vut.iis26.eventsis.persistence.user;
 
 import cz.vut.iis26.eventsis.domain.auth.AuthRepository;
+import cz.vut.iis26.eventsis.domain.auth.AuthenticatedUserModel;
 import cz.vut.iis26.eventsis.domain.auth.RegisterUserRepositoryArgs;
 import org.springframework.stereotype.Component;
 
@@ -19,11 +20,15 @@ public class AuthMapperRepositoryAdapter implements AuthRepository {
     }
 
     @Override
-    public String save(RegisterUserRepositoryArgs args) {
-        // TODO: should jwt creation be here or in domain layer?
-        UserEntity entity = repository.save(mapper.fromRegisterArgs(args));
+    public AuthenticatedUserModel save(RegisterUserRepositoryArgs args) {
+        UserEntity entity = mapper.fromRegisterArgs(args);
+        if (entity == null) {
+            throw new IllegalArgumentException(
+                "Invalid user values."
+            );
+        }
 
-        return "";
+        return mapper.toAuthModel(repository.save(entity));
     }
 
     @Override

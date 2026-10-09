@@ -11,15 +11,18 @@ public class AuthService {
     private final AuthRepository repository;
     private final AuthDomainMapper mapper;
     private final PasswordEncoder passwordEncoder;
+    private final TokenGenerator tokenGenerator;
 
     public AuthService(
         AuthRepository repository,
         AuthDomainMapper mapper,
-        PasswordEncoder passwordEncoder
+        PasswordEncoder passwordEncoder,
+        TokenGenerator tokenGenerator
     ) {
         this.repository = repository;
         this.mapper = mapper;
         this.passwordEncoder = passwordEncoder;
+        this.tokenGenerator = tokenGenerator;
     }
 
     public String register(RegisterUserArgs args) {
@@ -43,6 +46,8 @@ public class AuthService {
             UserRole.USER
         );
 
-        return repository.save(newUser);
+        AuthenticatedUserModel user = repository.save(newUser);
+
+        return tokenGenerator.generate(user);
     }
 }
