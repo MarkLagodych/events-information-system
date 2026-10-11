@@ -4,6 +4,7 @@ import cz.vut.iis26.eventsis.domain.shared.enums.UserRole;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.IllegalFieldValueException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AuthService {
@@ -25,6 +26,7 @@ public class AuthService {
         this.tokenGenerator = tokenGenerator;
     }
 
+    @Transactional
     public String register(RegisterUserArgs args) {
         if (repository.existsByLogin(args.getLogin())) {
             throw new IllegalFieldValueException(
