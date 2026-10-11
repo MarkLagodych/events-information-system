@@ -1,5 +1,6 @@
 package cz.vut.iis26.eventsis.domain.auth;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
@@ -11,6 +12,9 @@ import java.time.Instant;
 
 @Component
 public class TokenGenerator {
+
+    @Value("${jwt.issuer}")
+    private String issuer;
 
     private final JwtEncoder jwtEncoder;
 
@@ -25,6 +29,7 @@ public class TokenGenerator {
 
         JwtClaimsSet jwtClaimsSet = JwtClaimsSet
             .builder()
+            .issuer(issuer)
             .subject(user.getId().toString())
             .issuedAt(now)
             .expiresAt(now.plusSeconds(3600))
