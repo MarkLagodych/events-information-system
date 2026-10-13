@@ -1,8 +1,13 @@
 package cz.vut.iis26.eventsis.domain.shared.exceptions;
 
-public class IllegalFieldValueException extends RuntimeException {
+import cz.vut.iis26.eventsis.domain.shared.enums.HttpErrorResponseStatusCode;
+
+public class IllegalFieldValueException extends DomainException {
 
     public IllegalFieldValueException(String message) {
-        super(message);
+        super(
+            message,
+            HttpErrorResponseStatusCode.BAD_REQUEST
+        );
     }
 }

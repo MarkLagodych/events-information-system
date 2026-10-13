@@ -2,6 +2,7 @@ package cz.vut.iis26.eventsis.http.auth;
 
 import cz.vut.iis26.eventsis.domain.auth.AuthService;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalCreatedDto;
+import cz.vut.iis26.eventsis.http.shared.dtos.GlobalOkDto;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -39,7 +40,16 @@ public class AuthController {
 
     @PostMapping("/auth/login")
     @ResponseStatus(HttpStatus.OK)
-    public void login() {
-        // TODO
+    public GlobalOkDto login(
+        @Valid @RequestBody LoginUserDto dto,
+        HttpServletRequest request
+    ) {
+        String token = service.login(mapper.toLoginArgs(dto));
+
+        return new GlobalOkDto(
+            "Login successful",
+            token,
+            request.getRequestURI()
+        );
     }
 }

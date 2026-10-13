@@ -52,4 +52,11 @@ public class AuthService {
 
         return tokenGenerator.generate(user);
     }
+
+    @Transactional
+    public String login(LoginUserArgs args) {
+        // TODO
+
+        return null;
+    }
 }
