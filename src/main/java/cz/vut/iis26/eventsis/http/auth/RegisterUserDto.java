@@ -10,11 +10,11 @@ import lombok.Getter;
 public class RegisterUserDto {
 
     @NotBlank
-    private final String login;
-
-    @NotBlank
     @Email
     private final String email;
+
+    @NotBlank
+    private final String login;
 
     @NotBlank
     private final String password;

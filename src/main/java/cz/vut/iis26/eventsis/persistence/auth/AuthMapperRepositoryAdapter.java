@@ -36,6 +36,13 @@ public class AuthMapperRepositoryAdapter implements AuthRepository {
     }
 
     @Override
+    public Optional<AuthenticatedUserModel> findByEmail(String email) {
+        return repository
+            .findByEmail(email)
+            .map(mapper::toAuthModel);
+    }
+
+    @Override
     public Optional<AuthenticatedUserModel> findByLogin(String login) {
         return repository
             .findByLogin(login)
@@ -43,12 +50,12 @@ public class AuthMapperRepositoryAdapter implements AuthRepository {
     }
 
     @Override
-    public boolean existsByLogin(String login) {
-        return repository.existsByLogin(login);
+    public boolean existsByEmail(String email) {
+        return repository.existsByEmail(email);
     }
 
     @Override
-    public boolean existsByEmail(String email) {
-        return repository.existsByEmail(email);
+    public boolean existsByLogin(String login) {
+        return repository.existsByLogin(login);
     }
 }

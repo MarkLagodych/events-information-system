@@ -6,9 +6,11 @@ public interface AuthRepository {
 
     AuthenticatedUserModel save(RegisterUserRepositoryArgs args);
 
+    Optional<AuthenticatedUserModel> findByEmail(String email);
+
     Optional<AuthenticatedUserModel> findByLogin(String login);
 
-    boolean existsByLogin(String login);
-
     boolean existsByEmail(String email);
+
+    boolean existsByLogin(String login);
 }

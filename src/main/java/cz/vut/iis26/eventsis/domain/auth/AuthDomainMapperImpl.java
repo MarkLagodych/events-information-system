@@ -13,8 +13,8 @@ public class AuthDomainMapperImpl implements AuthDomainMapper {
         UserRole role
     ) {
         return new RegisterUserRepositoryArgs(
-            args.getLogin(),
             args.getEmail(),
+            args.getLogin(),
             passwordHash,
             role
         );

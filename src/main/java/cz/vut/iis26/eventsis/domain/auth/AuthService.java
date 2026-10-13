@@ -57,32 +57,60 @@ public class AuthService {
 
     @Transactional(readOnly = true)
     public String login(LoginUserArgs args) {
-        if (
-            args.getLogin().isBlank()
-            || args.getPassword().isBlank()
-        ) {
-            throw new IllegalFieldValueException("Invalid login or password.");
+        if (args.getPassword().isBlank()) {
+            throw new IllegalFieldValueException("Invalid credentials.");
         }
 
-        AuthenticatedUserModel user = repository
-            .findByLogin(args.getLogin())
-            .orElseThrow(() -> new EntityNotFoundException(
-                "User with login: '"
-                + args.getLogin()
-                + "' was not found."
-            ));
+        if (!args.getEmail().isBlank()) {
+            AuthenticatedUserModel user = repository
+                .findByEmail(args.getEmail())
+                .orElseThrow(
+                    () -> new EntityNotFoundException(
+                        "User with email: '"
+                            + args.getEmail()
+                            + "' was not found."
+                    )
+                );
 
-        boolean passwordMatches = passwordEncoder.matches(
-            args.getPassword(),
-            user.getHashedPassword()
-        );
-
-        if (!passwordMatches || !user.isActive()) {
-            throw new AccessDeniedException(
-                "Invalid login or password."
+            boolean passwordMatches = passwordEncoder.matches(
+                args.getPassword(),
+                user.getHashedPassword()
             );
+
+            if (!passwordMatches || !user.isActive()) {
+                throw new AccessDeniedException(
+                    "Invalid email or password."
+                );
+            }
+
+            return tokenGenerator.generate(user);
+        } else if (!args.getLogin().isBlank()) {
+            AuthenticatedUserModel user = repository
+                .findByLogin(args.getLogin())
+                .orElseThrow(
+                    () -> new EntityNotFoundException(
+                        "User with login: '"
+                            + args.getLogin()
+                            + "' was not found."
+                    )
+                );
+
+            boolean passwordMatches = passwordEncoder.matches(
+                args.getPassword(),
+                user.getHashedPassword()
+            );
+
+            if (!passwordMatches || !user.isActive()) {
+                throw new AccessDeniedException(
+                    "Invalid login or password."
+                );
+            }
+
+            return tokenGenerator.generate(user);
         }
 
-        return tokenGenerator.generate(user);
+        throw new IllegalFieldValueException(
+            "Incorrect credentials. Either email or login needs to be present."
+        );
     }
 }

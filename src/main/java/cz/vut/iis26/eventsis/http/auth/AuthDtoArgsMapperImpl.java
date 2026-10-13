@@ -10,8 +10,8 @@ public class AuthDtoArgsMapperImpl implements AuthDtoArgsMapper {
     @Override
     public RegisterUserArgs toRegisterArgs(RegisterUserDto dto) {
         return new RegisterUserArgs(
-            dto.getLogin(),
             dto.getEmail(),
+            dto.getLogin(),
             dto.getPassword()
         );
     }
@@ -19,6 +19,7 @@ public class AuthDtoArgsMapperImpl implements AuthDtoArgsMapper {
     @Override
     public LoginUserArgs toLoginArgs(LoginUserDto dto) {
         return new LoginUserArgs(
+            dto.getEmail(),
             dto.getLogin(),
             dto.getPassword()
         );
