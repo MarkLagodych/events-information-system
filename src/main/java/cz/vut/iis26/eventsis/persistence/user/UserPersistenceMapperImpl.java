@@ -24,7 +24,8 @@ public class UserPersistenceMapperImpl implements UserPersistenceMapper {
             entity.getLogin(),
             entity.getEmail(),
             entity.getPasswordHash(),
-            entity.getRole()
+            entity.getRole(),
+            entity.isActive()
         );
     }
 }

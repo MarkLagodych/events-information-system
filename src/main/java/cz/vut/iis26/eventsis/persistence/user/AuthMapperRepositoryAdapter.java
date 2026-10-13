@@ -5,6 +5,8 @@ import cz.vut.iis26.eventsis.domain.auth.AuthenticatedUserModel;
 import cz.vut.iis26.eventsis.domain.auth.RegisterUserRepositoryArgs;
 import org.springframework.stereotype.Component;
 
+import java.util.Optional;
+
 @Component
 public class AuthMapperRepositoryAdapter implements AuthRepository {
 
@@ -29,6 +31,13 @@ public class AuthMapperRepositoryAdapter implements AuthRepository {
         }
 
         return mapper.toAuthModel(repository.save(entity));
+    }
+
+    @Override
+    public Optional<AuthenticatedUserModel> findByLogin(String login) {
+        return repository
+            .findByLogin(login)
+            .map(mapper::toAuthModel);
     }
 
     @Override

@@ -15,4 +15,5 @@ public class AuthenticatedUserModel {
     private final String email;
     private final String hashedPassword;
     private final UserRole role;
+    private final boolean active;
 }
