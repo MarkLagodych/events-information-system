@@ -34,8 +34,8 @@ public class UserEntity {
     private boolean active = true;
 
     public UserEntity(
-        String login,
         String email,
+        String login,
         String passwordHash,
         UserRole role
     ) {
@@ -50,15 +50,23 @@ public class UserEntity {
     }
 
     public void changeEmail(String email) {
-        this.email = email;
+        this.email = Objects.requireNonNull(email,
+            "'email' cannot be null.");
     }
 
     public void changeLogin(String login) {
-        this.login = login;
+        this.login = Objects.requireNonNull(login,
+            "'login' cannot be null.");
     }
 
     public void changePasswordHash(String passwordHash) {
-        this.passwordHash = passwordHash;
+        this.passwordHash = Objects.requireNonNull(passwordHash,
+            "'passwordHash' cannot be null.");
+    }
+
+    public void changeRole(UserRole role) {
+        this.role = Objects.requireNonNull(role,
+            "'role' cannot be null.");
     }
 
     public void changeActive() {

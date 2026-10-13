@@ -50,7 +50,7 @@ public class AuthService {
             UserRole.USER
         );
 
-        UserModel user = repository.save(newUser);
+        AuthenticatedUserModel user = repository.save(newUser);
 
         return tokenGenerator.generate(user);
     }
@@ -64,7 +64,7 @@ public class AuthService {
             throw new IllegalFieldValueException("Invalid login or password.");
         }
 
-        UserModel userModel = repository
+        AuthenticatedUserModel user = repository
             .findByLogin(args.getLogin())
             .orElseThrow(() -> new EntityNotFoundException(
                 "User with login: '"
@@ -74,15 +74,15 @@ public class AuthService {
 
         boolean passwordMatches = passwordEncoder.matches(
             args.getPassword(),
-            userModel.getHashedPassword()
+            user.getHashedPassword()
         );
 
-        if (!passwordMatches || !userModel.isActive()) {
+        if (!passwordMatches || !user.isActive()) {
             throw new AccessDeniedException(
                 "Invalid login or password."
             );
         }
 
-        return tokenGenerator.generate(userModel);
+        return tokenGenerator.generate(user);
     }
 }

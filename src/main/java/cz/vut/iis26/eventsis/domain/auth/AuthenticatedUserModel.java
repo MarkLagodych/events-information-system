@@ -8,11 +8,11 @@ import java.util.UUID;
 
 @Getter
 @AllArgsConstructor
-public class UserModel {
+public class AuthenticatedUserModel {
 
     private final UUID id;
-    private final String login;
     private final String email;
+    private final String login;
     private final String hashedPassword;
     private final UserRole role;
     private final boolean active;

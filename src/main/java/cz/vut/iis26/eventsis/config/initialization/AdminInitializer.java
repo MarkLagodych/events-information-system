@@ -15,22 +15,22 @@ import org.springframework.stereotype.Component;
 )
 public class AdminInitializer implements ApplicationRunner {
 
-    private final String login;
     private final String email;
+    private final String login;
     private final String password;
 
     private final AdminBootstrapService service;
     private final AdminBootstrapMapper mapper;
 
     public AdminInitializer(
-        @Value("${app.admin.login}") String login,
         @Value("${app.admin.email}") String email,
+        @Value("${app.admin.login}") String login,
         @Value("${app.admin.password}") String password,
         AdminBootstrapService service,
         AdminBootstrapMapper mapper
     ) {
-        this.login = login;
         this.email = email;
+        this.login = login;
         this.password = password;
         this.service = service;
         this.mapper = mapper;
@@ -43,6 +43,6 @@ public class AdminInitializer implements ApplicationRunner {
      */
     @Override
     public void run(@NonNull ApplicationArguments args) {
-        service.ensureAdminExists(mapper.toArgs(login, email, password));
+        service.ensureAdminExists(mapper.toArgs(email, login, password));
     }
 }

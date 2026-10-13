@@ -18,7 +18,7 @@ public class AdminBootstrapService {
 
     @Transactional
     public void ensureAdminExists(AdminBootstrapArgs args) {
-        UserModel user = repository
+        AuthenticatedUserModel user = repository
             .findByLogin(args.getLogin())
             .orElse(null);
 
@@ -59,11 +59,13 @@ public class AdminBootstrapService {
             );
         }
 
-        repository.save(new RegisterUserRepositoryArgs(
-            args.getLogin(),
-            args.getEmail(),
-            encoder.encode(args.getPassword()),
-            UserRole.ADMIN
-        ));
+        repository.save(
+            new RegisterUserRepositoryArgs(
+                args.getEmail(),
+                args.getLogin(),
+                encoder.encode(args.getPassword()),
+                UserRole.ADMIN
+            )
+        );
     }
 }

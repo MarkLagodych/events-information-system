@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 public class AdminBootstrapMapperImpl implements AdminBootstrapMapper {
 
     @Override
-    public AdminBootstrapArgs toArgs(String login, String email, String password) {
-        return new AdminBootstrapArgs(login, email, password);
+    public AdminBootstrapArgs toArgs(String email, String login, String password) {
+        return new AdminBootstrapArgs(email, login, password);
     }
 }

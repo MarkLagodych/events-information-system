@@ -1,8 +1,10 @@
-package cz.vut.iis26.eventsis.persistence.user;
+package cz.vut.iis26.eventsis.persistence.auth;
 
 import cz.vut.iis26.eventsis.domain.auth.AuthRepository;
-import cz.vut.iis26.eventsis.domain.auth.UserModel;
+import cz.vut.iis26.eventsis.domain.auth.AuthenticatedUserModel;
 import cz.vut.iis26.eventsis.domain.auth.RegisterUserRepositoryArgs;
+import cz.vut.iis26.eventsis.persistence.user.UserEntity;
+import cz.vut.iis26.eventsis.persistence.user.UserJpaRepository;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
@@ -11,18 +13,18 @@ import java.util.Optional;
 public class AuthMapperRepositoryAdapter implements AuthRepository {
 
     private final UserJpaRepository repository;
-    private final UserPersistenceMapper mapper;
+    private final AuthPersistenceMapper mapper;
 
     public AuthMapperRepositoryAdapter(
         UserJpaRepository repository,
-        UserPersistenceMapper mapper
+        AuthPersistenceMapper mapper
     ) {
         this.repository = repository;
         this.mapper = mapper;
     }
 
     @Override
-    public UserModel save(RegisterUserRepositoryArgs args) {
+    public AuthenticatedUserModel save(RegisterUserRepositoryArgs args) {
         UserEntity entity = mapper.fromRegisterArgs(args);
         if (entity == null) {
             throw new IllegalArgumentException(
@@ -30,11 +32,11 @@ public class AuthMapperRepositoryAdapter implements AuthRepository {
             );
         }
 
-        return mapper.toAuthModel(repository.save(entity));
+        return mapper.toAuthModel(repository.saveAndFlush(entity));
     }
 
     @Override
-    public Optional<UserModel> findByLogin(String login) {
+    public Optional<AuthenticatedUserModel> findByLogin(String login) {
         return repository
             .findByLogin(login)
             .map(mapper::toAuthModel);

@@ -2,6 +2,8 @@ package cz.vut.iis26.eventsis.config.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -12,6 +14,7 @@ import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
 
     @Bean
@@ -19,23 +22,56 @@ public class SecurityConfig {
         HttpSecurity http,
         JwtAuthenticationConverter jwtAuthenticationConverter
     ) {
-        return http.csrf(AbstractHttpConfigurer::disable)
+        return http
+            .csrf(AbstractHttpConfigurer::disable)
+            .formLogin(AbstractHttpConfigurer::disable)
+            .httpBasic(AbstractHttpConfigurer::disable)
+            .requestCache(AbstractHttpConfigurer::disable)
+            .logout(AbstractHttpConfigurer::disable)
+
             .sessionManagement(
-                session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                session -> session.sessionCreationPolicy(
+                    SessionCreationPolicy.STATELESS
+                )
+            )
+
             .authorizeHttpRequests(
-                auth ->
-                    auth.requestMatchers(
-                        "/api/healthcheck",
-                        "/api/auth/register",
-                        "/api/auth/login",
-                        "/actuator/health",
+                auth -> auth
+                    .requestMatchers(
+                        HttpMethod.POST,
+                        "/api/auth/register"
+                    ).permitAll()
+                    .requestMatchers(
+                        HttpMethod.POST,
+                        "/api/auth/login"
+                    ).permitAll()
+                    .requestMatchers(
+                        HttpMethod.GET,
+                        "/actuator/health"
+                    ).permitAll()
+                    .requestMatchers(
+                        HttpMethod.GET,
                         "/actuator/health/**"
-                        ).permitAll()
-                        .anyRequest()
-                        .authenticated())
-            .oauth2ResourceServer(resourceServer -> resourceServer
-                .jwt(jwt -> jwt
-                    .jwtAuthenticationConverter(jwtAuthenticationConverter)))
+                    ).permitAll()
+                    .requestMatchers(
+                        HttpMethod.POST,
+                        "/api/users"
+                    ).hasRole("ADMIN")
+                    .requestMatchers(
+                        HttpMethod.PATCH,
+                        "/api/users/*/role"
+                    ).hasRole("ADMIN")
+                    .anyRequest()
+                    .authenticated()
+            )
+
+            .oauth2ResourceServer(
+                resourceServer -> resourceServer
+                    .jwt(jwt -> jwt
+                        .jwtAuthenticationConverter(jwtAuthenticationConverter)
+                    )
+            )
+
             .build();
     }
 

@@ -1,11 +1,11 @@
 package cz.vut.iis26.eventsis.persistence.user;
 
-import cz.vut.iis26.eventsis.domain.auth.UserModel;
-import cz.vut.iis26.eventsis.domain.auth.RegisterUserRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.user.CreateUserRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.user.UserModel;
 
 public interface UserPersistenceMapper {
 
-    UserEntity fromRegisterArgs(RegisterUserRepositoryArgs args);
+    UserModel toModel(UserEntity entity);
 
-    UserModel toAuthModel(UserEntity entity);
+    UserEntity fromCreateArgs(CreateUserRepositoryArgs args);
 }

@@ -22,7 +22,7 @@ public class TokenGenerator {
         this.jwtEncoder = jwtEncoder;
     }
 
-    public String generate(UserModel user) {
+    public String generate(AuthenticatedUserModel user) {
         Instant now = Instant.now();
 
         JwsHeader jwsHeader = JwsHeader.with(MacAlgorithm.HS256).build();

@@ -8,8 +8,8 @@ import lombok.Getter;
 @AllArgsConstructor
 public class RegisterUserRepositoryArgs {
 
-    private final String login;
     private final String email;
+    private final String login;
     private final String passwordHash;
     private final UserRole role;
 }

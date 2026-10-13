@@ -7,7 +7,7 @@ import lombok.Getter;
 @AllArgsConstructor
 public class AdminBootstrapArgs {
 
-    private final String login;
     private final String email;
+    private final String login;
     private final String password;
 }

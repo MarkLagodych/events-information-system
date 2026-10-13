@@ -21,3 +21,10 @@ management:
     health:
       show-components: always
       show-details: always
+
+app:
+  admin:
+    enabled: true
+    email: ${ADMIN_EMAIL}
+    login: ${ADMIN_LOGIN}
+    password: ${ADMIN_PASSWORD}

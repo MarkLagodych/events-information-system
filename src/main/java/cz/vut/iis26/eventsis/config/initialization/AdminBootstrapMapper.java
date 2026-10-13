@@ -4,5 +4,5 @@ import cz.vut.iis26.eventsis.domain.auth.AdminBootstrapArgs;
 
 public interface AdminBootstrapMapper {
 
-    AdminBootstrapArgs toArgs(String login, String email, String password);
+    AdminBootstrapArgs toArgs(String email, String login, String password);
 }
