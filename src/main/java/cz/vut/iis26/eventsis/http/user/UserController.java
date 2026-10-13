@@ -1,0 +1,61 @@
+package cz.vut.iis26.eventsis.http.user;
+
+import cz.vut.iis26.eventsis.domain.user.UserModel;
+import cz.vut.iis26.eventsis.domain.user.UserService;
+import cz.vut.iis26.eventsis.http.shared.dtos.GlobalCreatedDto;
+import cz.vut.iis26.eventsis.http.shared.dtos.GlobalOkDto;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api/users")
+public class UserController {
+
+    private final UserService service;
+    private final UserPresentationMapper mapper;
+
+    public UserController(UserService service, UserPresentationMapper mapper) {
+        this.service = service;
+        this.mapper = mapper;
+    }
+
+    @GetMapping("/me")
+    @ResponseStatus(HttpStatus.OK)
+    public GlobalOkDto getUserInfo(
+        HttpServletRequest request
+    ) {
+        return new GlobalOkDto(
+            "User profile data retrieved successfully",
+            service.getMe(),
+            request.getRequestURI()
+        );
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public GlobalCreatedDto createUser(
+        @Valid @RequestBody CreateUserDto dto,
+        HttpServletRequest request
+    ) {
+        UserModel user = service.create(mapper.fromCreateDto(dto));
+
+        return new GlobalCreatedDto(
+            "User created successfully",
+            user,
+            request.getRequestURI()
+        );
+    }
+
+    @PatchMapping("/{userId}/role")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changeUserRole(
+        @Valid @RequestBody ChangeUserRoleDto dto,
+        @PathVariable UUID userId
+    ) {
+        service.updateRole(mapper.fromChangeRoleDto(userId, dto));
+    }
+}
