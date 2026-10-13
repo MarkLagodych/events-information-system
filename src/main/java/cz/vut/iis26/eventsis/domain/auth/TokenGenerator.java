@@ -35,7 +35,7 @@ public class TokenGenerator {
             .expiresAt(now.plusSeconds(3600))
             .claim("login", user.getLogin())
             .claim("email", user.getEmail())
-            .claim("role", user.getRole())
+            .claim("role", user.getRole().name())
             .build();
 
         return jwtEncoder
