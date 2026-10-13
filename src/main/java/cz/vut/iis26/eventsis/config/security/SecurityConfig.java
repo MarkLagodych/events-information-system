@@ -24,12 +24,13 @@ public class SecurityConfig {
                 session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(
                 auth ->
-                    auth.requestMatchers("/api/healthcheck")
-                        .permitAll()
-                        .requestMatchers("/api/auth/register")
-                        .permitAll()
-                        .requestMatchers("/api/auth/login")
-                        .permitAll()
+                    auth.requestMatchers(
+                        "/api/healthcheck",
+                        "/api/auth/register",
+                        "/api/auth/login",
+                        "/actuator/health",
+                        "/actuator/health/**"
+                        ).permitAll()
                         .anyRequest()
                         .authenticated())
             .oauth2ResourceServer(resourceServer -> resourceServer
