@@ -41,18 +41,18 @@ public class UserService {
     @Transactional
     @PreAuthorize("hasRole('ADMIN')")
     public UserModel create(CreateUserArgs args) {
-        if (repository.existsByLogin(args.getLogin())) {
-            throw new IllegalFieldValueException(
-                "User with login: '"
-                    + args.getLogin()
-                    + "' already exists."
-            );
-        }
-
         if (repository.existsByEmail(args.getEmail())) {
             throw new IllegalFieldValueException(
                 "User with email: '"
                     + args.getEmail()
+                    + "' already exists."
+            );
+        }
+
+        if (repository.existsByLogin(args.getLogin())) {
+            throw new IllegalFieldValueException(
+                "User with login: '"
+                    + args.getLogin()
                     + "' already exists."
             );
         }

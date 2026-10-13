@@ -61,7 +61,7 @@ public class AuthService {
             throw new IllegalFieldValueException("Invalid credentials.");
         }
 
-        if (!args.getEmail().isBlank()) {
+        if (args.getEmail() != null) {
             AuthenticatedUserModel user = repository
                 .findByEmail(args.getEmail())
                 .orElseThrow(
@@ -84,7 +84,7 @@ public class AuthService {
             }
 
             return tokenGenerator.generate(user);
-        } else if (!args.getLogin().isBlank()) {
+        } else if (args.getLogin() != null) {
             AuthenticatedUserModel user = repository
                 .findByLogin(args.getLogin())
                 .orElseThrow(
