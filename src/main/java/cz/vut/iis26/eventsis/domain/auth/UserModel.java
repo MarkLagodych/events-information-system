@@ -8,7 +8,7 @@ import java.util.UUID;
 
 @Getter
 @AllArgsConstructor
-public class AuthenticatedUserModel {
+public class UserModel {
 
     private final UUID id;
     private final String login;

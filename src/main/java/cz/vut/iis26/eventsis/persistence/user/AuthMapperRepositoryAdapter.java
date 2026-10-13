@@ -1,7 +1,7 @@
 package cz.vut.iis26.eventsis.persistence.user;
 
 import cz.vut.iis26.eventsis.domain.auth.AuthRepository;
-import cz.vut.iis26.eventsis.domain.auth.AuthenticatedUserModel;
+import cz.vut.iis26.eventsis.domain.auth.UserModel;
 import cz.vut.iis26.eventsis.domain.auth.RegisterUserRepositoryArgs;
 import org.springframework.stereotype.Component;
 
@@ -22,7 +22,7 @@ public class AuthMapperRepositoryAdapter implements AuthRepository {
     }
 
     @Override
-    public AuthenticatedUserModel save(RegisterUserRepositoryArgs args) {
+    public UserModel save(RegisterUserRepositoryArgs args) {
         UserEntity entity = mapper.fromRegisterArgs(args);
         if (entity == null) {
             throw new IllegalArgumentException(
@@ -34,7 +34,7 @@ public class AuthMapperRepositoryAdapter implements AuthRepository {
     }
 
     @Override
-    public Optional<AuthenticatedUserModel> findByLogin(String login) {
+    public Optional<UserModel> findByLogin(String login) {
         return repository
             .findByLogin(login)
             .map(mapper::toAuthModel);

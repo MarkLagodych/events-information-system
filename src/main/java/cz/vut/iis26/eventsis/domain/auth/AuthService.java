@@ -2,6 +2,8 @@ package cz.vut.iis26.eventsis.domain.auth;
 
 import cz.vut.iis26.eventsis.domain.shared.enums.UserRole;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.IllegalFieldValueException;
+import jakarta.persistence.EntityNotFoundException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -48,15 +50,39 @@ public class AuthService {
             UserRole.USER
         );
 
-        AuthenticatedUserModel user = repository.save(newUser);
+        UserModel user = repository.save(newUser);
 
         return tokenGenerator.generate(user);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public String login(LoginUserArgs args) {
-        // TODO
+        if (
+            args.getLogin().isBlank()
+            || args.getPassword().isBlank()
+        ) {
+            throw new IllegalFieldValueException("Invalid login or password.");
+        }
 
-        return null;
+        UserModel userModel = repository
+            .findByLogin(args.getLogin())
+            .orElseThrow(() -> new EntityNotFoundException(
+                "User with login: '"
+                + args.getLogin()
+                + "' was not found."
+            ));
+
+        boolean passwordMatches = passwordEncoder.matches(
+            args.getPassword(),
+            userModel.getHashedPassword()
+        );
+
+        if (!passwordMatches || !userModel.isActive()) {
+            throw new AccessDeniedException(
+                "Invalid login or password."
+            );
+        }
+
+        return tokenGenerator.generate(userModel);
     }
 }

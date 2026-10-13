@@ -4,9 +4,9 @@ import java.util.Optional;
 
 public interface AuthRepository {
 
-    AuthenticatedUserModel save(RegisterUserRepositoryArgs args);
+    UserModel save(RegisterUserRepositoryArgs args);
 
-    Optional<AuthenticatedUserModel> findByLogin(String login);
+    Optional<UserModel> findByLogin(String login);
 
     boolean existsByLogin(String login);
 

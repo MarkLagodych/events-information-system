@@ -18,7 +18,7 @@ public class AdminBootstrapService {
 
     @Transactional
     public void ensureAdminExists(AdminBootstrapArgs args) {
-        AuthenticatedUserModel user = repository
+        UserModel user = repository
             .findByLogin(args.getLogin())
             .orElse(null);
 
