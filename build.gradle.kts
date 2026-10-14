@@ -33,9 +33,12 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-validation")
     // TODO: later may be deleted
     implementation("org.springframework.boot:spring-boot-devtools")
+    implementation("org.springframework.boot:spring-boot-starter-actuator")
 
     compileOnly("org.projectlombok:lombok")
     runtimeOnly("org.postgresql:postgresql")
+
+    annotationProcessor("org.projectlombok:lombok")
 
 	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
 	testRuntimeOnly ("org.junit.platform:junit-platform-launcher")

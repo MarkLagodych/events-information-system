@@ -1,0 +1,30 @@
+package cz.vut.iis26.eventsis.persistence.user;
+
+import cz.vut.iis26.eventsis.domain.user.CreateUserRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.user.UserModel;
+import org.springframework.stereotype.Component;
+
+@Component
+public class UserPersistenceMapperImpl implements UserPersistenceMapper {
+
+    @Override
+    public UserModel toModel(UserEntity entity) {
+        return new UserModel(
+            entity.getId(),
+            entity.getLogin(),
+            entity.getEmail(),
+            entity.getRole(),
+            entity.isActive()
+        );
+    }
+
+    @Override
+    public UserEntity fromCreateArgs(CreateUserRepositoryArgs args) {
+        return new UserEntity(
+            args.getLogin(),
+            args.getEmail(),
+            args.getPasswordHash(),
+            args.getRole()
+        );
+    }
+}
