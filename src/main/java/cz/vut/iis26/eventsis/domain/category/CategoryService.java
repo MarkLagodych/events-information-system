@@ -1,9 +1,132 @@
 package cz.vut.iis26.eventsis.domain.category;
 
+import cz.vut.iis26.eventsis.domain.auth.CurrentUser;
+import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
+import cz.vut.iis26.eventsis.domain.shared.enums.UserRole;
+import cz.vut.iis26.eventsis.domain.shared.exceptions.IllegalFieldValueException;
+import jakarta.persistence.EntityNotFoundException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 public class CategoryService {
 
-    // TODO
+    private final CategoryRepository repository;
+    private final CategoryDomainMapper mapper;
+    private final CurrentUser currentUser;
+
+    public CategoryService(
+        CategoryRepository repository,
+        CategoryDomainMapper mapper,
+        CurrentUser currentUser
+    ) {
+        this.repository = repository;
+        this.mapper = mapper;
+        this.currentUser = currentUser;
+    }
+
+    public List<CategoryModel> getAllApproved() {
+        return repository.findAllApproved();
+    }
+
+    @Transactional
+    @PreAuthorize("isAuthenticated()")
+    public CategoryModel createCategory(CreateCategoryArgs args) {
+        if (args.getName() == null) {
+            throw new IllegalFieldValueException(
+                "Illegal category values."
+            );
+        }
+
+        if (args.getParentId() != null) {
+            CategoryModel parentCategory = repository
+                .findById(args.getParentId())
+                .orElseThrow(
+                    () -> new EntityNotFoundException(
+                        "Parent category with id: '"
+                            + args.getParentId()
+                            + "' was not found."
+                    )
+                );
+
+            if (!parentCategory.getStatus().equals(ApprovalStatus.APPROVED)) {
+                throw new IllegalStateException(
+                    "Parent category must be approved."
+                );
+            }
+        }
+
+        return repository.save(
+            mapper.fromCreateArgs(currentUser.getId(), args)
+        );
+    }
+
+    @PreAuthorize("""
+            isAuthenticated() and
+            (#mine == true or hasAnyRole('MODERATOR', 'ADMIN'))
+        """)
+    public List<CategoryModel> getCategoriesByNominator(boolean mine) {
+        if (mine) {
+            return repository.findAllByAuthorId(currentUser.getId());
+        }
+
+        return repository.findAll();
+    }
+
+    @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
+    public List<CategoryModel> getCategoriesByStatus(ApprovalStatus status) {
+        return repository.findAllByStatus(status);
+    }
+
+    @PreAuthorize("isAuthenticated()")
+    public CategoryModel getCategory(Long id) {
+        if (currentUser.hasAnyRole(UserRole.MODERATOR, UserRole.ADMIN)) {
+            return repository.
+                findById(id)
+                .orElseThrow(() ->
+                    new EntityNotFoundException(
+                        "Category with id: '"
+                            + id
+                            + "' was not found."
+                    )
+                );
+        }
+
+        return repository
+            .findByIdAndAuthorId(id, currentUser.getId())
+            .orElseThrow(() ->
+                new EntityNotFoundException(
+                    "Category with id: '"
+                        + id
+                        + "' was not found."
+                )
+            );
+    }
+
+    @Transactional
+    @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
+    public CategoryModel approveCategory(Long id) {
+        return repository.patch(
+            mapper.toPatchRepositoryArgs(
+                id,
+                ApprovalStatus.APPROVED,
+                currentUser.getId()
+            )
+        );
+    }
+
+    @Transactional
+    @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
+    public void rejectCategory(RejectCategoryArgs args) {
+        repository.reject(
+            mapper.toRejectRepositoryArgs(
+                ApprovalStatus.REJECTED,
+                currentUser.getId(),
+                args
+            )
+        );
+    }
 }

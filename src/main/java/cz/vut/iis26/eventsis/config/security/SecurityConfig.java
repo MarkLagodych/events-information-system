@@ -37,14 +37,7 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(
                 auth -> auth
-                    .requestMatchers(
-                        HttpMethod.POST,
-                        "/api/auth/register"
-                    ).permitAll()
-                    .requestMatchers(
-                        HttpMethod.POST,
-                        "/api/auth/login"
-                    ).permitAll()
+                    // Actuator
                     .requestMatchers(
                         HttpMethod.GET,
                         "/actuator/health"
@@ -53,6 +46,16 @@ public class SecurityConfig {
                         HttpMethod.GET,
                         "/actuator/health/**"
                     ).permitAll()
+                    // Authentication
+                    .requestMatchers(
+                        HttpMethod.POST,
+                        "/api/auth/register"
+                    ).permitAll()
+                    .requestMatchers(
+                        HttpMethod.POST,
+                        "/api/auth/login"
+                    ).permitAll()
+                    // Users
                     .requestMatchers(
                         HttpMethod.POST,
                         "/api/users"
@@ -61,8 +64,13 @@ public class SecurityConfig {
                         HttpMethod.PATCH,
                         "/api/users/*/role"
                     ).hasRole("ADMIN")
-                    .anyRequest()
-                    .authenticated()
+                    // Categories
+                    .requestMatchers(
+                        HttpMethod.GET,
+                        "/api/categories"
+                    ).permitAll()
+                    // Rest
+                    .anyRequest().authenticated()
             )
 
             .oauth2ResourceServer(
