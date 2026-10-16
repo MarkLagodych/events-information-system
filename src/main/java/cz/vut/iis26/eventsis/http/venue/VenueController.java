@@ -94,14 +94,21 @@ public class VenueController {
         );
     }
 
-    // TODO: GET /api/venue-requests/{requestId}
     @GetMapping("/venue-requests/{requestId}")
     @ResponseStatus(HttpStatus.OK)
     public GlobalOkDto getVenueTicket(
         @PathVariable("requestId") Long requestId,
         HttpServletRequest request
     ) {
-        return null;
+        GetVenueResponseDto response = mapper.toGetResponse(
+            service.getVenue(requestId)
+        );
+
+        return new GlobalOkDto(
+            "Venue retrieved successfully",
+            response,
+            request.getRequestURI()
+        );
     }
 
     // TODO: POST /api/venue-requests/{requestId}/approve

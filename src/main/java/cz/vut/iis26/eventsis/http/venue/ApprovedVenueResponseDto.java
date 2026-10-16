@@ -15,7 +15,8 @@ import java.util.UUID;
     "address",
     "description",
     "status",
-    "proposedById"
+    "proposedById",
+    "reviewedById"
 })
 public class ApprovedVenueResponseDto {
 
@@ -25,4 +26,5 @@ public class ApprovedVenueResponseDto {
     private final String description;
     private final ApprovalStatus status;
     private final UUID proposedById; // FK
+    private final UUID reviewedById; // FK
 }

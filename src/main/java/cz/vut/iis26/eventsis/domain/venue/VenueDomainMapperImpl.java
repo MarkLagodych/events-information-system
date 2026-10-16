@@ -19,4 +19,15 @@ public class VenueDomainMapperImpl implements VenueDomainMapper {
             proposedById
         );
     }
+
+    @Override
+    public PatchVenueRepositoryArgs toPatchRepositoryArgs(PatchVenueArgs args) {
+        return new PatchVenueRepositoryArgs(
+            args.getName(),
+            args.getAddress(),
+            args.getDescription(),
+            args.getStatus(),
+            args.getRejectionReason()
+        );
+    }
 }

@@ -6,4 +6,6 @@ public interface VenueDomainMapper {
 
     CreateVenueRepositoryArgs toCreateRepositoryArgs(
         UUID proposedById, CreateVenueArgs args);
+
+    PatchVenueRepositoryArgs toPatchRepositoryArgs(PatchVenueArgs args);
 }

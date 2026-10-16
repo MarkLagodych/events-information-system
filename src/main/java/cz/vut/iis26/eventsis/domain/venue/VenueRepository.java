@@ -19,7 +19,11 @@ public interface VenueRepository {
     List<VenueModel> findAllByProposedByIdAndStatus(
         UUID proposedById, ApprovalStatus status);
 
+    Optional<VenueModel> findById(Long id);
+
     Optional<ApprovedVenueModel> findApproved(Long id);
 
     CreatedVenueModel save(CreateVenueRepositoryArgs args);
+
+    ApprovedVenueModel patch(PatchVenueRepositoryArgs args);
 }

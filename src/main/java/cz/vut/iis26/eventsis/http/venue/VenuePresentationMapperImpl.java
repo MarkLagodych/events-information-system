@@ -21,7 +21,8 @@ public class VenuePresentationMapperImpl implements VenuePresentationMapper {
             model.getAddress(),
             model.getDescription(),
             model.getStatus(),
-            model.getProposedById()
+            model.getProposedById(),
+            model.getReviewedById()
         );
     }
 

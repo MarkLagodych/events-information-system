@@ -3,6 +3,7 @@ package cz.vut.iis26.eventsis.domain.venue;
 import cz.vut.iis26.eventsis.domain.auth.CurrentUser;
 import cz.vut.iis26.eventsis.domain.shared.enums.UserRole;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.stereotype.Service;
@@ -79,5 +80,38 @@ public class VenueService {
         }
 
         return repository.findAllByStatus(args.getStatus());
+    }
+
+    @Transactional(readOnly = true)
+    @PreAuthorize("isAuthenticated()")
+    public VenueModel getVenue(Long id) {
+        VenueModel model = repository
+            .findById(id)
+            .orElseThrow(
+                () -> new EntityNotFoundException(
+                    "Venue with id: '" + id + "' was not found."
+                )
+            );
+
+        if (currentUser.hasAnyRole(UserRole.MODERATOR, UserRole.ADMIN)) {
+            return model;
+        }
+
+        if (!currentUser.getId().equals(model.getProposedById())) {
+            throw new AccessDeniedException(
+                "User cannot access another user's data."
+            );
+        }
+
+        return model;
+    }
+
+    @Transactional
+    @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
+    public ApprovedVenueModel approveVenue(PatchVenueArgs args) {
+        // TODO: refactor, don't use patch, it is too abstract
+        //  create repository.approve(Long id), where only ApprovalStatus
+        //  will change from PENDING to APPROVED
+        return repository.patch(mapper.toPatchRepositoryArgs(args));
     }
 }
