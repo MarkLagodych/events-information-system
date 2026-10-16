@@ -1,53 +1,97 @@
 package cz.vut.iis26.eventsis.http.venue;
 
 import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
+import cz.vut.iis26.eventsis.domain.venue.CreatedVenueModel;
+import cz.vut.iis26.eventsis.domain.venue.GetUserOrAllArgs;
+import cz.vut.iis26.eventsis.domain.venue.VenueService;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalCreatedDto;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalOkDto;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api")
 public class VenueController {
 
-    // TODO: GET /api/venues
+    private final VenueService service;
+    private final VenuePresentationMapper mapper;
+
+    public VenueController(
+        VenueService service,
+        VenuePresentationMapper mapper
+    ) {
+        this.service = service;
+        this.mapper = mapper;
+    }
+
     @GetMapping("/venues")
     @ResponseStatus(HttpStatus.OK)
     public GlobalOkDto getAllApprovedVenues(
         HttpServletRequest request
     ) {
-        return null;
+        List<ApprovedVenueResponseDto> response =
+            mapper.toApprovedResponseList(service.getAllApproved());
+
+        return new GlobalOkDto(
+            "Approved venues retrieved successfully",
+            response,
+            request.getRequestURI()
+        );
     }
 
-    // TODO: GET /api/venues/{venueId}
     @GetMapping("/venues/{venueId}")
     @ResponseStatus(HttpStatus.OK)
     public GlobalOkDto getVenue(
         @PathVariable("venueId") Long venueId,
         HttpServletRequest request
     ) {
-        return null;
+        ApprovedVenueResponseDto response =
+            mapper.toApprovedResponse(service.getApproved(venueId));
+
+        return new GlobalOkDto(
+            "Venue retrieved successfully",
+            response,
+            request.getRequestURI()
+        );
     }
 
-    // TODO: POST /api/venue-requests
     @PostMapping("/venue-requests")
     @ResponseStatus(HttpStatus.CREATED)
     public GlobalCreatedDto createVenueTicket(
+        @Valid @RequestBody CreateVenueRequestDto dto,
         HttpServletRequest request
     ) {
-        return null;
+        CreatedVenueModel model =
+            service.createVenueTicket(mapper.toCreateArgs(dto));
+        CreatedVenueResponseDto response = mapper.toCreatedResponse(model);
+
+        return new GlobalCreatedDto(
+            "Venue ticket created successfully",
+            response,
+            request.getRequestURI()
+        );
     }
 
-    // TODO: GET /api/venue-requests?mine=true/false&status=PENDING
     @GetMapping("/venue-requests")
     @ResponseStatus(HttpStatus.OK)
-    public GlobalOkDto getVenueTickets(
+    public GlobalOkDto getUserOrAllVenues(
         @RequestParam(value = "mine", defaultValue = "true") boolean mine,
         @RequestParam(value = "status", required = false) ApprovalStatus status,
         HttpServletRequest request
     ) {
-        return null;
+        List<GetVenueResponseDto> response = mapper.toGetResponseList(
+            service.getUserOrAll(new GetUserOrAllArgs(mine, status))
+        );
+
+        return new GlobalOkDto(
+            "Venues retrieved successfully",
+            response,
+            request.getRequestURI()
+        );
     }
 
     // TODO: GET /api/venue-requests/{requestId}
