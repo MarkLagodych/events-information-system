@@ -69,6 +69,15 @@ public class SecurityConfig {
                         HttpMethod.GET,
                         "/api/categories"
                     ).permitAll()
+                    // Venues
+                    .requestMatchers(
+                        HttpMethod.GET,
+                        "/api/venues"
+                    ).permitAll()
+                    .requestMatchers(
+                        HttpMethod.GET,
+                        "/api/venues/*"
+                    ).permitAll()
                     // Rest
                     .anyRequest().authenticated()
             )
