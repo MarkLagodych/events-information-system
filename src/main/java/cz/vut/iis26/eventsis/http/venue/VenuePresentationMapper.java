@@ -1,9 +1,6 @@
 package cz.vut.iis26.eventsis.http.venue;
 
-import cz.vut.iis26.eventsis.domain.venue.ApprovedVenueModel;
-import cz.vut.iis26.eventsis.domain.venue.CreateVenueArgs;
-import cz.vut.iis26.eventsis.domain.venue.CreatedVenueModel;
-import cz.vut.iis26.eventsis.domain.venue.VenueModel;
+import cz.vut.iis26.eventsis.domain.venue.*;
 
 import java.util.List;
 
@@ -20,4 +17,10 @@ public interface VenuePresentationMapper {
     GetVenueResponseDto toGetResponse(VenueModel model);
 
     List<GetVenueResponseDto> toGetResponseList(List<VenueModel> models);
+
+    RejectVenueArgs toRejectArgs(Long id, RejectVenueRequestDto dto);
+
+    PatchVenueArgs toPatchArgs(Long id, PatchVenueRequestDto dto);
+
+    PatchedVenueResponseDto toPatchedResponse(PatchedVenueModel model);
 }

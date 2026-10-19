@@ -1,9 +1,6 @@
 package cz.vut.iis26.eventsis.http.venue;
 
-import cz.vut.iis26.eventsis.domain.venue.ApprovedVenueModel;
-import cz.vut.iis26.eventsis.domain.venue.CreateVenueArgs;
-import cz.vut.iis26.eventsis.domain.venue.CreatedVenueModel;
-import cz.vut.iis26.eventsis.domain.venue.VenueModel;
+import cz.vut.iis26.eventsis.domain.venue.*;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -77,5 +74,39 @@ public class VenuePresentationMapperImpl implements VenuePresentationMapper {
             .stream()
             .map(this::toGetResponse)
             .toList();
+    }
+
+    @Override
+    public RejectVenueArgs toRejectArgs(Long id, RejectVenueRequestDto dto) {
+        return new RejectVenueArgs(
+            id,
+            dto.getRejectionReason()
+        );
+    }
+
+    @Override
+    public PatchVenueArgs toPatchArgs(Long id, PatchVenueRequestDto dto) {
+        return new PatchVenueArgs(
+            id,
+            dto.getName(),
+            dto.getAddress(),
+            dto.getDescription(),
+            dto.getStatus(),
+            dto.getRejectionReason()
+        );
+    }
+
+    @Override
+    public PatchedVenueResponseDto toPatchedResponse(PatchedVenueModel model) {
+        return new PatchedVenueResponseDto(
+            model.getId(),
+            model.getName(),
+            model.getAddress(),
+            model.getDescription(),
+            model.getStatus(),
+            model.getRejectionReason(),
+            model.getProposedById(),
+            model.getReviewedById()
+        );
     }
 }

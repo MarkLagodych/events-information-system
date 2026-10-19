@@ -25,5 +25,11 @@ public interface VenueRepository {
 
     CreatedVenueModel save(CreateVenueRepositoryArgs args);
 
-    ApprovedVenueModel patch(PatchVenueRepositoryArgs args);
+    ApprovedVenueModel approve(ApproveVenueRepositoryArgs args);
+
+    void reject(RejectVenueRepositoryArgs args);
+
+    PatchedVenueModel patch(PatchVenueRepositoryArgs args);
+
+    void removeById(Long id);
 }

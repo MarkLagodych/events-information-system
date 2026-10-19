@@ -108,10 +108,27 @@ public class VenueService {
 
     @Transactional
     @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
-    public ApprovedVenueModel approveVenue(PatchVenueArgs args) {
-        // TODO: refactor, don't use patch, it is too abstract
-        //  create repository.approve(Long id), where only ApprovalStatus
-        //  will change from PENDING to APPROVED
+    public ApprovedVenueModel approveVenue(Long id) {
+        return repository.approve(
+            mapper.toApproveRepositoryArgs(id, currentUser.getId())
+        );
+    }
+
+    @Transactional
+    @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
+    public void rejectVenue(RejectVenueArgs args) {
+        repository.reject(mapper.toRejectRepositoryArgs(args, currentUser.getId()));
+    }
+
+    @Transactional
+    @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
+    public PatchedVenueModel patchVenue(PatchVenueArgs args) {
         return repository.patch(mapper.toPatchRepositoryArgs(args));
+    }
+
+    @Transactional
+    @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
+    public void deleteVenue(Long id) {
+        repository.removeById(id);
     }
 }

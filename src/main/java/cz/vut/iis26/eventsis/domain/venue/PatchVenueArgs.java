@@ -8,7 +8,7 @@ import lombok.Getter;
 @AllArgsConstructor
 public class PatchVenueArgs {
 
-    private final Long id; // FK
+    private final Long id; // PK
     private final String name;
     private final String address;
     private final String description;

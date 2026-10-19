@@ -111,41 +111,54 @@ public class VenueController {
         );
     }
 
-    // TODO: POST /api/venue-requests/{requestId}/approve
     @PostMapping("/venue-requests/{requestId}/approve")
     @ResponseStatus(HttpStatus.OK)
     public GlobalOkDto approveVenueTicket(
         @PathVariable("requestId") Long requestId,
         HttpServletRequest request
     ) {
-        return null;
+        ApprovedVenueResponseDto response =
+            mapper.toApprovedResponse(service.approveVenue(requestId));
+
+        return new GlobalOkDto(
+            "Venue approved successfully",
+            response,
+            request.getRequestURI()
+        );
     }
 
-    // TODO: POST /api/venue-requests/{requestId}/reject
     @PostMapping("/venue-requests/{requestId}/reject")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void rejectVenueTicket(
-        @PathVariable("requestId") Long requestId,
-        HttpServletRequest request
+        @Valid @RequestBody RejectVenueRequestDto dto,
+        @PathVariable("requestId") Long requestId
     ) {
+        service.rejectVenue(mapper.toRejectArgs(requestId, dto));
     }
 
-    // TODO: PATCH /api/venues/{venueId}
     @PatchMapping("/venues/{venueId}")
     @ResponseStatus(HttpStatus.OK)
     public GlobalOkDto updateApprovedVenue(
+        @Valid @RequestBody PatchVenueRequestDto dto,
         @PathVariable("venueId") Long venueId,
         HttpServletRequest request
     ) {
-        return null;
+        PatchedVenueResponseDto response = mapper.toPatchedResponse(
+            service.patchVenue(
+                mapper.toPatchArgs(venueId, dto)
+            )
+        );
+
+        return new GlobalOkDto(
+            "Venue updated successfully",
+            response,
+            request.getRequestURI()
+        );
     }
 
-    // TODO: DELETE /api/venues/{venueId}
     @DeleteMapping("/venues/{venueId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteVenue(
-        @PathVariable("venueId") Long venueId,
-        HttpServletRequest request
-    ) {
+    public void deleteVenue(@PathVariable("venueId") Long venueId) {
+        service.deleteVenue(venueId);
     }
 }

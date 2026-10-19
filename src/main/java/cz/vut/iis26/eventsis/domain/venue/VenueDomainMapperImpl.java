@@ -21,8 +21,29 @@ public class VenueDomainMapperImpl implements VenueDomainMapper {
     }
 
     @Override
+    public ApproveVenueRepositoryArgs toApproveRepositoryArgs(
+        Long id,
+        UUID reviewedById
+    ) {
+        return new ApproveVenueRepositoryArgs(id, reviewedById);
+    }
+
+    @Override
+    public RejectVenueRepositoryArgs toRejectRepositoryArgs(
+        RejectVenueArgs args,
+        UUID reviewedById
+    ) {
+        return new RejectVenueRepositoryArgs(
+            args.getId(),
+            args.getRejectionReason(),
+            reviewedById
+        );
+    }
+
+    @Override
     public PatchVenueRepositoryArgs toPatchRepositoryArgs(PatchVenueArgs args) {
         return new PatchVenueRepositoryArgs(
+            args.getId(),
             args.getName(),
             args.getAddress(),
             args.getDescription(),
