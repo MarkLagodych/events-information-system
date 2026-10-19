@@ -1,0 +1,41 @@
+package cz.vut.iis26.eventsis.http.event;
+
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
+import java.time.Instant;
+import java.util.UUID;
+
+@Getter
+@AllArgsConstructor
+@JsonPropertyOrder(value = {
+    "id", // PK
+    "title",
+    "description",
+    "startsAt",
+    "endsAt",
+    "capacity",
+    "advancePaymentRequired",
+    "status",
+    // TODO: "fees", // JPA
+    "organizerId", // FK
+    "categoryId", // FK
+    "venueId" // FK
+})
+public class GetApprovedEventResponseDto {
+
+    private final Long id; // PK
+    private final String title;
+    private final String description;
+    private final Instant startsAt;
+    private final Instant endsAt;
+    private final Integer capacity;
+    private final boolean advancePaymentRequired;
+    private final ApprovalStatus status;
+    // TODO: private final List<EventFeeModel> fees; // JPA
+    private final UUID organizerId; // FK
+    private final Long categoryId; // FK
+    private final Long venueId; // FK
+}

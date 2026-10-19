@@ -36,7 +36,7 @@ public class VenueService {
     @Transactional(readOnly = true)
     public ApprovedVenueModel getApproved(Long id) {
         return repository
-            .findApproved(id)
+            .findApprovedById(id)
             .orElseThrow(
                 () -> new EntityNotFoundException(
                     "Venue with id: '" + id + "' was not found."

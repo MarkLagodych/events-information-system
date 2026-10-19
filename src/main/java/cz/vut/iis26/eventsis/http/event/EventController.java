@@ -1,41 +1,74 @@
 package cz.vut.iis26.eventsis.http.event;
 
+import cz.vut.iis26.eventsis.domain.event.EventService;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalCreatedDto;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalOkDto;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api")
 public class EventController {
 
-    // TODO: GET /api/events
-    @GetMapping("/events")
-    @ResponseStatus(HttpStatus.OK)
-    public GlobalOkDto getAllApprovedEvents(
-        HttpServletRequest request
+    private final EventService service;
+    private final EventPresentationMapper mapper;
+
+    public EventController(
+        EventService service,
+        EventPresentationMapper mapper
     ) {
-        return null;
+        this.service = service;
+        this.mapper = mapper;
     }
 
-    // TODO: GET /api/events/{eventId}
+    @GetMapping("/events")
+    @ResponseStatus(HttpStatus.OK)
+    public GlobalOkDto getAllApprovedEvents(HttpServletRequest request) {
+        List<GetApprovedEventResponseDto> response =
+            mapper.toGetApprovedResponseList(service.getAllApproved());
+
+        return new GlobalOkDto(
+            "Approved events retrieved successfully",
+            response,
+            request.getRequestURI()
+        );
+    }
+
     @GetMapping("/events/{eventId}")
     @ResponseStatus(HttpStatus.OK)
     public GlobalOkDto getEvent(
         @PathVariable("eventId") Long eventId,
         HttpServletRequest request
     ) {
-        return null;
+        GetApprovedEventResponseDto response =
+            mapper.toGetApprovedResponse(service.getApprovedById(eventId));
+
+        return new GlobalOkDto(
+            "Approved event retrieved successfully",
+            response,
+            request.getRequestURI()
+        );
     }
 
-    // TODO: POST /api/event-requests
     @PostMapping("/event-requests")
     @ResponseStatus(HttpStatus.CREATED)
     public GlobalCreatedDto createEventTicket(
+        @Valid @RequestBody CreateEventRequestDto dto,
         HttpServletRequest request
     ) {
-        return null;
+        CreatedEventResponseDto response = mapper.toCreatedResponse(
+            service.createEventTicket(mapper.toCreateArgs(dto))
+        );
+
+        return new GlobalCreatedDto(
+            "Event created successfully",
+            response,
+            request.getRequestURI()
+        );
     }
 
     // TODO: GET /api/event-requests?mine=true/false&status=PENDING/REJECTED/APPROVED
