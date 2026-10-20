@@ -110,8 +110,7 @@ public class VenueService {
     @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
     public ApprovedVenueModel approveVenue(Long id) {
         return repository.approve(
-            mapper.toApproveRepositoryArgs(id, currentUser.getId())
-        );
+            new ApproveVenueRepositoryArgs(id, currentUser.getId()));
     }
 
     @Transactional

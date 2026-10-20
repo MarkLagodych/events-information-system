@@ -2,6 +2,7 @@ package cz.vut.iis26.eventsis.http.event;
 
 import cz.vut.iis26.eventsis.domain.event.EventService;
 import cz.vut.iis26.eventsis.domain.event.GetUserOrAllEventsArgs;
+import cz.vut.iis26.eventsis.domain.event.RejectEventArgs;
 import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalCreatedDto;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalOkDto;
@@ -30,7 +31,7 @@ public class EventController {
     @GetMapping("/events")
     @ResponseStatus(HttpStatus.OK)
     public GlobalOkDto getAllApprovedEvents(HttpServletRequest request) {
-        List<GetApprovedEventResponseDto> response =
+        List<ApprovedEventResponseDto> response =
             mapper.toGetApprovedResponseList(service.getAllApproved());
 
         return new GlobalOkDto(
@@ -46,7 +47,7 @@ public class EventController {
         @PathVariable("eventId") Long eventId,
         HttpServletRequest request
     ) {
-        GetApprovedEventResponseDto response =
+        ApprovedEventResponseDto response =
             mapper.toGetApprovedResponse(service.getApprovedById(eventId));
 
         return new GlobalOkDto(
@@ -91,30 +92,45 @@ public class EventController {
         );
     }
 
-    // TODO: GET /api/event-requests/{eventId}
     @GetMapping("/event-requests/{eventId}")
     @ResponseStatus(HttpStatus.OK)
     public GlobalOkDto getEventTicket(
         @PathVariable("eventId") Long eventId,
         HttpServletRequest request
     ) {
-        return null;
+        GetEventResponseDto response =
+            mapper.toGetResponse(service.getEventTicket(eventId));
+
+        return new GlobalOkDto(
+            "Event ticket retrieved successfully",
+            response,
+            request.getRequestURI()
+        );
     }
 
-    // TODO: POST /api/event-requests/{eventId}/approve
     @PostMapping("/event-requests/{eventId}/approve")
     @ResponseStatus(HttpStatus.OK)
     public GlobalOkDto approveEventTicket(
         @PathVariable("eventId") Long eventId,
         HttpServletRequest request
     ) {
-        return null;
+        ApprovedEventResponseDto response =
+            mapper.toGetApprovedResponse(service.approveEvent(eventId));
+
+        return new GlobalOkDto(
+            "Event approved successfully",
+            response,
+            request.getRequestURI()
+        );
     }
 
-    // TODO: POST /api/event-requests/{eventId}/reject
     @PostMapping("/event-requests/{eventId}/reject")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void rejectEventTicket(@PathVariable("eventId") Long eventId) {
+    public void rejectEventTicket(
+        @Valid @RequestBody RejectEventRequestDto dto,
+        @PathVariable("eventId") Long eventId
+    ) {
+        service.rejectVenue(new RejectEventArgs(eventId, dto.getRejectionReason()));
     }
 
     // TODO: PATCH /api/events/{eventId}

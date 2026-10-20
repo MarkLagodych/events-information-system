@@ -38,4 +38,16 @@ public class EventDomainMapperImpl implements EventDomainMapper {
             args.getVenueId()
         );
     }
+
+    @Override
+    public RejectEventRepositoryArgs toRejectRepositoryArgs(
+        RejectEventArgs args,
+        UUID reviewedById
+    ) {
+        return new RejectEventRepositoryArgs(
+            args.getId(),
+            args.getRejectionReason(),
+            reviewedById
+        );
+    }
 }

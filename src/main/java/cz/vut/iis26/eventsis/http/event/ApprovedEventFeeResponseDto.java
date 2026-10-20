@@ -13,7 +13,7 @@ import java.math.BigDecimal;
     "name",
     "price"
 })
-public class GetApprovedEventFeeResponseDto {
+public class ApprovedEventFeeResponseDto {
 
     private final Long id; // PK
     private final String name;

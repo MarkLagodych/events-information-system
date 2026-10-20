@@ -6,17 +6,17 @@ import java.util.List;
 
 public interface EventPresentationMapper {
 
-    GetApprovedEventFeeResponseDto toGetApprovedFeeResponse(
-        GetApprovedEventFeeModel model);
+    ApprovedEventFeeResponseDto toGetApprovedFeeResponse(
+        ApprovedEventFeeModel model);
 
-    List<GetApprovedEventFeeResponseDto> toGetApprovedFeeResponseList(
-        List<GetApprovedEventFeeModel> models);
+    List<ApprovedEventFeeResponseDto> toGetApprovedFeeResponseList(
+        List<ApprovedEventFeeModel> models);
 
-    List<GetApprovedEventResponseDto> toGetApprovedResponseList(
-        List<GetApprovedEventModel> models);
+    List<ApprovedEventResponseDto> toGetApprovedResponseList(
+        List<ApprovedEventModel> models);
 
-    GetApprovedEventResponseDto toGetApprovedResponse(
-        GetApprovedEventModel model);
+    ApprovedEventResponseDto toGetApprovedResponse(
+        ApprovedEventModel model);
 
     CreateEventFeeArgs toCreateFeeArgs(CreateEventFeeRequestDto dto);
 

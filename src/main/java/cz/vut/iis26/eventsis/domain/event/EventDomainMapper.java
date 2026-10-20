@@ -9,4 +9,7 @@ public interface EventDomainMapper {
 
     CreateEventRepositoryArgs toCreateRepositoryArgs(
         CreateEventArgs args, UUID organizerId);
+
+    RejectEventRepositoryArgs toRejectRepositoryArgs(
+        RejectEventArgs args, UUID reviewedById);
 }

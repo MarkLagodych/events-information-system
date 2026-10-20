@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 
 @Getter
 @AllArgsConstructor
-public class GetApprovedEventFeeModel {
+public class ApprovedEventFeeModel {
 
     private final Long id;
     private final String name;

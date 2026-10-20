@@ -10,7 +10,7 @@ import java.util.UUID;
 
 @Getter
 @AllArgsConstructor
-public class GetApprovedEventModel {
+public class ApprovedEventModel {
 
     private final Long id; // PK
     private final String title;
@@ -20,7 +20,7 @@ public class GetApprovedEventModel {
     private final Integer capacity;
     private final boolean advancePaymentRequired;
     private final ApprovalStatus status;
-    private final List<GetApprovedEventFeeModel> fees; // JPA
+    private final List<ApprovedEventFeeModel> fees; // JPA
     private final UUID organizerId; // FK
     private final Long categoryId; // FK
     private final Long venueId; // FK

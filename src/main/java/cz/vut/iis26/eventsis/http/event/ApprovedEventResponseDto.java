@@ -25,7 +25,7 @@ import java.util.UUID;
     "categoryId", // FK
     "venueId" // FK
 })
-public class GetApprovedEventResponseDto {
+public class ApprovedEventResponseDto {
 
     private final Long id; // PK
     private final String title;
@@ -35,7 +35,7 @@ public class GetApprovedEventResponseDto {
     private final Integer capacity;
     private final boolean advancePaymentRequired;
     private final ApprovalStatus status;
-    private final List<GetApprovedEventFeeResponseDto> fees; // JPA
+    private final List<ApprovedEventFeeResponseDto> fees; // JPA
     private final UUID organizerId; // FK
     private final Long categoryId; // FK
     private final Long venueId; // FK

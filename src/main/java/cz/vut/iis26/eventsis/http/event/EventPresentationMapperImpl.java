@@ -9,10 +9,10 @@ import java.util.List;
 public class EventPresentationMapperImpl implements EventPresentationMapper {
 
     @Override
-    public GetApprovedEventFeeResponseDto toGetApprovedFeeResponse(
-        GetApprovedEventFeeModel model
+    public ApprovedEventFeeResponseDto toGetApprovedFeeResponse(
+        ApprovedEventFeeModel model
     ) {
-        return new GetApprovedEventFeeResponseDto(
+        return new ApprovedEventFeeResponseDto(
             model.getId(),
             model.getName(),
             model.getPrice()
@@ -20,8 +20,8 @@ public class EventPresentationMapperImpl implements EventPresentationMapper {
     }
 
     @Override
-    public List<GetApprovedEventFeeResponseDto> toGetApprovedFeeResponseList(
-        List<GetApprovedEventFeeModel> models
+    public List<ApprovedEventFeeResponseDto> toGetApprovedFeeResponseList(
+        List<ApprovedEventFeeModel> models
     ) {
         return models
             .stream()
@@ -30,8 +30,8 @@ public class EventPresentationMapperImpl implements EventPresentationMapper {
     }
 
     @Override
-    public List<GetApprovedEventResponseDto> toGetApprovedResponseList(
-        List<GetApprovedEventModel> models
+    public List<ApprovedEventResponseDto> toGetApprovedResponseList(
+        List<ApprovedEventModel> models
     ) {
         return models
             .stream()
@@ -40,10 +40,10 @@ public class EventPresentationMapperImpl implements EventPresentationMapper {
     }
 
     @Override
-    public GetApprovedEventResponseDto toGetApprovedResponse(
-        GetApprovedEventModel model
+    public ApprovedEventResponseDto toGetApprovedResponse(
+        ApprovedEventModel model
     ) {
-        return new GetApprovedEventResponseDto(
+        return new ApprovedEventResponseDto(
             model.getId(),
             model.getTitle(),
             model.getDescription(),
