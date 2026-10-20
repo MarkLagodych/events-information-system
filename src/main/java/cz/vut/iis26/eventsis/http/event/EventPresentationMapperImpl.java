@@ -8,10 +8,30 @@ import java.util.List;
 @Component
 public class EventPresentationMapperImpl implements EventPresentationMapper {
 
+    @Override
+    public GetApprovedEventFeeResponseDto toGetApprovedFeeResponse(
+        GetApprovedEventFeeModel model
+    ) {
+        return new GetApprovedEventFeeResponseDto(
+            model.getId(),
+            model.getName(),
+            model.getPrice()
+        );
+    }
+
+    @Override
+    public List<GetApprovedEventFeeResponseDto> toGetApprovedFeeResponseList(
+        List<GetApprovedEventFeeModel> models
+    ) {
+        return models
+            .stream()
+            .map(this::toGetApprovedFeeResponse)
+            .toList();
+    }
 
     @Override
     public List<GetApprovedEventResponseDto> toGetApprovedResponseList(
-        List<ApprovedEventModel> models
+        List<GetApprovedEventModel> models
     ) {
         return models
             .stream()
@@ -21,7 +41,7 @@ public class EventPresentationMapperImpl implements EventPresentationMapper {
 
     @Override
     public GetApprovedEventResponseDto toGetApprovedResponse(
-        ApprovedEventModel model
+        GetApprovedEventModel model
     ) {
         return new GetApprovedEventResponseDto(
             model.getId(),
@@ -32,6 +52,7 @@ public class EventPresentationMapperImpl implements EventPresentationMapper {
             model.getCapacity(),
             model.isAdvancePaymentRequired(),
             model.getStatus(),
+            this.toGetApprovedFeeResponseList(model.getFees()),
             model.getOrganizerId(),
             model.getCategoryId(),
             model.getVenueId()
@@ -108,5 +129,53 @@ public class EventPresentationMapperImpl implements EventPresentationMapper {
             model.getCategoryId(),
             model.getVenueId()
         );
+    }
+
+    @Override
+    public GetEventFeeResponseDto toGetFeeResponse(GetEventFeeModel model) {
+        return new GetEventFeeResponseDto(
+            model.getId(),
+            model.getName(),
+            model.getPrice()
+        );
+    }
+
+    @Override
+    public List<GetEventFeeResponseDto> toGetFeeResponseList(
+        List<GetEventFeeModel> models
+    ) {
+        return models
+            .stream()
+            .map(this::toGetFeeResponse)
+            .toList();
+    }
+
+    @Override
+    public GetEventResponseDto toGetResponse(GetEventModel model) {
+        return new GetEventResponseDto(
+            model.getId(),
+            model.getTitle(),
+            model.getDescription(),
+            model.getStartsAt(),
+            model.getEndsAt(),
+            model.getCapacity(),
+            model.isAdvancePaymentRequired(),
+            model.getStatus(),
+            this.toGetFeeResponseList(model.getFees()),
+            model.getOrganizerId(),
+            model.getCategoryId(),
+            model.getVenueId(),
+            model.getReviewedById()
+        );
+    }
+
+    @Override
+    public List<GetEventResponseDto> toGetResponseList(
+        List<GetEventModel> models
+    ) {
+        return models
+            .stream()
+            .map(this::toGetResponse)
+            .toList();
     }
 }

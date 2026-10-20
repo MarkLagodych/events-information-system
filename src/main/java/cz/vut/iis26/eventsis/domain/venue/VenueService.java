@@ -57,7 +57,7 @@ public class VenueService {
 
     @Transactional(readOnly = true)
     @PreAuthorize("isAuthenticated()")
-    public List<VenueModel> getUserOrAll(GetUserOrAllArgs args) {
+    public List<VenueModel> getUserOrAll(GetUserOrAllVenuesArgs args) {
         if (args.isMine()) {
             if (args.getStatus() == null) {
                 return repository.findAllByProposedById(currentUser.getId());

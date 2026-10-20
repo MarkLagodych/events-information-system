@@ -8,19 +8,20 @@ import java.util.UUID;
 
 public interface EventRepository {
 
-    List<ApprovedEventModel> findAllApproved();
+    List<GetApprovedEventModel> findAllApproved();
 
-    List<?> findAll();
+    List<GetEventModel> findAll();
 
-    List<?> findAllByProposedById(UUID proposedById);
+    List<GetEventModel> findAllByProposedById(UUID proposedById);
 
-    List<?> findAllByStatus(ApprovalStatus status);
+    List<GetEventModel> findAllByStatus(ApprovalStatus status);
 
-    List<?> findAllByProposedByIdAndStatus(UUID proposedById, ApprovalStatus status);
+    List<GetEventModel> findAllByProposedByIdAndStatus(
+        UUID proposedById, ApprovalStatus status);
 
     Optional<?> findById(Long id);
 
-    Optional<ApprovedEventModel> findApprovedById(Long id);
+    Optional<GetApprovedEventModel> findApprovedById(Long id);
 
     CreatedEventModel save(CreateEventRepositoryArgs args);
 

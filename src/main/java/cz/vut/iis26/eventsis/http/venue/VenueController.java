@@ -2,7 +2,7 @@ package cz.vut.iis26.eventsis.http.venue;
 
 import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
 import cz.vut.iis26.eventsis.domain.venue.CreatedVenueModel;
-import cz.vut.iis26.eventsis.domain.venue.GetUserOrAllArgs;
+import cz.vut.iis26.eventsis.domain.venue.GetUserOrAllVenuesArgs;
 import cz.vut.iis26.eventsis.domain.venue.VenueService;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalCreatedDto;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalOkDto;
@@ -84,7 +84,7 @@ public class VenueController {
         HttpServletRequest request
     ) {
         List<GetVenueResponseDto> response = mapper.toGetResponseList(
-            service.getUserOrAll(new GetUserOrAllArgs(mine, status))
+            service.getUserOrAll(new GetUserOrAllVenuesArgs(mine, status))
         );
 
         return new GlobalOkDto(

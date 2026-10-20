@@ -1,6 +1,8 @@
 package cz.vut.iis26.eventsis.http.event;
 
 import cz.vut.iis26.eventsis.domain.event.EventService;
+import cz.vut.iis26.eventsis.domain.event.GetUserOrAllEventsArgs;
+import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalCreatedDto;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalOkDto;
 import jakarta.servlet.http.HttpServletRequest;
@@ -71,13 +73,22 @@ public class EventController {
         );
     }
 
-    // TODO: GET /api/event-requests?mine=true/false&status=PENDING/REJECTED/APPROVED
     @GetMapping("/event-requests")
     @ResponseStatus(HttpStatus.OK)
     public GlobalOkDto getUserOrAllEvents(
+        @RequestParam(value = "mine", defaultValue = "true") boolean mine,
+        @RequestParam(value = "status", required = false) ApprovalStatus status,
         HttpServletRequest request
     ) {
-        return null;
+        List<GetEventResponseDto> response = mapper.toGetResponseList(
+            service.getUserOrAll(new GetUserOrAllEventsArgs(mine, status))
+        );
+
+        return new GlobalOkDto(
+            "Event details retrieved successfully",
+            response,
+            request.getRequestURI()
+        );
     }
 
     // TODO: GET /api/event-requests/{eventId}

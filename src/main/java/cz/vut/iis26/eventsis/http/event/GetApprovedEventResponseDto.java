@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 @Getter
@@ -19,7 +20,7 @@ import java.util.UUID;
     "capacity",
     "advancePaymentRequired",
     "status",
-    // TODO: "fees", // JPA
+    "fees", // JPA
     "organizerId", // FK
     "categoryId", // FK
     "venueId" // FK
@@ -34,7 +35,7 @@ public class GetApprovedEventResponseDto {
     private final Integer capacity;
     private final boolean advancePaymentRequired;
     private final ApprovalStatus status;
-    // TODO: private final List<EventFeeModel> fees; // JPA
+    private final List<GetApprovedEventFeeResponseDto> fees; // JPA
     private final UUID organizerId; // FK
     private final Long categoryId; // FK
     private final Long venueId; // FK

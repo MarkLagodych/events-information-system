@@ -5,11 +5,12 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 @Getter
 @AllArgsConstructor
-public class ApprovedEventModel {
+public class GetApprovedEventModel {
 
     private final Long id; // PK
     private final String title;
@@ -19,7 +20,7 @@ public class ApprovedEventModel {
     private final Integer capacity;
     private final boolean advancePaymentRequired;
     private final ApprovalStatus status;
-    // TODO: private final List<EventFeeModel> fees; // JPA
+    private final List<GetApprovedEventFeeModel> fees; // JPA
     private final UUID organizerId; // FK
     private final Long categoryId; // FK
     private final Long venueId; // FK

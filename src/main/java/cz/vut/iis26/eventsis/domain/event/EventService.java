@@ -1,8 +1,10 @@
 package cz.vut.iis26.eventsis.domain.event;
 
 import cz.vut.iis26.eventsis.domain.auth.CurrentUser;
+import cz.vut.iis26.eventsis.domain.shared.enums.UserRole;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,12 +28,12 @@ public class EventService {
     }
 
     @Transactional(readOnly = true)
-    public List<ApprovedEventModel> getAllApproved() {
+    public List<GetApprovedEventModel> getAllApproved() {
         return repository.findAllApproved();
     }
 
     @Transactional(readOnly = true)
-    public ApprovedEventModel getApprovedById(Long id) {
+    public GetApprovedEventModel getApprovedById(Long id) {
         return repository
             .findApprovedById(id)
             .orElseThrow(
@@ -47,5 +49,32 @@ public class EventService {
         return repository.save(
             mapper.toCreateRepositoryArgs(args, currentUser.getId())
         );
+    }
+
+    @Transactional(readOnly = true)
+    @PreAuthorize("isAuthenticated()")
+    public List<GetEventModel> getUserOrAll(GetUserOrAllEventsArgs args) {
+        if (args.isMine()) {
+            if (args.getStatus() == null) {
+                return repository.findAllByProposedById(currentUser.getId());
+            }
+
+            return repository.findAllByProposedByIdAndStatus(
+                currentUser.getId(),
+                args.getStatus()
+            );
+        }
+
+        if (!currentUser.hasAnyRole(UserRole.MODERATOR, UserRole.ADMIN)) {
+            throw new AuthorizationDeniedException(
+                "Only moderators and administrators can view all event requests."
+            );
+        }
+
+        if (args.getStatus() == null) {
+            return repository.findAll();
+        }
+
+        return repository.findAllByStatus(args.getStatus());
     }
 }
