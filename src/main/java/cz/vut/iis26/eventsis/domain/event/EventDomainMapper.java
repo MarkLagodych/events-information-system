@@ -1,5 +1,6 @@
 package cz.vut.iis26.eventsis.domain.event;
 
+import java.util.List;
 import java.util.UUID;
 
 public interface EventDomainMapper {
@@ -12,4 +13,11 @@ public interface EventDomainMapper {
 
     RejectEventRepositoryArgs toRejectRepositoryArgs(
         RejectEventArgs args, UUID reviewedById);
+
+    PatchEventFeeRepositoryArgs toPatchFeeRepositoryArgs(PatchEventFeeArgs args);
+
+    List<PatchEventFeeRepositoryArgs> toPatchFeeRepositoryArgsList(
+        List<PatchEventFeeArgs> args);
+
+    PatchEventRepositoryArgs toPatchRepositoryArgs(PatchEventArgs args);
 }

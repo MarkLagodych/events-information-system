@@ -20,6 +20,7 @@ import java.util.UUID;
     "capacity",
     "advancePaymentRequired",
     "status",
+    "rejectionReason",
     "fees", // JPA
     "organizerId", // FK
     "categoryId", // FK
@@ -36,6 +37,7 @@ public class GetEventResponseDto {
     private final Integer capacity;
     private final boolean advancePaymentRequired;
     private final ApprovalStatus status;
+    private final String rejectionReason;
     private final List<GetEventFeeResponseDto> fees; // JPA
     private final UUID organizerId; // FK
     private final Long categoryId; // FK

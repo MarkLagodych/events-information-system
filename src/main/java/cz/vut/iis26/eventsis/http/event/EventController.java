@@ -133,19 +133,27 @@ public class EventController {
         service.rejectVenue(new RejectEventArgs(eventId, dto.getRejectionReason()));
     }
 
-    // TODO: PATCH /api/events/{eventId}
     @PatchMapping("/events/{eventId}")
     @ResponseStatus(HttpStatus.OK)
-    public GlobalOkDto updateApprovedEvent(
+    public GlobalOkDto updateEvent(
+        @Valid @RequestBody PatchEventRequestDto dto,
         @PathVariable("eventId") Long eventId,
         HttpServletRequest request
     ) {
-        return null;
+        PatchedEventResponseDto response = mapper.toPatchResponse(
+            service.patchEvent(mapper.toPatchArgs(dto, eventId))
+        );
+
+        return new GlobalOkDto(
+            "Event updated successfully",
+            response,
+            request.getRequestURI()
+        );
     }
 
-    // TODO: DELETE	/api/events/{eventId}
     @DeleteMapping("/events/{eventId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteEvent(@PathVariable("eventId") Long eventId) {
+        service.deleteEvent(eventId);
     }
 }

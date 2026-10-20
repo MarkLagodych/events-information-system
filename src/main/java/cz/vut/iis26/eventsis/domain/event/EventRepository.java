@@ -29,7 +29,7 @@ public interface EventRepository {
 
     void reject(RejectEventRepositoryArgs args);
 
-    void patch();
+    PatchedEventModel patch(PatchEventRepositoryArgs args);
 
     void removeById(Long id);
 }

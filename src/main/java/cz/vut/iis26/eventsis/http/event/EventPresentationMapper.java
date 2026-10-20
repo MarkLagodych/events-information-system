@@ -35,9 +35,23 @@ public interface EventPresentationMapper {
 
     GetEventFeeResponseDto toGetFeeResponse(GetEventFeeModel model);
 
-    List<GetEventFeeResponseDto> toGetFeeResponseList(List<GetEventFeeModel> models);
+    List<GetEventFeeResponseDto> toGetFeeResponseList(
+        List<GetEventFeeModel> models);
 
     GetEventResponseDto toGetResponse(GetEventModel model);
 
     List<GetEventResponseDto> toGetResponseList(List<GetEventModel> models);
+
+    PatchEventFeeArgs toPatchFeeArgs(PatchEventFeeRequestDto dto);
+
+    List<PatchEventFeeArgs> toPatchFeeArgsList(List<PatchEventFeeRequestDto> dto);
+
+    PatchEventArgs toPatchArgs(PatchEventRequestDto dto, Long id);
+
+    PatchedEventFeeResponseDto toPatchFeeResponse(PatchedEventFeeModel model);
+
+    List<PatchedEventFeeResponseDto> toPatchFeeResponseList(
+        List<PatchedEventFeeModel> models);
+
+    PatchedEventResponseDto toPatchResponse(PatchedEventModel model);
 }

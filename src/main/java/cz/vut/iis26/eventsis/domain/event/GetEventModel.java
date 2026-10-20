@@ -20,6 +20,7 @@ public class GetEventModel {
     private final Integer capacity;
     private final boolean advancePaymentRequired;
     private final ApprovalStatus status;
+    private final String rejectionReason;
     private final List<GetEventFeeModel> fees; // JPA
     private final UUID organizerId; // FK
     private final Long categoryId; // FK

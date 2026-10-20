@@ -115,4 +115,16 @@ public class EventService {
     public void rejectVenue(RejectEventArgs args) {
         repository.reject(mapper.toRejectRepositoryArgs(args, currentUser.getId()));
     }
+
+    @Transactional
+    @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
+    public PatchedEventModel patchEvent(PatchEventArgs args) {
+        return repository.patch(mapper.toPatchRepositoryArgs(args));
+    }
+
+    @Transactional
+    @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
+    public void deleteEvent(Long id) {
+        repository.removeById(id);
+    }
 }

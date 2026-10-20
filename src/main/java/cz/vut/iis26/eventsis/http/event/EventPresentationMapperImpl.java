@@ -161,6 +161,7 @@ public class EventPresentationMapperImpl implements EventPresentationMapper {
             model.getCapacity(),
             model.isAdvancePaymentRequired(),
             model.getStatus(),
+            model.getRejectionReason(),
             this.toGetFeeResponseList(model.getFees()),
             model.getOrganizerId(),
             model.getCategoryId(),
@@ -177,5 +178,89 @@ public class EventPresentationMapperImpl implements EventPresentationMapper {
             .stream()
             .map(this::toGetResponse)
             .toList();
+    }
+
+    @Override
+    public PatchEventFeeArgs toPatchFeeArgs(
+        PatchEventFeeRequestDto dto
+    ) {
+        return new PatchEventFeeArgs(
+            dto.getName(),
+            dto.getPrice()
+        );
+    }
+
+    @Override
+    public List<PatchEventFeeArgs> toPatchFeeArgsList(
+        List<PatchEventFeeRequestDto> dto
+    ) {
+        return dto
+            .stream()
+            .map(this::toPatchFeeArgs)
+            .toList();
+    }
+
+    @Override
+    public PatchEventArgs toPatchArgs(
+        PatchEventRequestDto dto,
+        Long id
+    ) {
+        return new PatchEventArgs(
+            id,
+            dto.getTitle(),
+            dto.getDescription(),
+            dto.getStartsAt(),
+            dto.getEndsAt(),
+            dto.getCapacity(),
+            dto.isAdvancePaymentRequired(),
+            dto.getStatus(),
+            dto.getRejectionReason(),
+            this.toPatchFeeArgsList(dto.getFees()),
+            dto.getCategoryId(),
+            dto.getVenueId()
+        );
+    }
+
+    @Override
+    public PatchedEventFeeResponseDto toPatchFeeResponse(
+        PatchedEventFeeModel model
+    ) {
+        return new PatchedEventFeeResponseDto(
+            model.getId(),
+            model.getName(),
+            model.getPrice()
+        );
+    }
+
+    @Override
+    public List<PatchedEventFeeResponseDto> toPatchFeeResponseList(
+        List<PatchedEventFeeModel> models
+    ) {
+        return models
+            .stream()
+            .map(this::toPatchFeeResponse)
+            .toList();
+    }
+
+    @Override
+    public PatchedEventResponseDto toPatchResponse(
+        PatchedEventModel model
+    ) {
+        return new PatchedEventResponseDto(
+            model.getId(),
+            model.getTitle(),
+            model.getDescription(),
+            model.getStartsAt(),
+            model.getEndsAt(),
+            model.getCapacity(),
+            model.isAdvancePaymentRequired(),
+            model.getStatus(),
+            model.getRejectionReason(),
+            this.toPatchFeeResponseList(model.getFees()),
+            model.getOrganizerId(),
+            model.getCategoryId(),
+            model.getVenueId(),
+            model.getReviewedById()
+        );
     }
 }
