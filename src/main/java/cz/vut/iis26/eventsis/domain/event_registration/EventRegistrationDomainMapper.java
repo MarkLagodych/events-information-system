@@ -6,4 +6,6 @@ public interface EventRegistrationDomainMapper {
 
      CreateEventRegistrationRepositoryArgs toCreateRepositoryArgs(
          CreateEventRegistrationArgs args, UUID userId);
+
+     ConfirmEventRegistrationModel toConfirmModel(GetEventRegistrationModel model);
 }

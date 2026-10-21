@@ -19,4 +19,18 @@ public class EventRegistrationDomainMapperImpl
             userId
         );
     }
+
+    @Override
+    public ConfirmEventRegistrationModel toConfirmModel(
+        GetEventRegistrationModel model
+    ) {
+        return new ConfirmEventRegistrationModel(
+            model.getId(),
+            model.getRegisteredAt(),
+            model.getPaymentConfirmedAt(),
+            model.getEventFeeId(),
+            model.getEventId(),
+            model.getUserId()
+        );
+    }
 }
