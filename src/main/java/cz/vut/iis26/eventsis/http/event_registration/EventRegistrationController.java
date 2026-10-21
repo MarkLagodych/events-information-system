@@ -1,5 +1,6 @@
 package cz.vut.iis26.eventsis.http.event_registration;
 
+import cz.vut.iis26.eventsis.domain.event_registration.CreateEventRegistrationArgs;
 import cz.vut.iis26.eventsis.domain.event_registration.EventRegistrationService;
 import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalCreatedDto;
@@ -24,7 +25,6 @@ public class EventRegistrationController {
         this.mapper = mapper;
     }
 
-    // TODO: POST /api/events/{eventId}/registrations
     @PostMapping("/event-registration/{eventId}/registrations")
     @ResponseStatus(HttpStatus.CREATED)
     public GlobalCreatedDto registerToEvent(
@@ -32,7 +32,16 @@ public class EventRegistrationController {
         @PathVariable("eventId") Long eventId,
         HttpServletRequest request
     ) {
-        return null;
+        CreatedEventRegistrationResponseDto response =
+            mapper.toCreateResponse(service.saveEventRegistration(
+                new CreateEventRegistrationArgs(eventId, dto.getEventFeeId())
+            ));
+
+        return new GlobalCreatedDto(
+            "User registered successfully",
+            response,
+            request.getRequestURI()
+        );
     }
 
     // TODO: GET /api/event-registrations?mine=true/false&status=APPROVED/REJECTED/PENDING

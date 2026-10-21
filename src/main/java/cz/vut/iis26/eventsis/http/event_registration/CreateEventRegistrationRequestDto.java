@@ -1,7 +1,6 @@
 package cz.vut.iis26.eventsis.http.event_registration;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Positive;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -9,7 +8,6 @@ import lombok.Getter;
 @AllArgsConstructor
 public class CreateEventRegistrationRequestDto {
 
-    @NotBlank
-    @PositiveOrZero
+    @Positive
     private final Long eventFeeId; // FK
 }
