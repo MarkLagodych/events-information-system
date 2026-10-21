@@ -21,14 +21,6 @@ public class VenueDomainMapperImpl implements VenueDomainMapper {
     }
 
     @Override
-    public ApproveVenueRepositoryArgs toApproveRepositoryArgs(
-        Long id,
-        UUID reviewedById
-    ) {
-        return new ApproveVenueRepositoryArgs(id, reviewedById);
-    }
-
-    @Override
     public RejectVenueRepositoryArgs toRejectRepositoryArgs(
         RejectVenueArgs args,
         UUID reviewedById

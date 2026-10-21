@@ -36,7 +36,7 @@ public class VenueService {
     @Transactional(readOnly = true)
     public ApprovedVenueModel getApproved(Long id) {
         return repository
-            .findApproved(id)
+            .findApprovedById(id)
             .orElseThrow(
                 () -> new EntityNotFoundException(
                     "Venue with id: '" + id + "' was not found."
@@ -57,7 +57,7 @@ public class VenueService {
 
     @Transactional(readOnly = true)
     @PreAuthorize("isAuthenticated()")
-    public List<VenueModel> getUserOrAll(GetUserOrAllArgs args) {
+    public List<VenueModel> getUserOrAll(GetUserOrAllVenuesArgs args) {
         if (args.isMine()) {
             if (args.getStatus() == null) {
                 return repository.findAllByProposedById(currentUser.getId());
@@ -110,8 +110,7 @@ public class VenueService {
     @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
     public ApprovedVenueModel approveVenue(Long id) {
         return repository.approve(
-            mapper.toApproveRepositoryArgs(id, currentUser.getId())
-        );
+            new ApproveVenueRepositoryArgs(id, currentUser.getId()));
     }
 
     @Transactional

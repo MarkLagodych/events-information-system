@@ -1,0 +1,123 @@
+package cz.vut.iis26.eventsis.http.event_registration;
+
+import cz.vut.iis26.eventsis.domain.event_registration.CreateEventRegistrationArgs;
+import cz.vut.iis26.eventsis.domain.event_registration.EventRegistrationService;
+import cz.vut.iis26.eventsis.http.shared.dtos.GlobalCreatedDto;
+import cz.vut.iis26.eventsis.http.shared.dtos.GlobalOkDto;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api")
+public class EventRegistrationController {
+
+    private final EventRegistrationService service;
+    private final EventRegistrationPresentationMapper mapper;
+
+    public EventRegistrationController(
+        EventRegistrationService service,
+        EventRegistrationPresentationMapper mapper
+    ) {
+        this.service = service;
+        this.mapper = mapper;
+    }
+
+    @PostMapping("/events/{eventId}/registrations")
+    @ResponseStatus(HttpStatus.CREATED)
+    public GlobalCreatedDto registerToEvent(
+        @Valid @RequestBody CreateEventRegistrationRequestDto dto,
+        @PathVariable("eventId") Long eventId,
+        HttpServletRequest request
+    ) {
+        CreatedEventRegistrationResponseDto response =
+            mapper.toCreateResponse(service.saveEventRegistration(
+                new CreateEventRegistrationArgs(eventId, dto.getEventFeeId())
+            ));
+
+        return new GlobalCreatedDto(
+            "User registered successfully",
+            response,
+            request.getRequestURI()
+        );
+    }
+
+    @GetMapping("/event-registrations")
+    @ResponseStatus(HttpStatus.OK)
+    public GlobalOkDto getUserOrAllEventRegistrations(
+        @RequestParam(value = "mine", defaultValue = "true") boolean mine,
+        HttpServletRequest request
+    ) {
+        List<GetEventRegistrationResponseDto> response =
+            mapper.toGetResponseList(
+                service.getUserOrAllEventRegistrations(mine)
+            );
+
+        return new GlobalOkDto(
+            "Event registrations retrieved successfully",
+            response,
+            request.getRequestURI()
+        );
+    }
+
+    @GetMapping("/events/{eventId}/registrations")
+    @ResponseStatus(HttpStatus.OK)
+    public GlobalOkDto getEventRegistrations(
+        @PathVariable("eventId") Long eventId,
+        HttpServletRequest request
+    ) {
+        List<GetEventRegistrationResponseDto> response =
+            mapper.toGetResponseList(
+                service.getEventRegistrations(eventId)
+            );
+
+        return new GlobalOkDto(
+            "Event registrations retrieved successfully",
+            response,
+            request.getRequestURI()
+        );
+    }
+
+    @GetMapping("/event-registrations/{registrationId}")
+    @ResponseStatus(HttpStatus.OK)
+    public GlobalOkDto getEventRegistrationDetails(
+        @PathVariable("registrationId") Long registrationId,
+        HttpServletRequest request
+    ) {
+        GetEventRegistrationResponseDto response =
+            mapper.toGetResponse(service.getEventRegistrationDetails(registrationId));
+
+        return new GlobalOkDto(
+            "Event registration data retrieved successfully",
+            response,
+            request.getRequestURI()
+        );
+    }
+
+    @PatchMapping("/event-registrations/{registrationId}")
+    @ResponseStatus(HttpStatus.OK)
+    public GlobalOkDto updateEventRegistration(
+        @PathVariable("registrationId") Long registrationId,
+        HttpServletRequest request
+    ) {
+        ConfirmEventRegistrationResponseDto response =
+            mapper.toConfirmResponse(service.confirmPayment(registrationId));
+
+        return new GlobalOkDto(
+            "Registration updated successfully",
+            response,
+            request.getRequestURI()
+        );
+    }
+
+    @DeleteMapping("/event-registrations/{registrationId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteEventRegistration(
+        @PathVariable("registrationId") Long registrationId
+    ) {
+        service.cancelEventRegistration(registrationId);
+    }
+}

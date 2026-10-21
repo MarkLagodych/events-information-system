@@ -1,0 +1,91 @@
+package cz.vut.iis26.eventsis.http.comment;
+
+import cz.vut.iis26.eventsis.domain.comment.CommentService;
+import cz.vut.iis26.eventsis.domain.comment.CreateCommentArgs;
+import cz.vut.iis26.eventsis.domain.comment.PatchCommentArgs;
+import cz.vut.iis26.eventsis.http.shared.dtos.GlobalCreatedDto;
+import cz.vut.iis26.eventsis.http.shared.dtos.GlobalOkDto;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api")
+public class CommentController {
+
+    private final CommentService service;
+    private final CommentPresentationMapper mapper;
+
+    public CommentController(
+        CommentService service,
+        CommentPresentationMapper mapper
+    ) {
+        this.service = service;
+        this.mapper = mapper;
+    }
+
+    @GetMapping("/events/{eventId}/comments")
+    @ResponseStatus(HttpStatus.OK)
+    public GlobalOkDto getComments(
+        @PathVariable("eventId") Long eventId,
+        HttpServletRequest request
+    ) {
+        List<GetCommentResponseDto> response =
+            mapper.toGetResponseList(service.getComments(eventId));
+
+        return new GlobalOkDto(
+            "Comments retrieved successfully",
+            response,
+            request.getRequestURI()
+        );
+    }
+
+    @PostMapping("/events/{eventId}/comments")
+    @ResponseStatus(HttpStatus.CREATED)
+    public GlobalCreatedDto createComment(
+        @Valid @RequestBody CreateCommentRequestDto dto,
+        @PathVariable("eventId") Long eventId,
+        HttpServletRequest request
+    ) {
+        CreatedCommentResponseDto response =
+            mapper.toCreateResponse(service.createComment(
+                new CreateCommentArgs(dto.getBody(), eventId)
+            ));
+
+        return new GlobalCreatedDto(
+            "Comment created successfully",
+            response,
+            request.getRequestURI()
+        );
+    }
+
+    @PatchMapping("/comments/{commentId}")
+    @ResponseStatus(HttpStatus.OK)
+    public GlobalOkDto updateComment(
+        @Valid @RequestBody PatchCommentRequestDto dto,
+        @PathVariable("commentId") Long commentId,
+        HttpServletRequest request
+    ) {
+        PatchedCommentResponseDto response =
+            mapper.toPatchResponse(service.patchComment(
+                new PatchCommentArgs(commentId, dto.getBody())
+            ));
+
+        return new GlobalOkDto(
+            "Comment updated successfully",
+            response,
+            request.getRequestURI()
+        );
+    }
+
+    @DeleteMapping("/comments/{commentId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteComment(
+        @PathVariable("commentId") Long commentId
+    ) {
+        service.removeComment(commentId);
+    }
+}
