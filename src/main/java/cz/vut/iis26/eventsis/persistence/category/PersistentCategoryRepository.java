@@ -9,7 +9,9 @@ import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.stereotype.Component;
 
+@Component
 public class PersistentCategoryRepository implements CategoryRepository {
     private final PersistentCategoryMapper categoryMapper;
     private final JpaCategoryRepository categoryJpaRepository;

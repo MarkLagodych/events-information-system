@@ -54,12 +54,17 @@ public class VenueEntity {
         this.reviewedById = reviewedById;
     }
 
-    VenueEntity(String name, String address, String description, UUID proposedById) {
+    VenueEntity(
+            String name,
+            String address,
+            String description,
+            ApprovalStatus status,
+            UUID proposedById) {
         this.name = name;
         this.address = address;
         this.description = description;
         this.proposedById = proposedById;
-        this.status = ApprovalStatus.PENDING;
+        this.status = status;
     }
 
     void review(ApprovalStatus status, UUID reviewedById) {
@@ -71,5 +76,18 @@ public class VenueEntity {
         this.status = ApprovalStatus.REJECTED;
         this.rejectionReason = rejectionReason;
         this.reviewedById = reviewedById;
+    }
+
+    void patch(
+            String name,
+            String address,
+            String description,
+            ApprovalStatus status,
+            String rejectionReason) {
+        this.name = name;
+        this.address = address;
+        this.description = description;
+        this.status = status;
+        this.rejectionReason = rejectionReason;
     }
 }
