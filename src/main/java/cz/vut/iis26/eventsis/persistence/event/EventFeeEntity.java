@@ -1,4 +1,4 @@
-package cz.vut.iis26.eventsis.persistence.event_fee;
+package cz.vut.iis26.eventsis.persistence.event;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -27,5 +27,10 @@ public class EventFeeEntity {
         this.name = name;
         this.price = price;
         this.eventId = eventId;
+    }
+
+    void patch(String name, BigDecimal price) {
+        this.name = name;
+        this.price = price;
     }
 }

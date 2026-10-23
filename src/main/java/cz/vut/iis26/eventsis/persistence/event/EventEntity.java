@@ -1,7 +1,6 @@
 package cz.vut.iis26.eventsis.persistence.event;
 
 import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
-import cz.vut.iis26.eventsis.persistence.event_fee.EventFeeEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -14,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import lombok.Getter;
+import lombok.Setter;
 
 @Entity
 @Getter
@@ -55,6 +55,7 @@ public class EventEntity {
     @Column(nullable = true)
     private String rejectionReason;
 
+    @Setter
     @OneToMany
     @JoinColumn(name = "event_id")
     private List<EventFeeEntity> fees = new ArrayList<>();
@@ -82,6 +83,7 @@ public class EventEntity {
         this.categoryId = categoryId;
         this.venueId = venueId;
         this.organizerId = organizerId;
+        this.fees = fees;
         this.reviewedById = reviewedById;
         this.status = status;
         this.rejectionReason = rejectionReason;
@@ -120,5 +122,30 @@ public class EventEntity {
         this.status = ApprovalStatus.REJECTED;
         this.rejectionReason = rejectionReason;
         this.reviewedById = reviewedById;
+    }
+
+    void patch(
+            String title,
+            String description,
+            Instant startsAt,
+            Instant endsAt,
+            Integer capacity,
+            boolean advancePaymentRequired,
+            ApprovalStatus status,
+            String rejectionReason,
+            List<EventFeeEntity> fees,
+            Long categoryId,
+            Long venueId) {
+        this.title = title;
+        this.description = description;
+        this.startsAt = startsAt;
+        this.endsAt = endsAt;
+        this.capacity = capacity;
+        this.advancePaymentRequired = advancePaymentRequired;
+        this.status = status;
+        this.rejectionReason = rejectionReason;
+        this.categoryId = categoryId;
+        this.venueId = venueId;
+        this.fees = fees;
     }
 }
