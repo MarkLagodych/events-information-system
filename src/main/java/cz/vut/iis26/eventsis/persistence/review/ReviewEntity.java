@@ -30,4 +30,8 @@ public class ReviewEntity {
         this.authorId = authorId;
         this.eventId = eventId;
     }
+
+    public void patch(int rating) {
+        this.rating = rating;
+    }
 }
