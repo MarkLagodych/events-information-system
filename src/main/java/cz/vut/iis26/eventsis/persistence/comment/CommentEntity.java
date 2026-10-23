@@ -33,4 +33,8 @@ public class CommentEntity {
         this.authorId = authorId;
         this.eventId = eventId;
     }
+
+    public void patch(String body) {
+        this.body = body;
+    }
 }
