@@ -1,0 +1,91 @@
+package cz.vut.iis26.eventsis.http.review;
+
+import cz.vut.iis26.eventsis.domain.review.CreateReviewArgs;
+import cz.vut.iis26.eventsis.domain.review.PatchReviewArgs;
+import cz.vut.iis26.eventsis.domain.review.ReviewService;
+import cz.vut.iis26.eventsis.http.shared.dtos.GlobalCreatedDto;
+import cz.vut.iis26.eventsis.http.shared.dtos.GlobalOkDto;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api")
+public class ReviewController {
+
+    private final ReviewService service;
+    private final ReviewPresentationMapper mapper;
+
+    public ReviewController(
+        ReviewService service,
+        ReviewPresentationMapper mapper
+    ) {
+        this.service = service;
+        this.mapper = mapper;
+    }
+
+    @GetMapping("/events/{eventId}/reviews")
+    @ResponseStatus(HttpStatus.OK)
+    public GlobalOkDto getAllReviews(
+        @PathVariable("eventId") Long eventId,
+        HttpServletRequest request
+    ) {
+        List<GetReviewResponseDto> response =
+            mapper.toGetResponseList(service.getAllReviews(eventId));
+
+        return new GlobalOkDto(
+            "Reviews retrieved successfully",
+            response,
+            request.getRequestURI()
+        );
+    }
+
+    @PostMapping("/events/{eventId}/reviews")
+    @ResponseStatus(HttpStatus.CREATED)
+    public GlobalCreatedDto createReview(
+        @Valid @RequestBody CreateReviewRequestDto dto,
+        @PathVariable("eventId") Long eventId,
+        HttpServletRequest request
+    ) {
+        CreatedReviewResponseDto response =
+            mapper.toCreateResponse(service.createReview(
+                new CreateReviewArgs(dto.getRating(), eventId)
+            ));
+
+        return new GlobalCreatedDto(
+            "Review created successfully",
+            response,
+            request.getRequestURI()
+        );
+    }
+
+    @PatchMapping("/reviews/{reviewId}")
+    @ResponseStatus(HttpStatus.OK)
+    public GlobalOkDto updateReview(
+        @Valid @RequestBody PatchReviewRequestDto dto,
+        @PathVariable("reviewId") Long reviewId,
+        HttpServletRequest request
+    ) {
+        PatchedReviewResponseDto response =
+            mapper.toPatchResponse(service.patchReview(
+                new PatchReviewArgs(reviewId, dto.getRating())
+            ));
+
+        return new GlobalOkDto(
+            "Review updated successfully",
+            response,
+            request.getRequestURI()
+        );
+    }
+
+    @DeleteMapping("/reviews/{reviewId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteReview(
+        @PathVariable("reviewId") Long reviewId
+    ) {
+        service.deleteReview(reviewId);
+    }
+}

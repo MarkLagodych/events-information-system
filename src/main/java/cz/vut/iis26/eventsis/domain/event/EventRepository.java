@@ -1,0 +1,35 @@
+package cz.vut.iis26.eventsis.domain.event;
+
+import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+public interface EventRepository {
+
+    List<ApprovedEventModel> findAllApproved();
+
+    List<GetEventModel> findAll();
+
+    List<GetEventModel> findAllByProposedById(UUID proposedById);
+
+    List<GetEventModel> findAllByStatus(ApprovalStatus status);
+
+    List<GetEventModel> findAllByProposedByIdAndStatus(
+        UUID proposedById, ApprovalStatus status);
+
+    Optional<GetEventModel> findById(Long id);
+
+    Optional<ApprovedEventModel> findApprovedById(Long id);
+
+    CreatedEventModel save(CreateEventRepositoryArgs args);
+
+    ApprovedEventModel approve(ApproveEventRepositoryArgs args);
+
+    void reject(RejectEventRepositoryArgs args);
+
+    PatchedEventModel patch(PatchEventRepositoryArgs args);
+
+    void removeById(Long id);
+}

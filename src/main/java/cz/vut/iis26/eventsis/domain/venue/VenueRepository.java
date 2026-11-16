@@ -1,0 +1,35 @@
+package cz.vut.iis26.eventsis.domain.venue;
+
+import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+public interface VenueRepository {
+
+    List<ApprovedVenueModel> findAllApproved();
+
+    List<VenueModel> findAll();
+
+    List<VenueModel> findAllByProposedById(UUID proposedById);
+
+    List<VenueModel> findAllByStatus(ApprovalStatus status);
+
+    List<VenueModel> findAllByProposedByIdAndStatus(
+        UUID proposedById, ApprovalStatus status);
+
+    Optional<VenueModel> findById(Long id);
+
+    Optional<ApprovedVenueModel> findApprovedById(Long id);
+
+    CreatedVenueModel save(CreateVenueRepositoryArgs args);
+
+    ApprovedVenueModel approve(ApproveVenueRepositoryArgs args);
+
+    void reject(RejectVenueRepositoryArgs args);
+
+    PatchedVenueModel patch(PatchVenueRepositoryArgs args);
+
+    void removeById(Long id);
+}
