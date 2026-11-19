@@ -16,7 +16,7 @@ type CategoryEditor = {
     parent: string;
 };
 
-type TicketType = { name: string; price: string };
+type TicketType = { id?: number; name: string; price: string };
 type EventReview = { id: string; author: string; rating: number; comment: string };
 type EventRecord = {
     id: string;
@@ -39,6 +39,21 @@ type EventRecord = {
     reviews: EventReview[];
     owner?: string;
 };
+type EventCreateData = {
+    title: string;
+    category: string;
+    subcategory: string;
+    start: string;
+    end: string;
+    venue: string;
+    capacity: number | null;
+    ticketTypes: TicketType[];
+    description: string;
+    organizer?: string;
+    emoji?: string;
+    address?: string;
+    price?: string;
+};
 type CategoryRecord = { name: string; children: string[] };
 type VenueRecord = {
     id: number;
@@ -48,147 +63,112 @@ type VenueRecord = {
     status: string;
 };
 type UserRecord = { id: number; name: string; email: string; role: string; active: boolean };
-const initialEvents: EventRecord[] = [
-    {
-        id: "EVT-2026-001",
-        title: "React Brno Meetup",
-        category: "Education",
-        subcategory: "Programming",
-        start: "Oct 24, 2026, 6:00 PM",
-        end: "Oct 24, 2026, 9:00 PM",
-        venue: "Impact Hub Brno",
-        address: "Cyrilská 7, Brno",
-        capacity: 120,
-        attendees: 87,
-        ticketTypes: [{ name: "General admission", price: "Free" }],
-        price: "Free",
-        status: "Approved",
-        organizer: "Jan Novák",
-        description:
-            "An evening for frontend developers: React, TypeScript, testing, and networking.",
-        emoji: "⚛️",
-        rating: 4.8,
-        reviews: [],
-    },
-    {
-        id: "EVT-2026-002",
-        title: "Jazz Under the Stars",
-        category: "Culture",
-        subcategory: "Concert",
-        start: "Oct 30, 2026, 7:30 PM",
-        end: "Oct 30, 2026, 10:30 PM",
-        venue: "Summer Stage at the Exhibition Grounds",
-        address: "Exhibition Grounds 405/1, Prague",
-        capacity: 600,
-        attendees: 421,
-        ticketTypes: [
-            { name: "Standard", price: "CZK 390" },
-            { name: "Premium", price: "CZK 690" },
-        ],
-        price: "CZK 390–690",
-        status: "Approved",
-        organizer: "Blue Note Events",
-        description:
-            "An intimate jazz concert featuring three Czech bands and an international guest.",
-        emoji: "🎷",
-        rating: 4.6,
-        reviews: [],
-    },
-    {
-        id: "EVT-2026-003",
-        title: "Practical AI for Businesses",
-        category: "Education",
-        subcategory: "Seminar",
-        start: "Nov 5, 2026, 9:00 AM",
-        end: "Nov 5, 2026, 3:30 PM",
-        venue: "Tech Tower",
-        address: "Koterovská 2827/152, Pilsen",
-        capacity: 80,
-        attendees: 64,
-        ticketTypes: [{ name: "General admission", price: "CZK 1,290" }],
-        price: "CZK 1,290",
-        status: "Pending approval",
-        organizer: "Digital Future z.s.",
-        description:
-            "A practical seminar on using generative AI, automation, and security in business.",
-        emoji: "🤖",
+type AuthenticatedUser = {
+    id: string;
+    login: string;
+    email: string;
+    role: "USER" | "MODERATOR" | "ADMIN";
+    active: boolean;
+};
+type ApiResponse<T> = {
+    data?: { details?: T };
+    error?: { message?: string };
+};
+type BackendCategory = { id: number; name: string; parentId: number | null };
+type BackendEvent = {
+    id: number;
+    title: string;
+    description: string;
+    startsAt: string;
+    endsAt: string;
+    capacity: number | null;
+    status: "PENDING" | "APPROVED" | "REJECTED";
+    fees: { id: number; name: string; price: number }[];
+    organizerId: string;
+    categoryId: number;
+    venueId: number;
+};
+type BackendVenue = {
+    id: number;
+    name: string;
+    address: string;
+    description: string;
+    status: "PENDING" | "APPROVED" | "REJECTED";
+};
+type BackendRegistration = { eventId: number };
+
+const authTokenKey = "eventis-auth-token";
+
+async function apiRequest<T>(
+    path: string,
+    options: RequestInit = {},
+): Promise<ApiResponse<T>> {
+    const headers = new Headers(options.headers);
+    headers.set("Content-Type", "application/json");
+    const token = window.localStorage.getItem(authTokenKey);
+    if (token && !headers.has("Authorization")) {
+        headers.set("Authorization", `Bearer ${token}`);
+    }
+
+    const response = await fetch(path, {
+        ...options,
+        headers,
+    });
+    const payload = await response.json().catch(() => null) as ApiResponse<T> | null;
+    if (!response.ok) {
+        throw new Error(
+            payload?.error?.message ?? `Request failed with status ${response.status}.`,
+        );
+    }
+    if (!payload) throw new Error("The backend returned an invalid response.");
+    return payload;
+}
+
+function toEventRecord(
+    event: BackendEvent,
+    categoriesById: Map<number, BackendCategory>,
+    venuesById: Map<number, BackendVenue>,
+): EventRecord {
+    const category = categoriesById.get(event.categoryId);
+    const parentCategory = category?.parentId == null
+        ? category
+        : categoriesById.get(category.parentId);
+    const venue = venuesById.get(event.venueId);
+    const ticketTypes = event.fees.map((fee) => ({
+        id: fee.id,
+        name: fee.name,
+        price: fee.price === 0 ? "Free" : `CZK ${fee.price.toLocaleString("en-US")}`,
+    }));
+
+    return {
+        id: String(event.id),
+        title: event.title,
+        category: parentCategory?.name ?? category?.name ?? "Uncategorized",
+        subcategory: category?.parentId == null ? "" : category.name,
+        start: event.startsAt,
+        end: event.endsAt,
+        venue: venue?.name ?? "Unknown venue",
+        address: venue?.address ?? "",
+        capacity: event.capacity,
+        attendees: 0,
+        ticketTypes,
+        price: ticketTypes.length
+            ? ticketTypes.map((ticket) => `${ticket.name}: ${ticket.price}`).join(" · ")
+            : "Free",
+        status: event.status.charAt(0) + event.status.slice(1).toLowerCase(),
+        organizer: event.organizerId,
+        description: event.description,
+        emoji: "🎫",
         rating: null,
         reviews: [],
-    },
-    {
-        id: "EVT-2026-004",
-        title: "Run for the Park",
-        category: "Sports",
-        subcategory: "Running",
-        start: "Nov 8, 2026, 10:00 AM",
-        end: "Nov 8, 2026, 1:00 PM",
-        venue: "Luzanky Park",
-        address: "Luzanky Park, Brno",
-        capacity: null,
-        attendees: 218,
-        ticketTypes: [{ name: "General admission", price: "Pay what you can" }],
-        price: "Pay what you can",
-        status: "Approved",
-        organizer: "Brno Runs",
-        description:
-            "A community 5K and 10K run. Proceeds support restoring green space in the city park.",
-        emoji: "🏃",
-        rating: 4.9,
-        reviews: [],
-    },
-    {
-        id: "EVT-2026-005",
-        title: "Public Forum: A City for People",
-        category: "Community",
-        subcategory: "Discussion",
-        start: "Nov 12, 2026, 6:00 PM",
-        end: "Nov 12, 2026, 8:00 PM",
-        venue: "Hybernska Campus",
-        address: "Hybernska 4, Prague",
-        capacity: 150,
-        attendees: 104,
-        ticketTypes: [{ name: "General admission", price: "Free" }],
-        price: "Free",
-        status: "Approved",
-        organizer: "City 2030",
-        description:
-            "A public discussion about affordable housing, transport, and quality public spaces.",
-        emoji: "🏙️",
-        rating: null,
-        reviews: [],
-    },
-];
+        owner: event.organizerId,
+    };
+}
 
-const initialCategories: CategoryRecord[] = [
-    { name: "Education", children: ["Seminar", "Lecture", "Programming", "Workshop"] },
-    { name: "Culture", children: ["Concert", "Exhibition", "Theater"] },
-    { name: "Sports", children: ["Running", "Cycling", "Fitness"] },
-    { name: "Community", children: ["Meetup", "Discussion", "Demonstration"] },
-];
-
-const initialVenues: VenueRecord[] = [
-    {
-        id: 1,
-        name: "Impact Hub Brno",
-        address: "Cyrilská 7, Brno",
-        description: "Coworking and conference spaces.",
-        status: "Approved",
-    },
-    {
-        id: 2,
-        name: "Tech Tower",
-        address: "Koterovská 2827/152, Pilsen",
-        description: "A modern technology center.",
-        status: "Pending approval",
-    },
-    {
-        id: 3,
-        name: "Hybernska Campus",
-        address: "Hybernska 4, Prague",
-        description: "A cultural and educational center.",
-        status: "Approved",
-    },
-];
+function formatEventDate(value: string) {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
+}
 
 const initialUsers: UserRecord[] = [
     {
@@ -218,17 +198,22 @@ const cardClass = "rounded-2xl border border-slate-200 bg-white shadow-sm";
 
 export function App() {
     const [page, setPage] = useState("events");
-    const [role, setRole] = useState("Unregistered");
-    const [events, setEvents] = useState(initialEvents);
-    const [venues, setVenues] = useState(initialVenues);
+    const [user, setUser] = useState<AuthenticatedUser | null>(null);
+    const [authBusy, setAuthBusy] = useState(false);
+    const [authError, setAuthError] = useState("");
+    const [events, setEvents] = useState<EventRecord[]>([]);
+    const [eventsLoading, setEventsLoading] = useState(true);
+    const [eventsError, setEventsError] = useState("");
+    const [venues, setVenues] = useState<VenueRecord[]>([]);
     const [users, setUsers] = useState(initialUsers);
-    const [categories, setCategories] = useState(initialCategories);
+    const [categories, setCategories] = useState<CategoryRecord[]>([]);
+    const [categoryIds, setCategoryIds] = useState<Record<string, number>>({});
     const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
     const [query, setQuery] = useState("");
     const [category, setCategory] = useState("All");
-    const [selectedEventId, setSelectedEventId] = useState(null);
+    const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
     const [registeredIds, setRegisteredIds] = useState<string[]>([]);
-    const [calendarIds, setCalendarIds] = useState(["EVT-2026-001"]);
+    const [calendarIds, setCalendarIds] = useState<string[]>([]);
     const [registrationEventId, setRegistrationEventId] = useState<string | null>(null);
     const [selectedTicketType, setSelectedTicketType] = useState("");
     const [paymentConfirmed, setPaymentConfirmed] = useState(false);
@@ -243,9 +228,89 @@ export function App() {
         return () => window.clearInterval(interval);
     }, []);
 
+    useEffect(() => {
+        let mounted = true;
+        Promise.all([
+            apiRequest<BackendCategory[]>("/api/categories"),
+            apiRequest<BackendVenue[]>("/api/venues"),
+            apiRequest<BackendEvent[]>("/api/events"),
+        ])
+            .then(([categoryResponse, venueResponse, eventResponse]) => {
+                if (!mounted) return;
+                const backendCategories = categoryResponse.data?.details ?? [];
+                const backendVenues = venueResponse.data?.details ?? [];
+                const backendEvents = eventResponse.data?.details ?? [];
+                const categoriesById = new Map(
+                    backendCategories.map((item) => [item.id, item]),
+                );
+                const venuesById = new Map(
+                    backendVenues.map((item) => [item.id, item]),
+                );
+                setCategoryIds(
+                    Object.fromEntries(backendCategories.map((item) => [item.name, item.id])),
+                );
+                setCategories(
+                    backendCategories
+                        .filter((item) => item.parentId == null)
+                        .map((parent) => ({
+                            name: parent.name,
+                            children: backendCategories
+                                .filter((child) => child.parentId === parent.id)
+                                .map((child) => child.name),
+                        })),
+                );
+                setVenues(
+                    backendVenues.map((venue) => ({
+                        ...venue,
+                        status: venue.status.charAt(0) + venue.status.slice(1).toLowerCase(),
+                    })),
+                );
+                setEvents(
+                    backendEvents.map((event) => toEventRecord(event, categoriesById, venuesById)),
+                );
+            })
+            .catch((error: Error) => {
+                if (mounted) {
+                    setEventsError(error.message);
+                    flash(`Could not load events and event data: ${error.message}`);
+                }
+            })
+            .finally(() => {
+                if (mounted) setEventsLoading(false);
+            });
+
+        const savedToken = window.localStorage.getItem(authTokenKey);
+        if (savedToken) {
+            apiRequest<AuthenticatedUser>("/api/users/me", {
+                headers: { Authorization: `Bearer ${savedToken}` },
+            })
+                .then((response) => {
+                    if (mounted && response.data?.details) {
+                        setUser(response.data.details);
+                        void loadMyRegistrations(savedToken).catch((error: Error) => {
+                            if (mounted) {
+                                flash(`Could not load your registrations: ${error.message}`);
+                            }
+                        });
+                    }
+                })
+                .catch((error: Error) => {
+                    window.localStorage.removeItem(authTokenKey);
+                    if (mounted) {
+                        flash(`Your saved session could not be restored: ${error.message}`);
+                    }
+                });
+        }
+
+        return () => {
+            mounted = false;
+        };
+    }, []);
+
+    const role = user?.role ?? "Unregistered";
     const isRegistered = role !== "Unregistered";
-    const canModerate = role === "Moderator" || role === "Administrator";
-    const isAdmin = role === "Administrator";
+    const canModerate = role === "MODERATOR" || role === "ADMIN";
+    const isAdmin = role === "ADMIN";
     const selectedEvent = events.find((event) => event.id === selectedEventId);
     const registrationEvent = events.find((event) => event.id === registrationEventId);
     const selectedTicket = registrationEvent?.ticketTypes.find((ticket) =>
@@ -277,9 +342,68 @@ export function App() {
         window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    async function authenticate(
+        mode: "login" | "register",
+        credentials: { email: string; login: string; password: string },
+    ) {
+        setAuthBusy(true);
+        setAuthError("");
+        try {
+            const body = mode === "login"
+                ? (credentials.email.includes("@")
+                    ? { email: credentials.email, password: credentials.password }
+                    : { login: credentials.email, password: credentials.password })
+                : credentials;
+            const authResponse = await apiRequest<string>(`/api/auth/${mode}`, {
+                method: "POST",
+                body: JSON.stringify(body),
+            });
+            const token = authResponse.data?.details;
+            if (typeof token !== "string" || !token) {
+                throw new Error("The backend did not return an authentication token.");
+            }
+            const profileResponse = await apiRequest<AuthenticatedUser>("/api/users/me", {
+                headers: { Authorization: `Bearer ${token}` },
+            });
+            const authenticatedUser = profileResponse.data?.details;
+            if (!authenticatedUser) throw new Error("The backend did not return a user profile.");
+
+            window.localStorage.setItem(authTokenKey, token);
+            setUser(authenticatedUser);
+            void loadMyRegistrations(token).catch((error: Error) => {
+                flash(`Could not load your registrations: ${error.message}`);
+            });
+            navigate("events");
+            flash(mode === "login" ? "Signed in successfully." : "Account created successfully.");
+        } catch (error) {
+            setAuthError(error instanceof Error ? error.message : "Authentication failed.");
+        } finally {
+            setAuthBusy(false);
+        }
+    }
+
+    function signOut() {
+        window.localStorage.removeItem(authTokenKey);
+        setUser(null);
+        navigate("events");
+        flash("Signed out.");
+    }
+
+    async function loadMyRegistrations(token: string) {
+        const response = await apiRequest<BackendRegistration[]>(
+            "/api/event-registrations?mine=true",
+            { headers: { Authorization: `Bearer ${token}` } },
+        );
+        const ids = (response.data?.details ?? []).map((registration) =>
+            String(registration.eventId)
+        );
+        setRegisteredIds(ids);
+        setCalendarIds(ids);
+    }
+
     function registerForEvent(event: EventRecord) {
         if (!isRegistered) {
-            return flash("Switch to a registered user role to register for an event.");
+            return flash("Sign in to register for an event.");
         }
         if (registeredIds.includes(event.id)) return;
         if (event.capacity != null && event.attendees >= event.capacity) {
@@ -290,14 +414,31 @@ export function App() {
         setPaymentConfirmed(false);
     }
 
-    function confirmRegistration() {
+    async function confirmRegistration() {
         if (!registrationEvent || (paymentRequired && !paymentConfirmed)) return;
+        if (!selectedTicket?.id) {
+            flash("This event has no selectable ticket type.");
+            return;
+        }
         if (
             registrationEvent.capacity != null &&
             registrationEvent.attendees >= registrationEvent.capacity
         ) {
             setRegistrationEventId(null);
             flash("This event has reached its capacity.");
+            return;
+        }
+        try {
+            await apiRequest(`/api/events/${registrationEvent.id}/registrations`, {
+                method: "POST",
+                body: JSON.stringify({ eventFeeId: selectedTicket.id }),
+            });
+        } catch (error) {
+            flash(
+                `Could not register for event: ${
+                    error instanceof Error ? error.message : "Request failed."
+                }`,
+            );
             return;
         }
         setRegisteredIds((prev) => [...prev, registrationEvent.id]);
@@ -385,7 +526,7 @@ export function App() {
             setVenues((prev) => [...prev, {
                 id: Date.now(),
                 name: suggestion.name,
-                address: suggestion.address,
+                address: suggestion.address ?? "",
                 description: suggestion.description || "",
                 status: "Approved",
             }]);
@@ -407,6 +548,21 @@ export function App() {
     }
 
     function renderPage() {
+        if (page === "login" || page === "register") {
+            return (
+                <AuthPage
+                    mode={page}
+                    busy={authBusy}
+                    error={authError}
+                    onModeChange={(mode) => {
+                        setAuthError("");
+                        navigate(mode);
+                    }}
+                    onSubmit={(credentials) => authenticate(page, credentials)}
+                />
+            );
+        }
+
         if (selectedEvent) {
             return (
                 <EventDetail
@@ -437,7 +593,7 @@ export function App() {
         if (page === "my-events") {
             return (
                 <MyEventsPage
-                    events={events.filter((event) => event.owner === "Current user")}
+                    events={events.filter((event) => event.owner === user?.id)}
                     onOpen={setSelectedEventId}
                 />
             );
@@ -449,22 +605,50 @@ export function App() {
                     venues={venues}
                     categories={categories}
                     onSuggest={submitSuggestion}
-                    onCreate={(data) => {
-                        const id = `EVT-2026-${String(events.length + 1).padStart(3, "0")}`;
-                        setEvents((
-                            prev,
-                        ) => [{
-                            ...data,
-                            id,
-                            owner: "Current user",
-                            attendees: 0,
-                            ticketTypes: data.ticketTypes,
-                            reviews: [],
-                            rating: null,
-                            status: "Pending approval",
-                        }, ...prev]);
-                        flash("Event created and submitted for approval.");
-                        navigate("events");
+                    onCreate={async (data: EventCreateData) => {
+                        const categoryId = categoryIds[data.subcategory] ??
+                            categoryIds[data.category];
+                        const venue = venues.find((item) => item.name === data.venue);
+                        if (!categoryId || !venue) {
+                            flash("Choose an available category and venue.");
+                            return;
+                        }
+                        const fees = data.ticketTypes.map((ticket) => {
+                            const normalizedPrice = ticket.price.replace(/,/g, "")
+                                .replace(/^CZK\s*/i, "").trim();
+                            const price = normalizedPrice.toLowerCase() === "free"
+                                ? 0
+                                : Number(normalizedPrice);
+                            return { name: ticket.name, price };
+                        });
+                        if (fees.some((fee) => !Number.isFinite(fee.price) || fee.price < 0)) {
+                            flash("Ticket prices must be a non-negative number or Free.");
+                            return;
+                        }
+                        try {
+                            await apiRequest("/api/event-requests", {
+                                method: "POST",
+                                body: JSON.stringify({
+                                    title: data.title,
+                                    description: data.description,
+                                    startsAt: data.start,
+                                    endsAt: data.end,
+                                    capacity: data.capacity,
+                                    advancePaymentRequired: fees.some((fee) => fee.price > 0),
+                                    fees,
+                                    categoryId,
+                                    venueId: venue.id,
+                                }),
+                            });
+                            flash("Event created and submitted for approval.");
+                            navigate("events");
+                        } catch (error) {
+                            flash(
+                                `Could not create event: ${
+                                    error instanceof Error ? error.message : "Request failed."
+                                }`,
+                            );
+                        }
                     }}
                 />
             );
@@ -499,6 +683,8 @@ export function App() {
             <EventsPage
                 events={visibleEvents}
                 categories={categories}
+                loading={eventsLoading}
+                error={eventsError}
                 query={query}
                 setQuery={setQuery}
                 category={category}
@@ -584,22 +770,33 @@ export function App() {
                     </nav>
 
                     <div className="hidden items-center gap-2 md:flex">
-                        <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                            Role
-                        </span>
-                        <select
-                            value={role}
-                            onChange={(e) => {
-                                setRole(e.target.value);
-                                navigate("events");
-                            }}
-                            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold outline-none focus:border-emerald-500"
-                        >
-                            <option>Unregistered</option>
-                            <option>Registered User</option>
-                            <option>Moderator</option>
-                            <option>Administrator</option>
-                        </select>
+                        {user
+                            ? (
+                                <>
+                                    <span className="text-sm font-semibold text-slate-600">
+                                        {user.login} · {role}
+                                    </span>
+                                    <button onClick={signOut} className={buttonSecondary}>
+                                        Sign out
+                                    </button>
+                                </>
+                            )
+                            : (
+                                <>
+                                    <button
+                                        onClick={() => navigate("login")}
+                                        className={buttonSecondary}
+                                    >
+                                        Sign in
+                                    </button>
+                                    <button
+                                        onClick={() => navigate("register")}
+                                        className={buttonPrimary}
+                                    >
+                                        Create account
+                                    </button>
+                                </>
+                            )}
                     </div>
 
                     <button
@@ -642,19 +839,33 @@ export function App() {
                             {isAdmin && (
                                 <MobileNav onClick={() => navigate("users")}>Users</MobileNav>
                             )}
-                            <select
-                                value={role}
-                                onChange={(e) => {
-                                    setRole(e.target.value);
-                                    navigate("events");
-                                }}
-                                className={`${inputClass} mt-2`}
-                            >
-                                <option>Unregistered</option>
-                                <option>Registered User</option>
-                                <option>Moderator</option>
-                                <option>Administrator</option>
-                            </select>
+                            {user
+                                ? (
+                                    <div className="flex items-center justify-between gap-3">
+                                        <span className="text-sm font-semibold text-slate-600">
+                                            {user.login} · {role}
+                                        </span>
+                                        <button onClick={signOut} className={buttonSecondary}>
+                                            Sign out
+                                        </button>
+                                    </div>
+                                )
+                                : (
+                                    <div className="grid grid-cols-2 gap-3">
+                                        <button
+                                            onClick={() => navigate("login")}
+                                            className={buttonSecondary}
+                                        >
+                                            Sign in
+                                        </button>
+                                        <button
+                                            onClick={() => navigate("register")}
+                                            className={buttonPrimary}
+                                        >
+                                            Register
+                                        </button>
+                                    </div>
+                                )}
                         </div>
                     </div>
                 )}
@@ -704,7 +915,7 @@ export function App() {
                                 />
                                 <span>
                                     I confirm that I have paid {selectedTicket?.price}{" "}
-                                    for this ticket. No payment is processed by this prototype.
+                                    for this ticket.
                                 </span>
                             </label>
                         )}
@@ -731,11 +942,120 @@ export function App() {
 
             <footer className="mt-10 border-t border-slate-200 bg-white">
                 <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-8 text-sm text-slate-500 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
-                    <p>Eventis · event management information system</p>
-                    <p>React + Tailwind CSS · student prototype</p>
+                    <p>Event management information system</p>
                 </div>
             </footer>
         </div>
+    );
+}
+
+function AuthPage(
+    {
+        mode,
+        busy,
+        error,
+        onModeChange,
+        onSubmit,
+    }: {
+        mode: "login" | "register";
+        busy: boolean;
+        error: string;
+        onModeChange: (mode: "login" | "register") => void;
+        onSubmit: (credentials: { email: string; login: string; password: string }) => void;
+    },
+) {
+    const [identifier, setIdentifier] = useState("");
+    const [email, setEmail] = useState("");
+    const [login, setLogin] = useState("");
+    const [password, setPassword] = useState("");
+    const registering = mode === "register";
+
+    return (
+        <section className={`${cardClass} mx-auto max-w-lg p-6 sm:p-8`}>
+            <h1 className="text-2xl font-black">
+                {registering ? "Create your account" : "Sign in to Eventis"}
+            </h1>
+            <p className="mt-2 text-sm text-slate-500">
+                {registering
+                    ? "Register to manage your events and calendar."
+                    : "Use your email address or login name."}
+            </p>
+            <form
+                onSubmit={(event) => {
+                    event.preventDefault();
+                    onSubmit({
+                        email: registering ? email.trim() : identifier.trim(),
+                        login: login.trim(),
+                        password,
+                    });
+                }}
+                className="mt-6 space-y-4"
+            >
+                {registering
+                    ? (
+                        <>
+                            <Field label="Email">
+                                <input
+                                    required
+                                    type="email"
+                                    autoComplete="email"
+                                    value={email}
+                                    onChange={(event) => setEmail(event.target.value)}
+                                    className={inputClass}
+                                />
+                            </Field>
+                            <Field label="Login name">
+                                <input
+                                    required
+                                    autoComplete="username"
+                                    value={login}
+                                    onChange={(event) => setLogin(event.target.value)}
+                                    className={inputClass}
+                                />
+                            </Field>
+                        </>
+                    )
+                    : (
+                        <Field label="Email or login">
+                            <input
+                                required
+                                autoComplete="username"
+                                value={identifier}
+                                onChange={(event) => setIdentifier(event.target.value)}
+                                className={inputClass}
+                            />
+                        </Field>
+                    )}
+                <Field label="Password">
+                    <input
+                        required
+                        type="password"
+                        autoComplete={registering ? "new-password" : "current-password"}
+                        value={password}
+                        onChange={(event) => setPassword(event.target.value)}
+                        className={inputClass}
+                    />
+                </Field>
+                {error && (
+                    <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
+                        {error}
+                    </p>
+                )}
+                <button disabled={busy} className={`${buttonPrimary} w-full`}>
+                    {busy ? "Please wait..." : registering ? "Create account" : "Sign in"}
+                </button>
+            </form>
+            <p className="mt-5 text-center text-sm text-slate-500">
+                {registering ? "Already registered?" : "New to Eventis?"}{" "}
+                <button
+                    type="button"
+                    onClick={() => onModeChange(registering ? "login" : "register")}
+                    className="font-bold text-emerald-700 hover:underline"
+                >
+                    {registering ? "Sign in" : "Create an account"}
+                </button>
+            </p>
+        </section>
     );
 }
 
@@ -788,6 +1108,8 @@ function EventsPage(
     {
         events,
         categories,
+        loading,
+        error,
         query,
         setQuery,
         category,
@@ -795,6 +1117,18 @@ function EventsPage(
         onOpen,
         onRegister,
         registeredIds,
+    }: {
+        events: EventRecord[];
+        categories: CategoryRecord[];
+        loading: boolean;
+        error: string;
+        query: string;
+        setQuery: (query: string) => void;
+        category: string;
+        setCategory: (category: string) => void;
+        onOpen: (id: string) => void;
+        onRegister: (event: EventRecord) => void;
+        registeredIds: string[];
     },
 ) {
     return (
@@ -855,7 +1189,9 @@ function EventsPage(
                         <div className="flex flex-1 flex-col p-5">
                             <div className="flex items-center justify-between gap-3">
                                 <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
-                                    {event.category} · {event.subcategory}
+                                    {event.subcategory
+                                        ? `${event.category} · ${event.subcategory}`
+                                        : event.category}
                                 </span>
                                 {event.rating && (
                                     <span className="text-sm font-bold text-amber-600">
@@ -870,7 +1206,7 @@ function EventsPage(
                                 {event.title}
                             </button>
                             <div className="mt-4 space-y-2 text-sm text-slate-600">
-                                <p>📅 {event.start}</p>
+                                <p>📅 {formatEventDate(event.start)}</p>
                                 <p>📍 {event.venue}, {event.address}</p>
                                 <p>
                                     👥 {event.capacity
@@ -902,7 +1238,14 @@ function EventsPage(
 
             {events.length === 0 && (
                 <div className={`mt-6 p-10 text-center ${cardClass}`}>
-                    <p className="text-lg font-bold">No events match your filters.</p>
+                    <p className="text-lg font-bold">
+                        {loading
+                            ? "Loading events..."
+                            : error
+                            ? "Events could not be loaded."
+                            : "No events are available yet."}
+                    </p>
+                    {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
                 </div>
             )}
         </>
@@ -959,8 +1302,8 @@ function EventDetail(
                         <p className="mt-5 leading-7 text-slate-600">{event.description}</p>
                         <div className="mt-8 grid gap-4 sm:grid-cols-2">
                             <Info title="Event ID" value={event.id} />
-                            <Info title="Start" value={event.start} />
-                            <Info title="End" value={event.end} />
+                            <Info title="Start" value={formatEventDate(event.start)} />
+                            <Info title="End" value={formatEventDate(event.end)} />
                             <Info title="Venue" value={event.venue} />
                             <Info title="Address" value={event.address} />
                             <Info title="Organizer" value={event.organizer} />
@@ -1116,7 +1459,7 @@ function CalendarPage({ events, onOpen }) {
                         <div className="min-w-0 flex-1">
                             <h3 className="font-black">{event.title}</h3>
                             <p className="mt-1 text-sm text-slate-500">
-                                {event.start} · {event.venue}
+                                {formatEventDate(event.start)} · {event.venue}
                             </p>
                         </div>
                         <span className="hidden font-bold text-emerald-600 sm:inline">
@@ -1158,7 +1501,8 @@ function MyEventsPage({ events, onOpen }) {
                         <div className="min-w-0 flex-1">
                             <h2 className="font-black">{event.title}</h2>
                             <p className="mt-1 text-sm text-slate-500">
-                                {event.id} · {event.start} · {event.attendees} attendees
+                                {event.id} · {formatEventDate(event.start)} · {event.attendees}{" "}
+                                attendees
                             </p>
                         </div>
                         <span
@@ -1185,11 +1529,23 @@ function MyEventsPage({ events, onOpen }) {
     );
 }
 
-function CreateEventPage({ venues, categories, onCreate, onSuggest }) {
+function CreateEventPage(
+    {
+        venues,
+        categories,
+        onCreate,
+        onSuggest,
+    }: {
+        venues: VenueRecord[];
+        categories: CategoryRecord[];
+        onCreate: (data: EventCreateData) => void | Promise<void>;
+        onSuggest: (suggestion: SuggestionDraft) => void;
+    },
+) {
     const [form, setForm] = useState({
         title: "",
-        category: "Education",
-        subcategory: "Seminar",
+        category: "",
+        subcategory: "",
         start: "",
         end: "",
         venue: venues[0]?.name || "",
@@ -1233,6 +1589,7 @@ function CreateEventPage({ venues, categories, onCreate, onSuggest }) {
 
     function submitSuggestionForm(event) {
         event.preventDefault();
+        if (!suggestionType) return;
         onSuggest({ kind: suggestionType, ...suggestion });
         setSuggestionType(null);
     }
@@ -1250,14 +1607,8 @@ function CreateEventPage({ venues, categories, onCreate, onSuggest }) {
                     e.preventDefault();
                     onCreate({
                         ...form,
-                        start: new Date(form.start).toLocaleString("en-US", {
-                            dateStyle: "medium",
-                            timeStyle: "short",
-                        }),
-                        end: new Date(form.end).toLocaleString("en-US", {
-                            dateStyle: "medium",
-                            timeStyle: "short",
-                        }),
+                        start: new Date(form.start).toISOString(),
+                        end: new Date(form.end).toISOString(),
                         address: selectedVenue?.address || form.address,
                         capacity: form.capacity === "" ? null : Number(form.capacity),
                         price: form.ticketTypes.map((ticket) => `${ticket.name}: ${ticket.price}`)
@@ -1285,6 +1636,7 @@ function CreateEventPage({ venues, categories, onCreate, onSuggest }) {
                     </Field>
                     <Field label="Category">
                         <select
+                            required
                             value={form.category}
                             onChange={(e) => {
                                 const nextCategory = categories.find((item) =>
@@ -1298,16 +1650,20 @@ function CreateEventPage({ venues, categories, onCreate, onSuggest }) {
                             }}
                             className={inputClass}
                         >
+                            <option value="">Select a category</option>
                             {categories.map((item) => <option key={item.name}>{item.name}</option>)}
                         </select>
                     </Field>
                     <Field label="Subcategory">
                         <select
+                            required={Boolean(selectedCategory?.children.length)}
                             value={form.subcategory}
                             onChange={(e) => set("subcategory", e.target.value)}
                             className={inputClass}
-                            required
                         >
+                            {!selectedCategory?.children.length && (
+                                <option value="">No subcategories</option>
+                            )}
                             {selectedCategory?.children.map((child) => (
                                 <option key={child}>{child}</option>
                             ))}
@@ -1333,10 +1689,12 @@ function CreateEventPage({ venues, categories, onCreate, onSuggest }) {
                     </Field>
                     <Field label="Venue">
                         <select
+                            required
                             value={form.venue}
                             onChange={(e) => set("venue", e.target.value)}
                             className={inputClass}
                         >
+                            <option value="">Select a venue</option>
                             {approvedVenues.map((venue) => (
                                 <option key={venue.id}>{venue.name}</option>
                             ))}
@@ -1598,7 +1956,7 @@ function ModerationPage(
                                     <div className="flex-1">
                                         <h3 className="font-black">{event.title}</h3>
                                         <p className="mt-1 text-sm text-slate-500">
-                                            {event.organizer} · {event.start}
+                                            {event.organizer} · {formatEventDate(event.start)}
                                         </p>
                                     </div>
                                 </div>
