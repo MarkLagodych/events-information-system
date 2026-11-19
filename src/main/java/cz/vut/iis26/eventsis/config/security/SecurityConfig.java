@@ -35,51 +35,26 @@ public class SecurityConfig {
                 )
             )
 
-            .authorizeHttpRequests(
-                auth -> auth
-                    // Actuator
-                    .requestMatchers(
-                        HttpMethod.GET,
-                        "/actuator/health"
-                    ).permitAll()
-                    .requestMatchers(
-                        HttpMethod.GET,
-                        "/actuator/health/**"
-                    ).permitAll()
-                    // Authentication
-                    .requestMatchers(
-                        HttpMethod.POST,
-                        "/api/auth/register"
-                    ).permitAll()
-                    .requestMatchers(
-                        HttpMethod.POST,
-                        "/api/auth/login"
-                    ).permitAll()
-                    // Users
-                    .requestMatchers(
-                        HttpMethod.POST,
-                        "/api/users"
-                    ).hasRole("ADMIN")
-                    .requestMatchers(
-                        HttpMethod.PATCH,
-                        "/api/users/*/role"
-                    ).hasRole("ADMIN")
-                    // Categories
-                    .requestMatchers(
-                        HttpMethod.GET,
-                        "/api/categories"
-                    ).permitAll()
-                    // Venues
-                    .requestMatchers(
-                        HttpMethod.GET,
-                        "/api/venues"
-                    ).permitAll()
-                    .requestMatchers(
-                        HttpMethod.GET,
-                        "/api/venues/*"
-                    ).permitAll()
-                    // Rest
-                    .anyRequest().authenticated()
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers(HttpMethod.POST,
+                    "/api/auth/register",
+                    "/api/auth/login"
+                ).permitAll()
+
+                .requestMatchers(HttpMethod.GET,
+                    "/api/categories",
+                    "/api/events",
+                    "/api/events/{eventId:[0-9]+}",
+                    "/api/events/{eventId:[0-9]+}/comments",
+                    "/api/events/{eventId:[0-9]+}/reviews",
+                    "/api/venues",
+                    "/api/venues/{venueId:[0-9]+}"
+                ).permitAll()
+
+                .requestMatchers(HttpMethod.POST, "/api/users").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/api/users/*/role").hasRole("ADMIN")
+
+                .anyRequest().authenticated()
             )
 
             .oauth2ResourceServer(
