@@ -73,17 +73,31 @@ public class PersistentCategoryRepository implements CategoryRepository {
     }
 
     @Override
-    public List<CategoryModel> findAllByAuthorId(UUID authorId) {
-        return categoryJpaRepository.findByAuthorId(authorId).stream()
+    public List<CategoryModel> findAllByStatus(ApprovalStatus status) {
+        return categoryJpaRepository.findByStatus(status).stream()
                 .map(categoryMapper::toDomain)
                 .toList();
     }
 
     @Override
-    public List<CategoryModel> findAllByStatus(ApprovalStatus status) {
-        return categoryJpaRepository.findByStatus(status).stream()
-                .map(categoryMapper::toDomain)
-                .toList();
+    public List<CategoryModel> findAllByProposedById(UUID proposedById) {
+        return categoryJpaRepository
+            .findByProposedById(proposedById)
+            .stream()
+            .map(categoryMapper::toDomain)
+            .toList();
+    }
+
+    @Override
+    public List<CategoryModel> findAllByProposedByIdAndStatus(
+        UUID proposedById,
+        ApprovalStatus status
+    ) {
+        return categoryJpaRepository
+            .findAllByProposedByIdAndStatus(proposedById, status)
+            .stream()
+            .map(categoryMapper::toDomain)
+            .toList();
     }
 
     @Override
