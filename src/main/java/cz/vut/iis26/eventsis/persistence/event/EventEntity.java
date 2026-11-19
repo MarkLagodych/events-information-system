@@ -13,10 +13,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
 @Getter
+@NoArgsConstructor
 public class EventEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -25,7 +27,6 @@ public class EventEntity {
     @Column(nullable = false)
     private String title;
 
-    @Column(nullable = true)
     private String description;
 
     @Column(nullable = false)
@@ -34,7 +35,6 @@ public class EventEntity {
     @Column(nullable = false)
     private Instant endsAt;
 
-    @Column(nullable = true)
     private Integer capacity;
 
     private boolean advancePaymentRequired;
@@ -43,17 +43,17 @@ public class EventEntity {
 
     private long venueId;
 
-    @Column(nullable = true)
     private UUID organizerId;
 
-    @Column(nullable = true)
     private UUID reviewedById;
 
     @Column(nullable = false)
     private ApprovalStatus status;
 
-    @Column(nullable = true)
     private String rejectionReason;
+
+    @Column(nullable = false)
+    private UUID proposedById; // FK
 
     @Setter
     @OneToMany
