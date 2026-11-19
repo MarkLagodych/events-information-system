@@ -2,6 +2,7 @@ package cz.vut.iis26.eventsis.http.category;
 
 import cz.vut.iis26.eventsis.domain.category.CategoryModel;
 import cz.vut.iis26.eventsis.domain.category.CategoryService;
+import cz.vut.iis26.eventsis.domain.category.GetUserOrAllCategoriesArgs;
 import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalCreatedDto;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalOkDto;
@@ -56,32 +57,18 @@ public class CategoryController {
 
     @GetMapping("/category-requests")
     @ResponseStatus(HttpStatus.OK)
-    public GlobalOkDto getMyCategories(
+    public GlobalOkDto getUserOrAllCategories(
         @RequestParam(value = "mine", defaultValue = "true") boolean mine,
+        @RequestParam(name = "status", required = false) ApprovalStatus status,
         HttpServletRequest request
     ) {
-        List<CategoryModel> categories = service.getCategoriesByNominator(mine);
-
-        return new GlobalOkDto(
-            mine
-                ? "Users categories retrieved successfully"
-                : "All existing categories retrieved successfully",
-            categories,
-            request.getRequestURI()
+        List<CategoryModel> categories = service.getUserOrAll(
+            new GetUserOrAllCategoriesArgs(mine, status)
         );
-    }
 
-    @GetMapping("/category-requests")
-    @ResponseStatus(HttpStatus.OK)
-    public GlobalOkDto getCategoryByStatus(
-        @RequestParam(name = "status", value = "PENDING") ApprovalStatus status,
-        HttpServletRequest request
-    ) {
         return new GlobalOkDto(
-            "Categories with status: '"
-                + status
-                + "' retrieved successfully.",
-            service.getCategoriesByStatus(status),
+            "Category details retrieved successfully",
+            categories,
             request.getRequestURI()
         );
     }
