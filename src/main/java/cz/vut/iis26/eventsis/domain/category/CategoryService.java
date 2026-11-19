@@ -6,6 +6,7 @@ import cz.vut.iis26.eventsis.domain.shared.enums.UserRole;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.IllegalFieldValueException;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -64,21 +65,31 @@ public class CategoryService {
         );
     }
 
-    @PreAuthorize("""
-            isAuthenticated() and
-            (#mine == true or hasAnyRole('MODERATOR', 'ADMIN'))
-        """)
-    public List<CategoryModel> getCategoriesByNominator(boolean mine) {
-        if (mine) {
-            return repository.findAllByAuthorId(currentUser.getId());
+    @Transactional(readOnly = true)
+    @PreAuthorize("isAuthenticated()")
+    public List<CategoryModel> getUserOrAll(GetUserOrAllCategoriesArgs args) {
+        if (args.isMine()) {
+            if (args.getStatus() == null) {
+                return repository.findAllByProposedById(currentUser.getId());
+            }
+
+            return repository.findAllByProposedByIdAndStatus(
+                currentUser.getId(),
+                args.getStatus()
+            );
         }
 
-        return repository.findAll();
-    }
+        if (!currentUser.hasAnyRole(UserRole.MODERATOR, UserRole.ADMIN)) {
+            throw new AuthorizationDeniedException(
+                "Only moderators and administrators can view all event requests."
+            );
+        }
 
-    @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
-    public List<CategoryModel> getCategoriesByStatus(ApprovalStatus status) {
-        return repository.findAllByStatus(status);
+        if (args.getStatus() == null) {
+            return repository.findAll();
+        }
+
+        return repository.findAllByStatus(args.getStatus());
     }
 
     @PreAuthorize("isAuthenticated()")

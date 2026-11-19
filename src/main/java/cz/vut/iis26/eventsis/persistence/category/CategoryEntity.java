@@ -8,9 +8,11 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import java.util.UUID;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 @Entity
 @Getter
+@NoArgsConstructor
 public class CategoryEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -25,6 +27,9 @@ public class CategoryEntity {
 
     @Column(nullable = false)
     private UUID proposedById; // FK
+
+    @Column(nullable = false)
+    private UUID authorId; // FK
 
     @Column(nullable = false)
     private ApprovalStatus status;

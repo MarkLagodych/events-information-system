@@ -7,9 +7,11 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import java.math.BigDecimal;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 @Entity
 @Getter
+@NoArgsConstructor
 public class EventFeeEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -21,6 +23,7 @@ public class EventFeeEntity {
     @Column(nullable = false)
     private BigDecimal price;
 
+    @Column(name = "event_id")
     private long eventId;
 
     EventFeeEntity(String name, BigDecimal price, long eventId) {

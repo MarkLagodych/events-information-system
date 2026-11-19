@@ -9,12 +9,14 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 @Entity
 @Getter
 @Table(
         uniqueConstraints =
                 @jakarta.persistence.UniqueConstraint(columnNames = {"userId", "eventId"}))
+@NoArgsConstructor
 public class EventRegistrationEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

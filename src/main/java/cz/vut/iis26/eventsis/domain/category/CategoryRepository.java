@@ -14,13 +14,17 @@ public interface CategoryRepository {
 
     Optional<CategoryModel> findById(Long id);
 
-    Optional<CategoryModel> findByIdAndAuthorId(Long id, UUID authorId);
+    Optional<CategoryModel> findByIdAndAuthorId(
+        Long id, UUID authorId);
 
     List<CategoryModel> findAll();
 
-    List<CategoryModel> findAllByAuthorId(UUID authorId);
-
     List<CategoryModel> findAllByStatus(ApprovalStatus status);
+
+    List<CategoryModel> findAllByProposedById(UUID proposedById);
+
+    List<CategoryModel> findAllByProposedByIdAndStatus(
+        UUID proposedById, ApprovalStatus status);
 
     List<CategoryModel> findAllApproved();
 

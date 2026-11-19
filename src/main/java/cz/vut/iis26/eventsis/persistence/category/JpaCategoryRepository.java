@@ -11,7 +11,11 @@ import org.springframework.stereotype.Repository;
 public interface JpaCategoryRepository extends JpaRepository<CategoryEntity, Long> {
     Optional<CategoryEntity> findByIdAndAuthorId(Long id, UUID authorId);
 
-    List<CategoryEntity> findByAuthorId(UUID authorId);
+    List<CategoryEntity> findByProposedById(UUID proposedById);
 
     List<CategoryEntity> findByStatus(ApprovalStatus status);
+
+    List<CategoryEntity> findAllByProposedByIdAndStatus(
+        UUID proposedById, ApprovalStatus status
+    );
 }
