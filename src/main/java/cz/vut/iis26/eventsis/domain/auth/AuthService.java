@@ -2,8 +2,8 @@ package cz.vut.iis26.eventsis.domain.auth;
 
 import cz.vut.iis26.eventsis.domain.shared.enums.UserRole;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.IllegalFieldValueException;
+import cz.vut.iis26.eventsis.domain.shared.exceptions.UnauthorizedException;
 import jakarta.persistence.EntityNotFoundException;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -58,17 +58,17 @@ public class AuthService {
     @Transactional(readOnly = true)
     public String login(LoginUserArgs args) {
         if (args.getPassword().isBlank()) {
-            throw new IllegalFieldValueException("Invalid credentials.");
+            throw new IllegalFieldValueException(
+                "Invalid credentials."
+            );
         }
 
         if (args.getEmail() != null) {
             AuthenticatedUserModel user = repository
                 .findByEmail(args.getEmail())
                 .orElseThrow(
-                    () -> new EntityNotFoundException(
-                        "User with email: '"
-                            + args.getEmail()
-                            + "' was not found."
+                    () -> new UnauthorizedException(
+                        "Invalid credentials."
                     )
                 );
 
@@ -78,7 +78,7 @@ public class AuthService {
             );
 
             if (!passwordMatches || !user.isActive()) {
-                throw new AccessDeniedException(
+                throw new UnauthorizedException(
                     "Invalid email or password."
                 );
             }
@@ -101,7 +101,7 @@ public class AuthService {
             );
 
             if (!passwordMatches || !user.isActive()) {
-                throw new AccessDeniedException(
+                throw new UnauthorizedException(
                     "Invalid login or password."
                 );
             }
