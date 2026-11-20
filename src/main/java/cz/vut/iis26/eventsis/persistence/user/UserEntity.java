@@ -69,7 +69,7 @@ public class UserEntity {
             "'role' cannot be null.");
     }
 
-    public void changeActive() {
-        this.active = false;
+    public void changeActive(boolean active) {
+        this.active = active;
     }
 }

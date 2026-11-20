@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/users")
@@ -21,6 +22,17 @@ public class UserController {
     public UserController(UserService service, UserPresentationMapper mapper) {
         this.service = service;
         this.mapper = mapper;
+    }
+
+    @GetMapping
+    @ResponseStatus(HttpStatus.OK)
+    public GlobalOkDto getAllUsers(HttpServletRequest request) {
+        List<UserModel> users = service.getAll();
+        return new GlobalOkDto(
+            "Users retrieved successfully",
+            users,
+            request.getRequestURI()
+        );
     }
 
     @GetMapping("/me")
@@ -57,5 +69,14 @@ public class UserController {
         @PathVariable UUID userId
     ) {
         service.updateRole(mapper.fromChangeRoleDto(userId, dto));
+    }
+
+    @PatchMapping("/{userId}/active")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changeUserActive(
+        @Valid @RequestBody ChangeUserActiveDto dto,
+        @PathVariable UUID userId
+    ) {
+        service.updateActive(userId, dto.getActive());
     }
 }

@@ -9,6 +9,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+import java.util.UUID;
+
 @Service
 public class UserService {
 
@@ -36,6 +39,12 @@ public class UserService {
             .orElseThrow(
                 () -> new ResourceNotFoundException("User not found.")
             );
+    }
+
+    @Transactional(readOnly = true)
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<UserModel> getAll() {
+        return repository.findAll();
     }
 
     @Transactional
@@ -68,11 +77,13 @@ public class UserService {
     @Transactional
     @PreAuthorize("hasRole('ADMIN')")
     public void updateRole(ChangeUserRoleArgs args) {
-        if (!repository.existsById(args.getUserId())) {
-            throw new ResourceNotFoundException(
-                "User with id: '"
-                    + args.getUserId()
-                    + "' was not found."
+        UserModel target = repository.findById(args.getUserId())
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "User with id: '" + args.getUserId() + "' was not found."
+            ));
+        if (target.getRole() == UserRole.ADMIN) {
+            throw new IllegalFieldValueException(
+                "The administrator role cannot be changed."
             );
         }
 
@@ -83,6 +94,24 @@ public class UserService {
                 args.getUserId(),
                 args.getRole()
             )
+        );
+    }
+
+    @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
+    public void updateActive(UUID userId, boolean active) {
+        UserModel target = repository.findById(userId)
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "User with id: '" + userId + "' was not found."
+            ));
+        if (target.getRole() == UserRole.ADMIN) {
+            throw new IllegalFieldValueException(
+                "The administrator account cannot be deactivated."
+            );
+        }
+
+        repository.patchActiveByAdmin(
+            new PatchUserActiveRepositoryArgs(userId, active)
         );
     }
 

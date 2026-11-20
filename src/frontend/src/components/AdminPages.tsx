@@ -1,17 +1,33 @@
 import { useState } from "react";
-import type { CategoryEditor } from "../types";
+import type { FormEvent } from "react";
+import type { CategoryEditor, CategoryRecord, EventRecord, Suggestion, UserRecord, VenueRecord } from "../types";
 import { formatEventDate } from "../services/eventMapper";
 import { SectionHeading } from "./EventPages";
 import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./ui";
 
-export function ModerationPage(
-    { events, venues, setVenues, setEvents, suggestions, onReviewSuggestion, onApprove, flash },
-) {
-    const [editingVenue, setEditingVenue] = useState(null);
-    const [venueDraft, setVenueDraft] = useState({ name: "", address: "", description: "" });
-    const pendingEvents = events.filter((event) => event.status !== "Approved");
+type ModerationPageProps = {
+    events: EventRecord[];
+    venues: VenueRecord[];
+    suggestions: Suggestion[];
+    onReviewSuggestion: (suggestion: Suggestion, approved: boolean) => void;
+    onApproveEvent: (id: string) => void;
+    onRejectEvent: (id: string) => void;
+    onUpdateVenue: (venue: VenueRecord, changes: Pick<VenueRecord, "name" | "address" | "description">) => void;
+};
 
-    function editVenue(venue) {
+export function ModerationPage({
+    events,
+    venues,
+    suggestions,
+    onReviewSuggestion,
+    onApproveEvent,
+    onRejectEvent,
+    onUpdateVenue,
+}: ModerationPageProps) {
+    const [editingVenue, setEditingVenue] = useState<VenueRecord | null>(null);
+    const [venueDraft, setVenueDraft] = useState({ name: "", address: "", description: "" });
+
+    function editVenue(venue: VenueRecord) {
         setEditingVenue(venue);
         setVenueDraft({
             name: venue.name,
@@ -20,39 +36,28 @@ export function ModerationPage(
         });
     }
 
-    function saveVenue(event) {
+    function saveVenue(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         const name = venueDraft.name.trim();
         const address = venueDraft.address.trim();
-        if (!name || !address) return;
-        setVenues((prev) =>
-            prev.map((venue) =>
-                venue.id === editingVenue.id
-                    ? { ...venue, name, address, description: venueDraft.description.trim() }
-                    : venue
-            )
-        );
-        setEvents((prev) =>
-            prev.map((item) =>
-                item.venue === editingVenue.name ? { ...item, venue: name, address } : item
-            )
-        );
+        if (!editingVenue || !name || !address) return;
+        onUpdateVenue(editingVenue, { name, address, description: venueDraft.description.trim() });
         setEditingVenue(null);
-        flash("Venue updated.");
     }
+
     return (
         <>
             <SectionHeading
                 eyebrow="Moderator"
                 title="System Moderation"
-                text="Review events, venues, and suggestions. Moderators can also manage categories and comments."
+                text="Review event, venue, and category requests. Approved venues can be updated here."
                 action={null}
             />
             <div className="grid gap-6 xl:grid-cols-2">
                 <section className={`${cardClass} p-6`}>
                     <h2 className="text-xl font-black">Events Pending Approval</h2>
                     <div className="mt-4 space-y-3">
-                        {pendingEvents.map((event) => (
+                        {events.map((event) => (
                             <div key={event.id} className="rounded-2xl bg-slate-50 p-4">
                                 <div className="flex gap-3">
                                     <span className="text-3xl">{event.emoji}</span>
@@ -64,128 +69,74 @@ export function ModerationPage(
                                     </div>
                                 </div>
                                 <div className="mt-4 flex gap-2">
-                                    <button
-                                        onClick={() =>
-                                            onApprove(event.id)}
-                                        className={buttonPrimary}
-                                    >
+                                    <button onClick={() => onApproveEvent(event.id)} className={buttonPrimary}>
                                         Approve
                                     </button>
-                                    <button
-                                        onClick={() =>
-                                            flash("Event returned to the organizer for revision.")}
-                                        className={buttonSecondary}
-                                    >
-                                        Return for Revision
+                                    <button onClick={() => onRejectEvent(event.id)} className={buttonSecondary}>
+                                        Reject
                                     </button>
                                 </div>
                             </div>
                         ))}
-                        {pendingEvents.length === 0 && (
-                            <p className="mt-4 text-sm text-slate-500">
-                                No events are waiting for approval.
-                            </p>
+                        {events.length === 0 && (
+                            <p className="mt-4 text-sm text-slate-500">No events are waiting for approval.</p>
                         )}
                     </div>
                 </section>
 
                 <section className={`${cardClass} p-6`}>
-                    <h2 className="text-xl font-black">Venues</h2>
+                    <h2 className="text-xl font-black">Approved Venues</h2>
                     <div className="mt-4 space-y-3">
                         {venues.map((venue) => (
                             <div key={venue.id} className="rounded-2xl bg-slate-50 p-4">
-                                <div className="flex items-start justify-between gap-4">
-                                    <div>
-                                        <h3 className="font-black">{venue.name}</h3>
-                                        <p className="mt-1 text-sm text-slate-500">
-                                            {venue.address}
-                                        </p>
-                                    </div>
-                                    <span
-                                        className={`rounded-full px-2.5 py-1 text-xs font-bold ${
-                                            venue.status === "Approved"
-                                                ? "bg-emerald-100 text-emerald-700"
-                                                : "bg-amber-100 text-amber-700"
-                                        }`}
-                                    >
-                                        {venue.status}
-                                    </span>
-                                </div>
-                                {venue.status !== "Approved" && (
-                                    <button
-                                        onClick={() => {
-                                            setVenues((prev) =>
-                                                prev.map((v) =>
-                                                    v.id === venue.id
-                                                        ? { ...v, status: "Approved" }
-                                                        : v
-                                                )
-                                            );
-                                            flash("Venue approved.");
-                                        }}
-                                        className={`${buttonPrimary} mt-4`}
-                                    >
-                                        Approve Venue
-                                    </button>
-                                )}
-                                <button
-                                    onClick={() => editVenue(venue)}
-                                    className={`${buttonSecondary} mt-4`}
-                                >
+                                <h3 className="font-black">{venue.name}</h3>
+                                <p className="mt-1 text-sm text-slate-500">{venue.address}</p>
+                                <button onClick={() => editVenue(venue)} className={`${buttonSecondary} mt-4`}>
                                     Edit Venue
                                 </button>
                             </div>
                         ))}
+                        {venues.length === 0 && (
+                            <p className="mt-4 text-sm text-slate-500">No approved venues are available.</p>
+                        )}
                     </div>
                 </section>
+
                 <section className={`${cardClass} p-6 xl:col-span-2`}>
-                    <h2 className="text-xl font-black">Suggestions for Review</h2>
+                    <h2 className="text-xl font-black">Venue and Category Requests</h2>
                     <div className="mt-4 grid gap-3 md:grid-cols-2">
                         {suggestions.map((suggestion) => (
                             <div key={suggestion.id} className="rounded-xl bg-slate-50 p-4">
                                 <p className="text-xs font-bold uppercase text-emerald-700">
                                     {suggestion.kind === "venue"
                                         ? "Venue"
-                                        : suggestion.kind === "subcategory"
-                                        ? "Subcategory"
-                                        : "Category"}
+                                        : suggestion.kind === "subcategory" ? "Subcategory" : "Category"}
                                 </p>
                                 <h3 className="mt-1 font-black">{suggestion.name}</h3>
                                 {suggestion.parent && (
-                                    <p className="text-sm text-slate-600">
-                                        Under {suggestion.parent}
-                                    </p>
+                                    <p className="text-sm text-slate-600">Under {suggestion.parent}</p>
                                 )}
                                 {suggestion.address && (
                                     <p className="text-sm text-slate-600">{suggestion.address}</p>
                                 )}
-                                {suggestion.description && (
-                                    <p className="mt-2 text-sm text-slate-600">
-                                        {suggestion.description}
-                                    </p>
-                                )}
                                 <div className="mt-4 flex gap-2">
                                     <button
-                                        onClick={() =>
-                                            onReviewSuggestion(suggestion, true)}
+                                        onClick={() => onReviewSuggestion(suggestion, true)}
                                         className={buttonPrimary}
                                     >
                                         Approve
                                     </button>
                                     <button
-                                        onClick={() =>
-                                            onReviewSuggestion(suggestion, false)}
+                                        onClick={() => onReviewSuggestion(suggestion, false)}
                                         className={buttonSecondary}
                                     >
-                                        Decline
+                                        Reject
                                     </button>
                                 </div>
                             </div>
                         ))}
                         {suggestions.length === 0 && (
-                            <p className="text-sm text-slate-500">
-                                No suggestions are waiting for review.
-                            </p>
+                            <p className="text-sm text-slate-500">No requests are waiting for review.</p>
                         )}
                     </div>
                 </section>
@@ -204,11 +155,7 @@ export function ModerationPage(
                             <input
                                 required
                                 value={venueDraft.name}
-                                onChange={(event) =>
-                                    setVenueDraft((prev) => ({
-                                        ...prev,
-                                        name: event.target.value,
-                                    }))}
+                                onChange={(event) => setVenueDraft((prev) => ({ ...prev, name: event.target.value }))}
                                 className={inputClass}
                             />
                         </Field>
@@ -216,31 +163,19 @@ export function ModerationPage(
                             <input
                                 required
                                 value={venueDraft.address}
-                                onChange={(event) =>
-                                    setVenueDraft((prev) => ({
-                                        ...prev,
-                                        address: event.target.value,
-                                    }))}
+                                onChange={(event) => setVenueDraft((prev) => ({ ...prev, address: event.target.value }))}
                                 className={inputClass}
                             />
                         </Field>
                         <Field label="Description">
                             <textarea
                                 value={venueDraft.description}
-                                onChange={(event) =>
-                                    setVenueDraft((prev) => ({
-                                        ...prev,
-                                        description: event.target.value,
-                                    }))}
+                                onChange={(event) => setVenueDraft((prev) => ({ ...prev, description: event.target.value }))}
                                 className={`${inputClass} min-h-24`}
                             />
                         </Field>
                         <div className="flex justify-end gap-3">
-                            <button
-                                type="button"
-                                onClick={() => setEditingVenue(null)}
-                                className={buttonSecondary}
-                            >
+                            <button type="button" onClick={() => setEditingVenue(null)} className={buttonSecondary}>
                                 Cancel
                             </button>
                             <button className={buttonPrimary}>Save Venue</button>
@@ -252,50 +187,32 @@ export function ModerationPage(
     );
 }
 
-export function CategoriesPage({ categories, setCategories, setEvents }) {
+type CategoriesPageProps = {
+    categories: CategoryRecord[];
+    categoryIds: Record<string, number>;
+    onCreateCategory: (name: string, parentId: number | null) => void;
+};
+
+export function CategoriesPage({ categories, categoryIds, onCreateCategory }: CategoriesPageProps) {
     const [openCategory, setOpenCategory] = useState<string | null>(null);
     const [editor, setEditor] = useState<CategoryEditor | null>(null);
     const [categoryName, setCategoryName] = useState("");
 
-    const toggleCategory = (categoryName) => {
-        setOpenCategory((prev) => (prev === categoryName ? null : categoryName));
-    };
-
-    function openEditor(mode, category, parent = "") {
-        setEditor({ mode, category, parent });
-        setCategoryName(mode === "edit-category" ? category : "");
+    function openEditor(mode: CategoryEditor["mode"], parent = "") {
+        setEditor({ mode, parent });
+        setCategoryName("");
     }
 
-    function saveCategory(event) {
+    function saveCategory(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         const name = categoryName.trim();
-        if (!name) return;
-
-        if (editor.mode === "add-category") {
-            if (categories.some((item) => item.name.toLowerCase() === name.toLowerCase())) return;
-            setCategories((prev) => [...prev, { name, children: [] }]);
-        } else if (editor.mode === "edit-category") {
-            setCategories((prev) =>
-                prev.map((item) => item.name === editor.category ? { ...item, name } : item)
-            );
-            setEvents((prev) =>
-                prev.map((item) =>
-                    item.category === editor.category ? { ...item, category: name } : item
-                )
-            );
-            setOpenCategory(name);
-        } else {
-            setCategories((prev) =>
-                prev.map((item) =>
-                    item.name === editor.parent
-                        ? item.children.some((child) => child.toLowerCase() === name.toLowerCase())
-                            ? item
-                            : { ...item, children: [...item.children, name] }
-                        : item
-                )
-            );
-            setOpenCategory(editor.parent);
-        }
+        if (!name || !editor) return;
+        const parentId = editor.mode === "add-subcategory"
+            ? categoryIds[editor.parent] ?? null
+            : null;
+        if (editor.mode === "add-subcategory" && parentId == null) return;
+        onCreateCategory(name, parentId);
+        if (editor.mode === "add-subcategory") setOpenCategory(editor.parent);
         setEditor(null);
     }
 
@@ -304,12 +221,9 @@ export function CategoriesPage({ categories, setCategories, setEvents }) {
             <SectionHeading
                 eyebrow="Moderator"
                 title="Event Categories"
-                text="Manage event categories and their subcategories."
+                text="Submit new categories or subcategories for approval. Existing categories are read-only."
                 action={
-                    <button
-                        onClick={() => openEditor("add-category", "")}
-                        className={buttonPrimary}
-                    >
+                    <button onClick={() => openEditor("add-category")} className={buttonPrimary}>
                         + Add Category
                     </button>
                 }
@@ -318,49 +232,31 @@ export function CategoriesPage({ categories, setCategories, setEvents }) {
                 {categories.map((category) => (
                     <section key={category.name} className={`${cardClass} overflow-hidden`}>
                         <button
-                            onClick={() =>
-                                toggleCategory(category.name)}
+                            onClick={() => setOpenCategory((prev) => prev === category.name ? null : category.name)}
                             aria-expanded={openCategory === category.name}
                             className="flex w-full items-center justify-between px-6 py-5 text-left font-black"
                         >
                             {category.name}
-                            <span aria-hidden="true">
-                                {openCategory === category.name ? "−" : "+"}
-                            </span>
+                            <span aria-hidden="true">{openCategory === category.name ? "−" : "+"}</span>
                         </button>
                         {openCategory === category.name && (
                             <div className="border-t border-slate-200 px-6 py-5">
                                 <div className="flex flex-wrap gap-2">
                                     {category.children.map((child) => (
-                                        <span
-                                            key={child}
-                                            className="rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-semibold text-slate-700"
-                                        >
+                                        <span key={child} className="rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-semibold text-slate-700">
                                             {child}
                                         </span>
                                     ))}
                                     {category.children.length === 0 && (
-                                        <p className="text-sm text-slate-500">
-                                            No subcategories yet.
-                                        </p>
+                                        <p className="text-sm text-slate-500">No subcategories yet.</p>
                                     )}
                                 </div>
-                                <div className="mt-5 flex flex-wrap gap-2">
-                                    <button
-                                        onClick={() =>
-                                            openEditor("edit-category", category.name)}
-                                        className={buttonSecondary}
-                                    >
-                                        Edit Category
-                                    </button>
-                                    <button
-                                        onClick={() =>
-                                            openEditor("add-subcategory", "", category.name)}
-                                        className={buttonSecondary}
-                                    >
-                                        Add Subcategory
-                                    </button>
-                                </div>
+                                <button
+                                    onClick={() => openEditor("add-subcategory", category.name)}
+                                    className={`${buttonSecondary} mt-5`}
+                                >
+                                    Add Subcategory
+                                </button>
                             </div>
                         )}
                     </section>
@@ -376,22 +272,12 @@ export function CategoriesPage({ categories, setCategories, setEvents }) {
                         className={`${cardClass} w-full max-w-md space-y-4 p-6 shadow-2xl`}
                     >
                         <h2 id="category-editor-title" className="text-xl font-black">
-                            {editor.mode === "add-category"
-                                ? "Add Category"
-                                : editor.mode === "edit-category"
-                                ? "Edit Category"
-                                : "Add Subcategory"}
+                            {editor.mode === "add-category" ? "Add Category" : "Add Subcategory"}
                         </h2>
                         {editor.mode === "add-subcategory" && (
-                            <p className="text-sm text-slate-600">
-                                Parent category: {editor.parent}
-                            </p>
+                            <p className="text-sm text-slate-600">Parent category: {editor.parent}</p>
                         )}
-                        <Field
-                            label={editor.mode === "add-subcategory"
-                                ? "Subcategory Name"
-                                : "Category Name"}
-                        >
+                        <Field label={editor.mode === "add-subcategory" ? "Subcategory Name" : "Category Name"}>
                             <input
                                 autoFocus
                                 required
@@ -401,14 +287,8 @@ export function CategoriesPage({ categories, setCategories, setEvents }) {
                             />
                         </Field>
                         <div className="flex justify-end gap-3">
-                            <button
-                                type="button"
-                                onClick={() => setEditor(null)}
-                                className={buttonSecondary}
-                            >
-                                Cancel
-                            </button>
-                            <button className={buttonPrimary}>Save</button>
+                            <button type="button" onClick={() => setEditor(null)} className={buttonSecondary}>Cancel</button>
+                            <button className={buttonPrimary}>Submit for Approval</button>
                         </div>
                     </form>
                 </div>
@@ -417,25 +297,32 @@ export function CategoriesPage({ categories, setCategories, setEvents }) {
     );
 }
 
-export function UsersPage({ users, setUsers, flash }) {
-    const [showNewUserForm, setShowNewUserForm] = useState(false);
-    const [newUser, setNewUser] = useState({ name: "", email: "", role: "Registered User" });
+type UsersPageProps = {
+    users: UserRecord[];
+    onCreateUser: (user: { login: string; email: string; password: string; role: "USER" | "MODERATOR" }) => void;
+    onUpdateRole: (user: UserRecord, role: "USER" | "MODERATOR") => void;
+    onToggleActive: (user: UserRecord) => void;
+};
 
-    function addUser(event) {
+export function UsersPage({ users, onCreateUser, onUpdateRole, onToggleActive }: UsersPageProps) {
+    const [showNewUserForm, setShowNewUserForm] = useState(false);
+    const [newUser, setNewUser] = useState({
+        login: "",
+        email: "",
+        password: "",
+        role: "USER" as "USER" | "MODERATOR",
+    });
+
+    function addUser(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        const name = newUser.name.trim();
-        const email = newUser.email.trim();
-        if (!name || !email) return;
-        if (users.some((user) => user.email.toLowerCase() === email.toLowerCase())) {
-            flash("An account with that email already exists.");
-            return;
-        }
-        setUsers((
-            prev,
-        ) => [...prev, { id: Date.now(), name, email, role: newUser.role, active: true }]);
-        setNewUser({ name: "", email: "", role: "Registered User" });
+        onCreateUser({
+            login: newUser.login.trim(),
+            email: newUser.email.trim(),
+            password: newUser.password,
+            role: newUser.role,
+        });
+        setNewUser({ login: "", email: "", password: "", role: "USER" });
         setShowNewUserForm(false);
-        flash("User account created.");
     }
 
     return (
@@ -444,11 +331,7 @@ export function UsersPage({ users, setUsers, flash }) {
                 eyebrow="Administrator"
                 title="User Management"
                 text="Manage user access and account status. The Administrator role cannot be assigned here."
-                action={
-                    <button onClick={() => setShowNewUserForm(true)} className={buttonPrimary}>
-                        + Add User
-                    </button>
-                }
+                action={<button onClick={() => setShowNewUserForm(true)} className={buttonPrimary}>+ Add User</button>}
             />
             {showNewUserForm && (
                 <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/50 p-4">
@@ -460,44 +343,27 @@ export function UsersPage({ users, setUsers, flash }) {
                         className={`${cardClass} w-full max-w-md space-y-4 p-6 shadow-2xl`}
                     >
                         <h2 id="new-user-title" className="text-xl font-black">Add User</h2>
-                        <Field label="Name">
-                            <input
-                                required
-                                value={newUser.name}
-                                onChange={(event) =>
-                                    setNewUser((prev) => ({ ...prev, name: event.target.value }))}
-                                className={inputClass}
-                            />
+                        <Field label="Login">
+                            <input required value={newUser.login} onChange={(event) => setNewUser((prev) => ({ ...prev, login: event.target.value }))} className={inputClass} />
                         </Field>
                         <Field label="Email">
-                            <input
-                                required
-                                type="email"
-                                value={newUser.email}
-                                onChange={(event) =>
-                                    setNewUser((prev) => ({ ...prev, email: event.target.value }))}
-                                className={inputClass}
-                            />
+                            <input required type="email" value={newUser.email} onChange={(event) => setNewUser((prev) => ({ ...prev, email: event.target.value }))} className={inputClass} />
+                        </Field>
+                        <Field label="Temporary Password">
+                            <input required type="password" minLength={8} value={newUser.password} onChange={(event) => setNewUser((prev) => ({ ...prev, password: event.target.value }))} className={inputClass} />
                         </Field>
                         <Field label="Role">
                             <select
                                 value={newUser.role}
-                                onChange={(event) =>
-                                    setNewUser((prev) => ({ ...prev, role: event.target.value }))}
+                                onChange={(event) => setNewUser((prev) => ({ ...prev, role: event.target.value as "USER" | "MODERATOR" }))}
                                 className={inputClass}
                             >
-                                <option>Registered User</option>
-                                <option>Moderator</option>
+                                <option value="USER">Registered User</option>
+                                <option value="MODERATOR">Moderator</option>
                             </select>
                         </Field>
                         <div className="flex justify-end gap-3">
-                            <button
-                                type="button"
-                                onClick={() => setShowNewUserForm(false)}
-                                className={buttonSecondary}
-                            >
-                                Cancel
-                            </button>
+                            <button type="button" onClick={() => setShowNewUserForm(false)} className={buttonSecondary}>Cancel</button>
                             <button className={buttonPrimary}>Create User</button>
                         </div>
                     </form>
@@ -508,7 +374,7 @@ export function UsersPage({ users, setUsers, flash }) {
                     <table className="w-full min-w-[720px] text-left text-sm">
                         <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                             <tr>
-                                <th className="px-5 py-4">User</th>
+                                <th className="px-5 py-4">Login</th>
                                 <th className="px-5 py-4">Email</th>
                                 <th className="px-5 py-4">Role</th>
                                 <th className="px-5 py-4">Status</th>
@@ -518,70 +384,39 @@ export function UsersPage({ users, setUsers, flash }) {
                         <tbody className="divide-y divide-slate-200">
                             {users.map((user) => (
                                 <tr key={user.id}>
-                                    <td className="px-5 py-4 font-bold">{user.name}</td>
+                                    <td className="px-5 py-4 font-bold">{user.login}</td>
                                     <td className="px-5 py-4 text-slate-500">{user.email}</td>
                                     <td className="px-5 py-4">
-                                        {user.role === "Administrator"
-                                            ? (
-                                                <span className="font-semibold">
-                                                    Administrator (protected)
-                                                </span>
-                                            )
+                                        {user.role === "ADMIN"
+                                            ? <span className="font-semibold">Administrator (protected)</span>
                                             : (
                                                 <select
                                                     value={user.role}
-                                                    onChange={(e) =>
-                                                        setUsers((prev) =>
-                                                            prev.map((item) =>
-                                                                item.id === user.id
-                                                                    ? {
-                                                                        ...item,
-                                                                        role: e.target.value,
-                                                                    }
-                                                                    : item
-                                                            )
-                                                        )}
+                                                    onChange={(event) => onUpdateRole(user, event.target.value as "USER" | "MODERATOR")}
                                                     className="rounded-lg border border-slate-300 px-2 py-1.5"
                                                 >
-                                                    <option>Registered User</option>
-                                                    <option>Moderator</option>
+                                                    <option value="USER">Registered User</option>
+                                                    <option value="MODERATOR">Moderator</option>
                                                 </select>
                                             )}
                                     </td>
                                     <td className="px-5 py-4">
-                                        <span
-                                            className={`rounded-full px-2.5 py-1 text-xs font-bold ${
-                                                user.active
-                                                    ? "bg-emerald-100 text-emerald-700"
-                                                    : "bg-rose-100 text-rose-700"
-                                            }`}
-                                        >
+                                        <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${user.active ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}`}>
                                             {user.active ? "Active" : "Blocked"}
                                         </span>
                                     </td>
                                     <td className="px-5 py-4">
-                                        <button
-                                            onClick={() => {
-                                                setUsers((prev) =>
-                                                    prev.map((u) =>
-                                                        u.id === user.id
-                                                            ? { ...u, active: !u.active }
-                                                            : u
-                                                    )
-                                                );
-                                                flash(
-                                                    user.active
-                                                        ? "User has been blocked."
-                                                        : "User has been activated.",
-                                                );
-                                            }}
-                                            className={buttonSecondary}
-                                        >
-                                            {user.active ? "Block" : "Activate"}
-                                        </button>
+                                        {user.role !== "ADMIN" && (
+                                            <button onClick={() => onToggleActive(user)} className={buttonSecondary}>
+                                                {user.active ? "Block" : "Activate"}
+                                            </button>
+                                        )}
                                     </td>
                                 </tr>
                             ))}
+                            {users.length === 0 && (
+                                <tr><td colSpan={5} className="px-5 py-8 text-center text-slate-500">No users found.</td></tr>
+                            )}
                         </tbody>
                     </table>
                 </div>

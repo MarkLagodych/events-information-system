@@ -2,11 +2,15 @@ import type {
     ApiResponse,
     AuthenticatedUser,
     BackendCategory,
+    BackendCategoryRequest,
     BackendEvent,
+    BackendEventRequest,
     BackendRegistration,
     BackendVenue,
+    BackendVenueRequest,
     Credentials,
     EventCreateData,
+    UserRecord,
 } from "../types";
 
 const authTokenKey = "eventis-auth-token";
@@ -23,13 +27,18 @@ export async function apiRequest<T>(
     }
 
     const response = await fetch(path, { ...options, headers });
-    const payload = await response.json().catch(() => null) as ApiResponse<T> | null;
+    const payload = response.status === 204
+        ? null
+        : await response.json().catch(() => null) as ApiResponse<T> | null;
     if (!response.ok) {
         throw new Error(
             payload?.error?.message ?? `Request failed with status ${response.status}.`,
         );
     }
-    if (!payload) throw new Error("The backend returned an invalid response.");
+    if (!payload) {
+        if (response.status === 204) return {} as ApiResponse<T>;
+        throw new Error("The backend returned an invalid response.");
+    }
     return payload;
 }
 
@@ -132,4 +141,150 @@ export async function createEvent(data: EventCreateData, categoryId: number, ven
             venueId,
         }),
     });
+}
+
+export async function loadModerationQueue() {
+    const [events, venues, categories] = await Promise.all([
+        apiRequest<BackendEventRequest[]>("/api/event-requests?mine=false&status=PENDING"),
+        apiRequest<BackendVenueRequest[]>("/api/venue-requests?mine=false&status=PENDING"),
+        apiRequest<BackendCategoryRequest[]>("/api/category-requests?status=PENDING"),
+    ]);
+
+    return {
+        events: events.data?.details ?? [],
+        venues: venues.data?.details ?? [],
+        categories: categories.data?.details ?? [],
+    };
+}
+
+export async function approveEventRequest(id: string) {
+    await apiRequest(`/api/event-requests/${id}/approve`, { method: "POST" });
+}
+
+export async function rejectEventRequest(id: string, rejectionReason: string) {
+    await apiRequest(`/api/event-requests/${id}/reject`, {
+        method: "POST",
+        body: JSON.stringify({ rejectionReason }),
+    });
+}
+
+export async function approveVenueRequest(id: number) {
+    await apiRequest(`/api/venue-requests/${id}/approve`, { method: "POST" });
+}
+
+export async function rejectVenueRequest(id: number, rejectionReason: string) {
+    await apiRequest(`/api/venue-requests/${id}/reject`, {
+        method: "POST",
+        body: JSON.stringify({ rejectionReason }),
+    });
+}
+
+export async function updateVenue(
+    id: number,
+    venue: { name: string; address: string; description: string },
+) {
+    await apiRequest(`/api/venues/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(venue),
+    });
+}
+
+export async function createVenueRequest(venue: {
+    name: string;
+    address: string;
+    description: string;
+}) {
+    await apiRequest("/api/venue-requests", {
+        method: "POST",
+        body: JSON.stringify(venue),
+    });
+}
+
+export async function createCategoryRequest(name: string, parentId: number | null) {
+    await apiRequest("/api/category-requests", {
+        method: "POST",
+        body: JSON.stringify({ name, parentId }),
+    });
+}
+
+export async function approveCategoryRequest(id: number) {
+    await apiRequest(`/api/category-requests/${id}/approve`, { method: "POST" });
+}
+
+export async function rejectCategoryRequest(id: number, rejectionReason: string) {
+    await apiRequest(`/api/category-requests/${id}/reject`, {
+        method: "POST",
+        body: JSON.stringify({ rejectionReason }),
+    });
+}
+
+export async function getUsers() {
+    const response = await apiRequest<UserRecord[]>("/api/users");
+    return response.data?.details ?? [];
+}
+
+export async function createUser(user: {
+    email: string;
+    login: string;
+    password: string;
+    role: "USER" | "MODERATOR";
+}) {
+    await apiRequest("/api/users", { method: "POST", body: JSON.stringify(user) });
+}
+
+export async function setUserRole(id: string, role: "USER" | "MODERATOR") {
+    await apiRequest(`/api/users/${id}/role`, {
+        method: "PATCH",
+        body: JSON.stringify({ role }),
+    });
+}
+
+export async function setUserActive(id: string, active: boolean) {
+    await apiRequest(`/api/users/${id}/active`, {
+        method: "PATCH",
+        body: JSON.stringify({ active }),
+    });
+}
+
+export async function getEventFeedback(eventId: string) {
+    const [comments, reviews] = await Promise.all([
+        apiRequest<BackendComment[]>(`/api/events/${eventId}/comments`),
+        apiRequest<BackendReview[]>(`/api/events/${eventId}/reviews`),
+    ]);
+    return {
+        comments: comments.data?.details ?? [],
+        reviews: reviews.data?.details ?? [],
+    };
+}
+
+export type BackendComment = {
+    id: number;
+    body: string;
+    createdAt: string;
+    eventId: number;
+    authorId: string;
+};
+export type BackendReview = {
+    id: number;
+    rating: number;
+    eventId: number;
+    authorId: string;
+};
+
+export async function submitEventComment(eventId: string, body: string) {
+    await apiRequest(`/api/events/${eventId}/comments`, {
+        method: "POST",
+        body: JSON.stringify({ body }),
+    });
+}
+
+export async function submitEventRating(eventId: string, rating: number) {
+    await apiRequest(`/api/events/${eventId}/reviews`, {
+        method: "POST",
+        body: JSON.stringify({ rating }),
+    });
+}
+
+export async function deleteComment(id: number) {
+    await apiRequest(`/api/comments/${id}`, { method: "DELETE" });
 }

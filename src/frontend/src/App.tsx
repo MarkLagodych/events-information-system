@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { AuthPage } from "./components/AuthPage";
 import { CategoriesPage, ModerationPage, UsersPage } from "./components/AdminPages";
 import {
@@ -14,13 +14,31 @@ import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./
 import "./App.css";
 import {
     authenticate as authenticateWithApi,
+    approveCategoryRequest,
+    approveEventRequest,
+    approveVenueRequest,
     clearSavedToken,
+    createCategoryRequest,
     createEvent as createEventRequest,
+    createUser as createUserRequest,
+    createVenueRequest,
     getCurrentUser,
+    getEventFeedback,
     getMyRegistrations,
     getSavedToken,
+    getUsers,
     loadPublicData,
+    loadModerationQueue,
     registerForEvent as sendEventRegistration,
+    deleteComment,
+    submitEventComment,
+    submitEventRating,
+    rejectCategoryRequest,
+    rejectEventRequest,
+    rejectVenueRequest,
+    setUserActive,
+    setUserRole,
+    updateVenue,
 } from "./services/api";
 import { toEventRecord } from "./services/eventMapper";
 
@@ -35,24 +53,6 @@ import type {
     VenueRecord,
 } from "./types";
 
-const initialUsers: UserRecord[] = [
-    {
-        id: 1,
-        name: "Anna Dvořáková",
-        email: "anna@example.cz",
-        role: "Registered User",
-        active: true,
-    },
-    { id: 2, name: "Petr Svoboda", email: "petr@example.cz", role: "Moderator", active: true },
-    {
-        id: 3,
-        name: "Lucie Malá",
-        email: "lucie@example.cz",
-        role: "Registered User",
-        active: true,
-    },
-];
-
 export function App() {
     const [page, setPage] = useState("events");
     const [user, setUser] = useState<AuthenticatedUser | null>(null);
@@ -62,9 +62,10 @@ export function App() {
     const [eventsLoading, setEventsLoading] = useState(true);
     const [eventsError, setEventsError] = useState("");
     const [venues, setVenues] = useState<VenueRecord[]>([]);
-    const [users, setUsers] = useState(initialUsers);
+    const [users, setUsers] = useState<UserRecord[]>([]);
     const [categories, setCategories] = useState<CategoryRecord[]>([]);
     const [categoryIds, setCategoryIds] = useState<Record<string, number>>({});
+    const [pendingEvents, setPendingEvents] = useState<EventRecord[]>([]);
     const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
     const [query, setQuery] = useState("");
     const [category, setCategory] = useState("All");
@@ -183,6 +184,113 @@ export function App() {
         window.setTimeout(() => setNotice(""), 2600);
     }
 
+    const refreshModerationData = useCallback(async () => {
+        const [queue, publicData] = await Promise.all([loadModerationQueue(), loadPublicData()]);
+        const categoriesById = new Map(
+            publicData.categories.map((item) => [item.id, item]),
+        );
+        const venuesById = new Map(publicData.venues.map((item) => [item.id, item]));
+        const categoryNames = new Map(publicData.categories.map((item) => [item.id, item.name]));
+        setCategoryIds(
+            Object.fromEntries(publicData.categories.map((item) => [item.name, item.id])),
+        );
+        setCategories(
+            publicData.categories
+                .filter((item) => item.parentId == null)
+                .map((parent) => ({
+                    name: parent.name,
+                    children: publicData.categories
+                        .filter((child) => child.parentId === parent.id)
+                        .map((child) => child.name),
+                })),
+        );
+        setVenues(publicData.venues.map((venue) => ({
+            ...venue,
+            status: venue.status.charAt(0) + venue.status.slice(1).toLowerCase(),
+        })));
+        setEvents(publicData.events.map((event) => toEventRecord(event, categoriesById, venuesById)));
+        setPendingEvents(queue.events.map((event) => toEventRecord(event, categoriesById, venuesById)));
+        setSuggestions([
+            ...queue.venues.map((venue) => ({
+                id: `venue-${venue.id}`,
+                requestId: venue.id,
+                requestType: "venue" as const,
+                kind: "venue" as const,
+                name: venue.name,
+                address: venue.address,
+                description: venue.description,
+            })),
+            ...queue.categories.map((item) => ({
+                id: `category-${item.id}`,
+                requestId: item.id,
+                requestType: "category" as const,
+                kind: item.parentId == null ? "category" as const : "subcategory" as const,
+                name: item.name,
+                parent: item.parentId == null ? undefined : categoryNames.get(item.parentId),
+            })),
+        ]);
+    }, []);
+
+    const refreshEventFeedback = useCallback(async (eventId: string) => {
+        const { comments, reviews } = await getEventFeedback(eventId);
+        const feedback = [
+            ...reviews.map((review) => ({
+                id: `review-${review.id}`,
+                authorId: review.authorId,
+                author: review.authorId === user?.id
+                    ? "You"
+                    : `Attendee ${review.authorId.slice(0, 8)}`,
+                rating: review.rating,
+                comment: "",
+                commentId: null,
+            })),
+            ...comments.map((comment) => ({
+                    id: `comment-${comment.id}`,
+                    authorId: comment.authorId,
+                    author: comment.authorId === user?.id
+                        ? "You"
+                        : `Attendee ${comment.authorId.slice(0, 8)}`,
+                    rating: null,
+                    comment: comment.body,
+                    commentId: comment.id,
+            })),
+        ];
+        const ratings = feedback.flatMap((item) => item.rating == null ? [] : [item.rating]);
+        setEvents((prev) => prev.map((event) => event.id === eventId
+            ? {
+                ...event,
+                reviews: feedback,
+                rating: ratings.length
+                    ? ratings.reduce((total, rating) => total + rating, 0) / ratings.length
+                    : null,
+            }
+            : event
+        ));
+    }, [user?.id]);
+
+    useEffect(() => {
+        if (canModerate && (page === "moderation" || page === "categories")) {
+            refreshModerationData().catch((error: Error) => {
+                flash(`Could not load moderation requests: ${error.message}`);
+            });
+        }
+    }, [page, canModerate, refreshModerationData]);
+
+    useEffect(() => {
+        if (isAdmin && page === "users") {
+            getUsers()
+                .then(setUsers)
+                .catch((error: Error) => flash(`Could not load users: ${error.message}`));
+        }
+    }, [page, isAdmin]);
+
+    useEffect(() => {
+        if (!selectedEventId) return;
+        refreshEventFeedback(selectedEventId).catch((error: Error) => {
+            flash(`Could not load event feedback: ${error.message}`);
+        });
+    }, [selectedEventId, refreshEventFeedback]);
+
     function navigate(nextPage: string) {
         setPage(nextPage);
         setSelectedEventId(null);
@@ -276,95 +384,177 @@ export function App() {
         flash("Registration confirmed. The event was added to your calendar.");
     }
 
-    function submitEventReview(eventId, rating, comment) {
+    async function submitEventReview(eventId: string, rating: number, comment: string) {
         if (!registeredIds.includes(eventId)) return;
         const event = events.find((item) => item.id === eventId);
         if (!event || new Date(event.end).getTime() >= currentTime) return;
-        const review = {
-            id: `REV-${eventId}-current-attendee`,
-            author: "Current attendee",
-            rating,
-            comment,
-        };
-        setEvents((prev) =>
-            prev.map((item) => {
-                if (item.id !== eventId) return item;
-                const reviews = [
-                    ...item.reviews.filter((entry) => entry.author !== review.author),
-                    review,
-                ];
-                return {
-                    ...item,
-                    reviews,
-                    rating: reviews.reduce((total, entry) => total + entry.rating, 0) /
-                        reviews.length,
-                };
-            })
-        );
-        flash("Your review has been posted.");
+        try {
+            await Promise.all([
+                submitEventComment(eventId, comment),
+                submitEventRating(eventId, rating),
+            ]);
+            await refreshEventFeedback(eventId);
+            flash("Your rating and comment have been posted.");
+        } catch (error) {
+            try {
+                await refreshEventFeedback(eventId);
+            } catch (refreshError) {
+                flash(
+                    `Could not save your review or refresh feedback: ${
+                        refreshError instanceof Error ? refreshError.message : "Request failed."
+                    }`,
+                );
+                return;
+            }
+            flash(`Could not save your review: ${error instanceof Error ? error.message : "Request failed."}`);
+        }
     }
 
-    function removeEventReview(eventId, reviewId) {
-        setEvents((prev) =>
-            prev.map((item) => {
-                if (item.id !== eventId) return item;
-                const reviews = item.reviews.filter((review) => review.id !== reviewId);
-                return {
-                    ...item,
-                    reviews,
-                    rating: reviews.length
-                        ? reviews.reduce((total, review) => total + review.rating, 0) /
-                            reviews.length
-                        : null,
-                };
-            })
-        );
-        flash("Review removed.");
+    async function removeEventReview(eventId: string, reviewId: string) {
+        const commentId = events
+            .find((item) => item.id === eventId)
+            ?.reviews.find((review) => review.id === reviewId)?.commentId;
+        if (commentId == null) return;
+        try {
+            await deleteComment(commentId);
+            await refreshEventFeedback(eventId);
+            flash("Comment removed.");
+        } catch (error) {
+            flash(`Could not remove comment: ${error instanceof Error ? error.message : "Request failed."}`);
+        }
     }
 
-    function toggleCalendar(id) {
+    function toggleCalendar(id: string) {
         if (!isRegistered) return flash("Your personal calendar is available to registered users.");
         setCalendarIds((prev) =>
             prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
         );
     }
 
-    function approveEvent(id) {
-        setEvents((prev) =>
-            prev.map((event) => event.id === id ? { ...event, status: "Approved" } : event)
-        );
-        flash("Event approved.");
+    async function decideEventRequest(id: string, approved: boolean) {
+        let rejectionReason = "";
+        if (!approved) {
+            const reason = window.prompt("Enter a reason for rejecting this event request:");
+            if (reason == null) return;
+            rejectionReason = reason.trim();
+            if (!rejectionReason) {
+                flash("A rejection reason is required.");
+                return;
+            }
+        }
+        try {
+            if (approved) await approveEventRequest(id);
+            else await rejectEventRequest(id, rejectionReason);
+            await refreshModerationData();
+            flash(approved ? "Event approved." : "Event request rejected.");
+        } catch (error) {
+            flash(`Could not update event request: ${error instanceof Error ? error.message : "Request failed."}`);
+        }
     }
 
-    function submitSuggestion(suggestion: SuggestionDraft) {
-        setSuggestions((prev) => [...prev, { ...suggestion, id: `SUG-${Date.now()}` }]);
-        flash("Suggestion submitted for moderator review.");
+    async function submitSuggestion(suggestion: SuggestionDraft) {
+        try {
+            if (suggestion.kind === "venue") {
+                await createVenueRequest({
+                    name: suggestion.name.trim(),
+                    address: suggestion.address?.trim() ?? "",
+                    description: suggestion.description?.trim() ?? "",
+                });
+            } else {
+                const parentId = suggestion.kind === "subcategory"
+                    ? categoryIds[suggestion.parent ?? ""]
+                    : null;
+                if (suggestion.kind === "subcategory" && parentId == null) {
+                    throw new Error("Choose an existing parent category.");
+                }
+                await createCategoryRequest(suggestion.name.trim(), parentId ?? null);
+            }
+            flash("Request submitted for moderator review.");
+        } catch (error) {
+            flash(`Could not submit request: ${error instanceof Error ? error.message : "Request failed."}`);
+        }
     }
 
-    function reviewSuggestion(suggestion: Suggestion, approved: boolean) {
-        if (approved && suggestion.kind === "venue") {
-            setVenues((prev) => [...prev, {
-                id: Date.now(),
-                name: suggestion.name,
-                address: suggestion.address ?? "",
-                description: suggestion.description || "",
-                status: "Approved",
-            }]);
+    async function reviewSuggestion(suggestion: Suggestion, approved: boolean) {
+        let rejectionReason = "";
+        if (!approved) {
+            const reason = window.prompt("Enter a reason for rejecting this request:");
+            if (reason == null) return;
+            rejectionReason = reason.trim();
+            if (!rejectionReason) {
+                flash("A rejection reason is required.");
+                return;
+            }
         }
-        if (approved && suggestion.kind === "category") {
-            setCategories((prev) => [...prev, { name: suggestion.name, children: [] }]);
+        try {
+            if (suggestion.requestType === "venue") {
+                if (approved) await approveVenueRequest(suggestion.requestId);
+                else await rejectVenueRequest(suggestion.requestId, rejectionReason);
+            } else if (approved) {
+                await approveCategoryRequest(suggestion.requestId);
+            } else {
+                await rejectCategoryRequest(suggestion.requestId, rejectionReason);
+            }
+            await refreshModerationData();
+            flash(approved ? "Request approved." : "Request rejected.");
+        } catch (error) {
+            flash(`Could not update request: ${error instanceof Error ? error.message : "Request failed."}`);
         }
-        if (approved && suggestion.kind === "subcategory") {
-            setCategories((prev) =>
-                prev.map((item) =>
-                    item.name === suggestion.parent
-                        ? { ...item, children: [...item.children, suggestion.name] }
-                        : item
-                )
-            );
+    }
+
+    async function saveVenue(venue: VenueRecord, changes: Pick<VenueRecord, "name" | "address" | "description">) {
+        try {
+            await updateVenue(venue.id, changes);
+            await refreshModerationData();
+            flash("Venue updated.");
+        } catch (error) {
+            flash(`Could not update venue: ${error instanceof Error ? error.message : "Request failed."}`);
         }
-        setSuggestions((prev) => prev.filter((item) => item.id !== suggestion.id));
-        flash(approved ? "Suggestion approved." : "Suggestion declined.");
+    }
+
+    async function createCategory(name: string, parentId: number | null) {
+        try {
+            await createCategoryRequest(name, parentId);
+            await refreshModerationData();
+            flash("Category request submitted for approval.");
+        } catch (error) {
+            flash(`Could not submit category: ${error instanceof Error ? error.message : "Request failed."}`);
+        }
+    }
+
+    async function createAdminUser(details: {
+        login: string;
+        email: string;
+        password: string;
+        role: "USER" | "MODERATOR";
+    }) {
+        try {
+            await createUserRequest(details);
+            setUsers(await getUsers());
+            flash("User account created.");
+        } catch (error) {
+            flash(`Could not create user: ${error instanceof Error ? error.message : "Request failed."}`);
+        }
+    }
+
+    async function changeUserRole(target: UserRecord, nextRole: "USER" | "MODERATOR") {
+        try {
+            await setUserRole(target.id, nextRole);
+            setUsers(await getUsers());
+            flash("User role updated.");
+        } catch (error) {
+            flash(`Could not update user role: ${error instanceof Error ? error.message : "Request failed."}`);
+        }
+    }
+
+    async function toggleUserActive(target: UserRecord) {
+        try {
+            await setUserActive(target.id, !target.active);
+            setUsers(await getUsers());
+            flash(target.active ? "User blocked." : "User activated.");
+        } catch (error) {
+            flash(`Could not update user status: ${error instanceof Error ? error.message : "Request failed."}`);
+        }
     }
 
     function renderPage() {
@@ -394,6 +584,7 @@ export function App() {
                     onRegister={() => registerForEvent(selectedEvent)}
                     onCalendar={() => toggleCalendar(selectedEvent.id)}
                     canModerate={canModerate}
+                    currentUserId={user?.id}
                     onSubmitReview={(rating, comment) =>
                         submitEventReview(selectedEvent.id, rating, comment)}
                     onRemoveReview={(reviewId) => removeEventReview(selectedEvent.id, reviewId)}
@@ -452,14 +643,13 @@ export function App() {
         if (page === "moderation") {
             return (
                 <ModerationPage
-                    events={events}
+                    events={pendingEvents}
                     venues={venues}
-                    setVenues={setVenues}
-                    setEvents={setEvents}
                     suggestions={suggestions}
                     onReviewSuggestion={reviewSuggestion}
-                    onApprove={approveEvent}
-                    flash={flash}
+                    onApproveEvent={(id) => void decideEventRequest(id, true)}
+                    onRejectEvent={(id) => void decideEventRequest(id, false)}
+                    onUpdateVenue={saveVenue}
                 />
             );
         }
@@ -467,12 +657,21 @@ export function App() {
             return (
                 <CategoriesPage
                     categories={categories}
-                    setCategories={setCategories}
-                    setEvents={setEvents}
+                    categoryIds={categoryIds}
+                    onCreateCategory={createCategory}
                 />
             );
         }
-        if (page === "users") return <UsersPage users={users} setUsers={setUsers} flash={flash} />;
+        if (page === "users") {
+            return (
+                <UsersPage
+                    users={users}
+                    onCreateUser={createAdminUser}
+                    onUpdateRole={changeUserRole}
+                    onToggleActive={toggleUserActive}
+                />
+            );
+        }
 
         return (
             <EventsPage

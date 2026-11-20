@@ -1,15 +1,19 @@
 import { useState } from "react";
+import type { FormEvent, ReactNode } from "react";
 import { formatEventDate } from "../services/eventMapper";
 import type {
     CategoryRecord,
     EventCreateData,
     EventRecord,
     SuggestionDraft,
+    TicketType,
     VenueRecord,
 } from "../types";
 import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./ui";
 
-export function NavButton({ active, onClick, children }) {
+export function NavButton(
+    { active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode },
+) {
     return (
         <button
             onClick={onClick}
@@ -24,7 +28,7 @@ export function NavButton({ active, onClick, children }) {
     );
 }
 
-export function MobileNav({ onClick, children }) {
+export function MobileNav({ onClick, children }: { onClick: () => void; children: ReactNode }) {
     return (
         <button
             onClick={onClick}
@@ -35,7 +39,17 @@ export function MobileNav({ onClick, children }) {
     );
 }
 
-export function SectionHeading({ eyebrow, title, text, action }) {
+export function SectionHeading({
+    eyebrow,
+    title,
+    text,
+    action,
+}: {
+    eyebrow: string;
+    title: string;
+    text: string;
+    action: ReactNode;
+}) {
     return (
         <div className="mb-7 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
@@ -211,9 +225,22 @@ export function EventDetail(
         onRegister,
         onCalendar,
         canModerate,
+        currentUserId,
         onSubmitReview,
         onRemoveReview,
         currentTime,
+    }: {
+        event: EventRecord;
+        registered: boolean;
+        inCalendar: boolean;
+        onBack: () => void;
+        onRegister: () => void;
+        onCalendar: () => void;
+        canModerate: boolean;
+        currentUserId?: string;
+        onSubmitReview: (rating: number, comment: string) => void;
+        onRemoveReview: (reviewId: string) => void;
+        currentTime: number;
     },
 ) {
     const [reviewRating, setReviewRating] = useState("5");
@@ -352,12 +379,17 @@ export function EventDetail(
                                 <article key={review.id} className="rounded-xl bg-slate-50 p-4">
                                     <div className="flex items-center justify-between gap-3">
                                         <strong>{review.author}</strong>
-                                        <span className="text-sm font-bold text-amber-600">
-                                            ★ {review.rating}/5
-                                        </span>
+                                        {review.rating != null && (
+                                            <span className="text-sm font-bold text-amber-600">
+                                                ★ {review.rating}/5
+                                            </span>
+                                        )}
                                     </div>
-                                    <p className="mt-2 text-sm text-slate-700">{review.comment}</p>
-                                    {canModerate && (
+                                    {review.comment && (
+                                        <p className="mt-2 text-sm text-slate-700">{review.comment}</p>
+                                    )}
+                                    {(canModerate || review.authorId === currentUserId) &&
+                                        review.commentId != null && (
                                         <button
                                             onClick={() => onRemoveReview(review.id)}
                                             className={`${buttonSecondary} mt-3`}
@@ -378,7 +410,7 @@ export function EventDetail(
     );
 }
 
-export function Info({ title, value }) {
+export function Info({ title, value }: { title: string; value: string | number }) {
     return (
         <div className="rounded-2xl bg-slate-50 p-4">
             <p className="text-xs font-bold uppercase tracking-wide text-slate-400">{title}</p>
@@ -387,7 +419,9 @@ export function Info({ title, value }) {
     );
 }
 
-export function CalendarPage({ events, onOpen }) {
+export function CalendarPage(
+    { events, onOpen }: { events: EventRecord[]; onOpen: (id: string) => void },
+) {
     return (
         <>
             <SectionHeading
@@ -430,7 +464,9 @@ export function CalendarPage({ events, onOpen }) {
     );
 }
 
-export function MyEventsPage({ events, onOpen }) {
+export function MyEventsPage(
+    { events, onOpen }: { events: EventRecord[]; onOpen: (id: string) => void },
+) {
     return (
         <>
             <SectionHeading
@@ -492,7 +528,21 @@ export function CreateEventPage(
         onSuggest: (suggestion: SuggestionDraft) => void;
     },
 ) {
-    const [form, setForm] = useState({
+    type EventFormState = {
+        title: string;
+        category: string;
+        subcategory: string;
+        start: string;
+        end: string;
+        venue: string;
+        address: string;
+        capacity: number | string;
+        ticketTypes: TicketType[];
+        organizer: string;
+        description: string;
+        emoji: string;
+    };
+    const [form, setForm] = useState<EventFormState>({
         title: "",
         category: "",
         subcategory: "",
@@ -514,20 +564,24 @@ export function CreateEventPage(
         parent: "",
     });
 
-    const set = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
+    const set = <K extends keyof EventFormState>(key: K, value: EventFormState[K]) =>
+        setForm((prev) => ({ ...prev, [key]: value }));
     const selectedCategory = categories.find((item) => item.name === form.category);
-    const updateTicketType = (index, key, value) =>
+    const updateTicketType = (index: number, key: "name" | "price", value: string) =>
         setForm((prev) => ({
             ...prev,
             ticketTypes: prev.ticketTypes.map((ticket, ticketIndex) =>
                 ticketIndex === index ? { ...ticket, [key]: value } : ticket
             ),
         }));
-    const setSuggestionField = (key, value) => setSuggestion((prev) => ({ ...prev, [key]: value }));
+    const setSuggestionField = (
+        key: keyof typeof suggestion,
+        value: string,
+    ) => setSuggestion((prev) => ({ ...prev, [key]: value }));
     const selectedVenue = venues.find((venue) => venue.name === form.venue);
     const approvedVenues = venues.filter((venue) => venue.status === "Approved");
 
-    function openSuggestion(type) {
+    function openSuggestion(type: SuggestionDraft["kind"]) {
         setSuggestionType(type);
         setSuggestion({
             name: "",
@@ -537,7 +591,7 @@ export function CreateEventPage(
         });
     }
 
-    function submitSuggestionForm(event) {
+    function submitSuggestionForm(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         if (!suggestionType) return;
         onSuggest({ kind: suggestionType, ...suggestion });
@@ -817,6 +871,7 @@ export function CreateEventPage(
                                 </Field>
                                 <Field label="Description">
                                     <textarea
+                                        required
                                         value={suggestion.description}
                                         onChange={(event) =>
                                             setSuggestionField("description", event.target.value)}
@@ -841,4 +896,3 @@ export function CreateEventPage(
         </>
     );
 }
-

@@ -6,15 +6,25 @@ export type SuggestionDraft = {
     parent?: string;
 };
 
-export type Suggestion = SuggestionDraft & { id: string };
+export type Suggestion = SuggestionDraft & {
+    id: string;
+    requestId: number;
+    requestType: "category" | "venue";
+};
 export type CategoryEditor = {
-    mode: "add-category" | "edit-category" | "add-subcategory";
-    category: string;
+    mode: "add-category" | "add-subcategory";
     parent: string;
 };
 
 export type TicketType = { id?: number; name: string; price: string };
-export type EventReview = { id: string; author: string; rating: number; comment: string };
+export type EventReview = {
+    id: string;
+    author: string;
+    authorId: string;
+    rating: number | null;
+    comment: string;
+    commentId: number | null;
+};
 export type EventRecord = {
     id: string;
     title: string;
@@ -61,7 +71,13 @@ export type VenueRecord = {
     description: string;
     status: string;
 };
-export type UserRecord = { id: number; name: string; email: string; role: string; active: boolean };
+export type UserRecord = {
+    id: string;
+    login: string;
+    email: string;
+    role: "USER" | "MODERATOR" | "ADMIN";
+    active: boolean;
+};
 export type AuthenticatedUser = {
     id: string;
     login: string;
@@ -96,5 +112,22 @@ export type BackendVenue = {
     description: string;
     status: "PENDING" | "APPROVED" | "REJECTED";
 };
+export type BackendVenueRequest = BackendVenue & {
+    rejectionReason: string | null;
+    proposedById: string;
+    reviewedById: string | null;
+};
+export type BackendCategoryRequest = {
+    id: number;
+    name: string;
+    status: "PENDING" | "APPROVED" | "REJECTED";
+    parentId: number | null;
+    proposedById: string;
+};
+export type BackendEventRequest = BackendEvent & {
+    rejectionReason: string | null;
+    reviewedById: string | null;
+};
+export type BackendUser = UserRecord;
 export type BackendRegistration = { eventId: number };
 export type Credentials = { email: string; login: string; password: string };
