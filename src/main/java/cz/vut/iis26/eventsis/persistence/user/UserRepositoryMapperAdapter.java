@@ -3,13 +3,11 @@ package cz.vut.iis26.eventsis.persistence.user;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
 import cz.vut.iis26.eventsis.domain.user.CreateUserRepositoryArgs;
 import cz.vut.iis26.eventsis.domain.user.PatchUserRoleRepositoryArgs;
-import cz.vut.iis26.eventsis.domain.user.PatchUserActiveRepositoryArgs;
 import cz.vut.iis26.eventsis.domain.user.UserModel;
 import cz.vut.iis26.eventsis.domain.user.UserRepository;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
-import java.util.List;
 import java.util.UUID;
 
 @Component
@@ -55,11 +53,6 @@ public class UserRepositoryMapperAdapter implements UserRepository {
     }
 
     @Override
-    public List<UserModel> findAll() {
-        return repository.findAll().stream().map(mapper::toModel).toList();
-    }
-
-    @Override
     public void patchRoleByAdmin(PatchUserRoleRepositoryArgs args) {
         UserEntity existing = repository
             .findById(args.getId())
@@ -73,20 +66,6 @@ public class UserRepositoryMapperAdapter implements UserRepository {
 
         existing.changeRole(args.getRole());
 
-        repository.saveAndFlush(existing);
-    }
-
-    @Override
-    public void patchActiveByAdmin(PatchUserActiveRepositoryArgs args) {
-        UserEntity existing = repository
-            .findById(args.getId())
-            .orElseThrow(
-                () -> new ResourceNotFoundException(
-                    "User with id: '" + args.getId() + "' was not found."
-                )
-            );
-
-        existing.changeActive(args.isActive());
         repository.saveAndFlush(existing);
     }
 

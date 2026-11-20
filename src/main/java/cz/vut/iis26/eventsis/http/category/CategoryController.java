@@ -54,7 +54,7 @@ public class CategoryController {
         );
     }
 
-    @GetMapping(value = "/category-requests", params = "!status")
+    @GetMapping("/category-requests")
     @ResponseStatus(HttpStatus.OK)
     public GlobalOkDto getMyCategories(
         @RequestParam(value = "mine", defaultValue = "true") boolean mine,
@@ -71,10 +71,10 @@ public class CategoryController {
         );
     }
 
-    @GetMapping(value = "/category-requests", params = "status")
+    @GetMapping("/category-requests")
     @ResponseStatus(HttpStatus.OK)
     public GlobalOkDto getCategoryByStatus(
-        @RequestParam("status") ApprovalStatus status,
+        @RequestParam(name = "status", value = "PENDING") ApprovalStatus status,
         HttpServletRequest request
     ) {
         return new GlobalOkDto(

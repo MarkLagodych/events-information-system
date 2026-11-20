@@ -64,14 +64,6 @@ public class SecurityConfig {
                         HttpMethod.PATCH,
                         "/api/users/*/role"
                     ).hasRole("ADMIN")
-                    .requestMatchers(
-                        HttpMethod.GET,
-                        "/api/users"
-                    ).hasRole("ADMIN")
-                    .requestMatchers(
-                        HttpMethod.PATCH,
-                        "/api/users/*/active"
-                    ).hasRole("ADMIN")
                     // Categories
                     .requestMatchers(
                         HttpMethod.GET,
@@ -85,20 +77,6 @@ public class SecurityConfig {
                     .requestMatchers(
                         HttpMethod.GET,
                         "/api/venues/*"
-                    ).permitAll()
-                    // Approved events
-                    .requestMatchers(
-                        HttpMethod.GET,
-                        "/api/events"
-                    ).permitAll()
-                    .requestMatchers(
-                        HttpMethod.GET,
-                        "/api/events/*"
-                    ).permitAll()
-                    .requestMatchers(
-                        HttpMethod.GET,
-                        "/api/events/*/comments",
-                        "/api/events/*/reviews"
                     ).permitAll()
                     // Rest
                     .anyRequest().authenticated()
