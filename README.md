@@ -13,16 +13,20 @@ See the [Moodle course](https://moodle.vut.cz/mod/page/view.php?id=707585).
 
 Install [Deno 2](https://deno.com/) and [Java 25](https://www.oracle.com/java/technologies/downloads).
 
-1. Build:
-    - on Unix-like systems:
-        ```sh
-        ./gradlew bootJar
-        ```
-    - on Windows:
+1. Duplicate [config/template-application.properties](./config/template-application.properties)
+   and rename it to `application.properties`.
+   Fill in all the secrets.
+2. Duplicate [template.env](./template.env) and rename it to `.env`.
+   Fill in all the secrets.
+3. Build:
+     ```sh
+     ./gradlew bootJar
+     ```
+    - On Windows:
         ```cmd
         gradlew.bat bootJar
         ```
-2. Run:
+4. Run:
     ```sh
     java -jar build/libs/eventsis-0.0.1.jar
     ```
