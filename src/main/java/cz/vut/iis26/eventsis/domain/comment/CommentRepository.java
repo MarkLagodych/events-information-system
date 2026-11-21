@@ -14,4 +14,6 @@ public interface CommentRepository {
     PatchedCommentModel patch(PatchCommentRepositoryArgs args);
 
     void removeById(Long id);
+
+    boolean existsByEventId(Long eventId);
 }

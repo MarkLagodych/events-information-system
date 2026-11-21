@@ -37,5 +37,7 @@ public interface EventRepository {
 
     boolean existsById(Long id);
 
+    boolean existsByVenueId(Long venueId);
+
     boolean existsFeeById(Long eventId, Long feeId);
 }

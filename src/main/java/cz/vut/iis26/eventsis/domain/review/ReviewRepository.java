@@ -16,5 +16,7 @@ public interface ReviewRepository {
 
     void removeById(Long id);
 
+    boolean existsByEventId(Long eventId);
+
     boolean existsByAuthorIdAndEventId(UUID authorId, Long eventId);
 }

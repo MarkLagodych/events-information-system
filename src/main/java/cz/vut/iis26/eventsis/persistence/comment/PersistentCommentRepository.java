@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class PersistentCommentRepository implements CommentRepository {
+
     private final JpaCommentRepository jpaRepo;
     private final PersistentCommentMapper mapper;
 
@@ -49,5 +50,10 @@ public class PersistentCommentRepository implements CommentRepository {
     @Override
     public void removeById(Long id) {
         jpaRepo.deleteById(id);
+    }
+
+    @Override
+    public boolean existsByEventId(Long eventId) {
+        return jpaRepo.existsByEventId(eventId);
     }
 }

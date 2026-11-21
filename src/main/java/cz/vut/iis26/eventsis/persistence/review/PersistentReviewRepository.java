@@ -64,4 +64,9 @@ public class PersistentReviewRepository implements ReviewRepository {
     public boolean existsByAuthorIdAndEventId(UUID authorId, Long eventId) {
         return jpaRepo.existsByAuthorIdAndEventId(authorId, eventId);
     }
+
+    @Override
+    public boolean existsByEventId(Long eventId) {
+        return jpaRepo.existsByEventId(eventId);
+    }
 }

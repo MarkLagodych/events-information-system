@@ -11,5 +11,7 @@ public interface JpaReviewRepository extends JpaRepository<ReviewEntity, Long> {
 
     List<ReviewEntity> findByEventId(Long eventId);
 
+    boolean existsByEventId(Long eventId);
+
     boolean existsByAuthorIdAndEventId(UUID authorId, Long eventId);
 }

@@ -14,7 +14,8 @@ import java.util.UUID;
 @Getter
 @Table(
     uniqueConstraints =
-    @jakarta.persistence.UniqueConstraint(columnNames = {"userId", "eventId"}))
+    @UniqueConstraint(columnNames = {"user_id", "event_id"})
+)
 @NoArgsConstructor
 public class EventRegistrationEntity {
     @Id
@@ -39,7 +40,7 @@ public class EventRegistrationEntity {
     private UserEntity user;
 
     @Column(name = "event_id", nullable = false)
-    private long eventId; // FK
+    private Long eventId; // FK
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(
@@ -50,10 +51,10 @@ public class EventRegistrationEntity {
     )
     private EventEntity event;
 
-    @Column(name = "event_fee_id", nullable = false)
-    private long eventFeeId; // FK
+    @Column(name = "event_fee_id")
+    private Long eventFeeId;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(
         name = "event_fee_id",
         insertable = false,
@@ -67,7 +68,7 @@ public class EventRegistrationEntity {
         Instant paymentConfirmedAt,
         UUID userId,
         long eventId,
-        long eventFeeId
+        Long eventFeeId
     ) {
         this.registeredAt = registeredAt;
         this.paymentConfirmedAt = paymentConfirmedAt;
@@ -80,7 +81,7 @@ public class EventRegistrationEntity {
         Instant registeredAt,
         UUID userId,
         long eventId,
-        long eventFeeId
+        Long eventFeeId
     ) {
         this.registeredAt = registeredAt;
         this.userId = userId;

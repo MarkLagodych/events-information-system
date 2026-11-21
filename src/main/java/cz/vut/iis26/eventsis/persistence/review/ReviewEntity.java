@@ -10,7 +10,11 @@ import lombok.NoArgsConstructor;
 
 @Entity
 @Getter
-@Table(uniqueConstraints = @UniqueConstraint(columnNames = {"authorId", "eventId"}))
+@Table(
+    uniqueConstraints = @UniqueConstraint(
+        columnNames = {"author_id", "event_id"}
+    )
+)
 @NoArgsConstructor
 public class ReviewEntity {
     @Id

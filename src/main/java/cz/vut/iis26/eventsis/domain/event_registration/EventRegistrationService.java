@@ -44,7 +44,7 @@ public class EventRegistrationService {
         GetEventModel event = eventRepository
             .findByIdForUpdate(args.getEventId())
             .orElseThrow(() -> new ResourceNotFoundException(
-                "Event with id: '" + args.getEventId() + "' was not  found."
+                "Event with id: '" + args.getEventId() + "' was not found."
             ));
 
         if (event.getStatus() != ApprovalStatus.APPROVED) {
@@ -59,15 +59,29 @@ public class EventRegistrationService {
             );
         }
 
-        boolean validFee = event.getFees()
-            .stream()
-            .anyMatch(fee ->
-                fee.getId().equals(args.getEventFeeId()));
+        if (event.getFees().isEmpty()) {
+            if (args.getEventFeeId() != null) {
+                throw new IllegalFieldValueException(
+                    "This event is free. Do not select a fee."
+                );
+            }
+        } else {
+            if (args.getEventFeeId() == null) {
+                throw new IllegalFieldValueException(
+                    "You must select a fee for this event."
+                );
+            }
 
-        if (!validFee) {
-            throw new IllegalFieldValueException(
-                "The selected fee does not belong to this event."
-            );
+            boolean validFee = event.getFees()
+                .stream()
+                .anyMatch(fee ->
+                    fee.getId().equals(args.getEventFeeId()));
+
+            if (!validFee) {
+                throw new IllegalFieldValueException(
+                    "The selected fee does not belong to this event."
+                );
+            }
         }
 
         if (repository.existsByUserIdAndEventId(
@@ -187,6 +201,12 @@ public class EventRegistrationService {
                     "Registration with id: '" + id + "' was not found"
                 )
             );
+        if (registration.getEventFeeId() == null) {
+            throw new IllegalFieldValueException(
+                "Free event registration does not require payment confirmation."
+            );
+        }
+
         GetEventModel event = eventRepository
             .findById(registration.getEventId())
             .orElseThrow(
@@ -228,6 +248,17 @@ public class EventRegistrationService {
         if (!currentUser.getId().equals(registration.getUserId())) {
             throw new UnauthorizedException(
                 "You can cancel only your registration."
+            );
+        }
+
+        GetEventModel event = eventRepository
+            .findByIdForUpdate(registration.getEventId())
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Event with id: '" + registration.getEventId() + "' was not found."
+            ));
+        if (!event.getStartsAt().isAfter(Instant.now())) {
+            throw new ResourceConflictException(
+                "Registration cannot be cancelled after the event has started."
             );
         }
 
