@@ -9,6 +9,7 @@ import {
     MobileNav,
     MyEventsPage,
     NavButton,
+    SuggestPage,
 } from "./components/EventPages";
 import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./components/ui";
 import "./App.css";
@@ -25,6 +26,7 @@ import {
     getCurrentUser,
     getEventFeedback,
     getMyRegistrations,
+    getMySuggestionRequests,
     getSavedToken,
     getUsers,
     loadPublicData,
@@ -47,6 +49,7 @@ import type {
     CategoryRecord,
     EventCreateData,
     EventRecord,
+    PendingSuggestion,
     Suggestion,
     SuggestionDraft,
     UserRecord,
@@ -67,6 +70,9 @@ export function App() {
     const [categoryIds, setCategoryIds] = useState<Record<string, number>>({});
     const [pendingEvents, setPendingEvents] = useState<EventRecord[]>([]);
     const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+    const [mySuggestions, setMySuggestions] = useState<PendingSuggestion[]>([]);
+    const [mySuggestionsLoading, setMySuggestionsLoading] = useState(false);
+    const [mySuggestionsError, setMySuggestionsError] = useState("");
     const [query, setQuery] = useState("");
     const [category, setCategory] = useState("All");
     const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
@@ -158,9 +164,18 @@ export function App() {
 
     const role = user?.role ?? "Unregistered";
     const isRegistered = role !== "Unregistered";
+    const isUser = role === "USER";
     const canModerate = role === "MODERATOR" || role === "ADMIN";
     const isAdmin = role === "ADMIN";
-    const selectedEvent = events.find((event) => event.id === selectedEventId);
+    const displayEvents = useMemo(
+        () => events.map((event) =>
+            user && event.owner === user.id
+                ? { ...event, organizer: user.login }
+                : event
+        ),
+        [events, user],
+    );
+    const selectedEvent = displayEvents.find((event) => event.id === selectedEventId);
     const registrationEvent = events.find((event) => event.id === registrationEventId);
     const selectedTicket = registrationEvent?.ticketTypes.find((ticket) =>
         ticket.name === selectedTicketType
@@ -168,7 +183,7 @@ export function App() {
     const paymentRequired = selectedTicket != null && selectedTicket.price.toLowerCase() !== "free";
 
     const visibleEvents = useMemo(() => {
-        return events.filter((event) => {
+        return displayEvents.filter((event) => {
             const text =
                 `${event.title} ${event.category} ${event.subcategory} ${event.venue} ${event.address} ${event.description}`
                     .toLowerCase();
@@ -177,7 +192,7 @@ export function App() {
             const allowedByStatus = event.status === "Approved" || canModerate;
             return matchesQuery && matchesCategory && allowedByStatus;
         });
-    }, [events, query, category, canModerate]);
+    }, [displayEvents, query, category, canModerate]);
 
     function flash(message: string) {
         setNotice(message);
@@ -231,6 +246,42 @@ export function App() {
         ]);
     }, []);
 
+    const refreshMySuggestions = useCallback(async () => {
+        setMySuggestionsLoading(true);
+        setMySuggestionsError("");
+        try {
+            const requests = await getMySuggestionRequests();
+            const categoryNameById = new Map<number, string>();
+            Object.entries(categoryIds).forEach(([name, id]) => {
+                categoryNameById.set(id, name);
+            });
+            setMySuggestions([
+                ...requests.venues.map((venue) => ({
+                    id: `venue-${venue.id}`,
+                    kind: "venue" as const,
+                    name: venue.name,
+                    address: venue.address,
+                    status: venue.status.charAt(0) + venue.status.slice(1).toLowerCase(),
+                })),
+                ...requests.categories.map((item) => ({
+                    id: `category-${item.id}`,
+                    kind: item.parentId == null ? "category" as const : "subcategory" as const,
+                    name: item.name,
+                    parent: item.parentId == null
+                        ? undefined
+                        : categoryNameById.get(item.parentId) ?? "Parent category",
+                    status: item.status.charAt(0) + item.status.slice(1).toLowerCase(),
+                })),
+            ]);
+        } catch (error) {
+            const message = error instanceof Error ? error.message : "Request failed.";
+            setMySuggestionsError(message);
+            throw error;
+        } finally {
+            setMySuggestionsLoading(false);
+        }
+    }, [categoryIds]);
+
     const refreshEventFeedback = useCallback(async (eventId: string) => {
         const { comments, reviews } = await getEventFeedback(eventId);
         const feedback = [
@@ -238,8 +289,8 @@ export function App() {
                 id: `review-${review.id}`,
                 authorId: review.authorId,
                 author: review.authorId === user?.id
-                    ? "You"
-                    : `Attendee ${review.authorId.slice(0, 8)}`,
+                    ? user?.login ?? "You"
+                    : "Attendee",
                 rating: review.rating,
                 comment: "",
                 commentId: null,
@@ -248,8 +299,8 @@ export function App() {
                     id: `comment-${comment.id}`,
                     authorId: comment.authorId,
                     author: comment.authorId === user?.id
-                        ? "You"
-                        : `Attendee ${comment.authorId.slice(0, 8)}`,
+                        ? user?.login ?? "You"
+                        : "Attendee",
                     rating: null,
                     comment: comment.body,
                     commentId: comment.id,
@@ -266,7 +317,7 @@ export function App() {
             }
             : event
         ));
-    }, [user?.id]);
+    }, [user?.id, user?.login]);
 
     useEffect(() => {
         if (canModerate && (page === "moderation" || page === "categories")) {
@@ -275,6 +326,14 @@ export function App() {
             });
         }
     }, [page, canModerate, refreshModerationData]);
+
+    useEffect(() => {
+        if (isUser && page === "suggest") {
+            refreshMySuggestions().catch((error: Error) => {
+                flash(`Could not load your pending suggestions: ${error.message}`);
+            });
+        }
+    }, [page, isUser, refreshMySuggestions]);
 
     useEffect(() => {
         if (isAdmin && page === "users") {
@@ -470,6 +529,11 @@ export function App() {
                 await createCategoryRequest(suggestion.name.trim(), parentId ?? null);
             }
             flash("Request submitted for moderator review.");
+            if (isUser) {
+                void refreshMySuggestions().catch((error: Error) => {
+                    flash(`Request submitted, but your pending list could not be refreshed: ${error.message}`);
+                });
+            }
         } catch (error) {
             flash(`Could not submit request: ${error instanceof Error ? error.message : "Request failed."}`);
         }
@@ -601,6 +665,18 @@ export function App() {
             );
         }
 
+        if (page === "suggest" && isUser) {
+            return (
+                <SuggestPage
+                    categories={categories}
+                    requests={mySuggestions}
+                    loading={mySuggestionsLoading}
+                    error={mySuggestionsError}
+                    onSubmit={(suggestion) => void submitSuggestion(suggestion)}
+                />
+            );
+        }
+
         if (page === "my-events") {
             return (
                 <MyEventsPage
@@ -721,6 +797,11 @@ export function App() {
                                 My Calendar
                             </NavButton>
                         )}
+                        {isUser && (
+                            <NavButton active={page === "suggest"} onClick={() => navigate("suggest")}>
+                                Suggest
+                            </NavButton>
+                        )}
                         {isRegistered && (
                             <NavButton
                                 active={page === "my-events"}
@@ -819,6 +900,9 @@ export function App() {
                                 <MobileNav onClick={() => navigate("create")}>
                                     Create Event
                                 </MobileNav>
+                            )}
+                            {isUser && (
+                                <MobileNav onClick={() => navigate("suggest")}>Suggest</MobileNav>
                             )}
                             {canModerate && (
                                 <MobileNav onClick={() => navigate("moderation")}>

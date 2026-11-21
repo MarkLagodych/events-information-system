@@ -59,14 +59,11 @@ export function ModerationPage({
                     <div className="mt-4 space-y-3">
                         {events.map((event) => (
                             <div key={event.id} className="rounded-2xl bg-slate-50 p-4">
-                                <div className="flex gap-3">
-                                    <span className="text-3xl">{event.emoji}</span>
-                                    <div className="flex-1">
-                                        <h3 className="font-black">{event.title}</h3>
-                                        <p className="mt-1 text-sm text-slate-500">
-                                            {event.organizer} · {formatEventDate(event.start)}
-                                        </p>
-                                    </div>
+                                <div className="flex-1">
+                                    <h3 className="font-black">{event.title}</h3>
+                                    <p className="mt-1 text-sm text-slate-500">
+                                        {event.organizer} · {formatEventDate(event.start)}
+                                    </p>
                                 </div>
                                 <div className="mt-4 flex gap-2">
                                     <button onClick={() => onApproveEvent(event.id)} className={buttonPrimary}>

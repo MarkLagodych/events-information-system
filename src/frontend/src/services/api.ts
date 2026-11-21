@@ -157,6 +157,18 @@ export async function loadModerationQueue() {
     };
 }
 
+export async function getMySuggestionRequests() {
+    const [venues, categories] = await Promise.all([
+        apiRequest<BackendVenueRequest[]>("/api/venue-requests?mine=true&status=PENDING"),
+        apiRequest<BackendCategoryRequest[]>("/api/category-requests?mine=true&status=PENDING"),
+    ]);
+
+    return {
+        venues: venues.data?.details ?? [],
+        categories: categories.data?.details ?? [],
+    };
+}
+
 export async function approveEventRequest(id: string) {
     await apiRequest(`/api/event-requests/${id}/approve`, { method: "POST" });
 }
