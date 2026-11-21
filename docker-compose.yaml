@@ -14,6 +14,8 @@ services:
       retries: 5
   app:
     build: .
+    image: events-information-system-app:latest
+    pull_policy: never
     ports:
       - "8080:8080"
       - "443:443"
@@ -21,7 +23,7 @@ services:
       - postgres
     volumes:
       - ./fullchain.pem:/app/fullchain.pem:ro
-      - ./privkey.key:/app/privkey.key:ro
+      - ./private.key:/app/private.key:ro
       - ./config/application.properties:/app/config/application.properties:ro
     environment:
       - SPRING_CONFIG_ADDITIONAL_LOCATION=file:/app/config/
