@@ -2,8 +2,8 @@ package cz.vut.iis26.eventsis.http.venue;
 
 import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
 import cz.vut.iis26.eventsis.http.shared.annotations.AtLeastOneFieldNotNull;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Null;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -19,12 +19,16 @@ import lombok.Getter;
 })
 public class PatchVenueRequestDto {
 
-    @NotBlank
-    @Size(max = 255)
+    @Pattern(
+        regexp = "(?s).*\\S.*",
+        message = "Venue name cannot be blank."
+    )
     private final String name;
 
-    @NotBlank
-    @Size(max = 255)
+    @Pattern(
+        regexp = "(?s).*\\S.*",
+        message = "Venue address cannot be blank."
+    )
     private final String address;
 
     @Size(max = 255)

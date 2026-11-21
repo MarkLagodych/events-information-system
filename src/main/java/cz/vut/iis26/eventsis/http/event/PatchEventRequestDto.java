@@ -27,7 +27,10 @@ import java.util.List;
 })
 public class PatchEventRequestDto {
 
-    @NotBlank
+    @Pattern(
+        regexp = ".*\\S.*",
+        message = "Event title cannot be blank."
+    )
     @Size(max = 255)
     private final String title;
 
