@@ -185,7 +185,7 @@ public class EventService {
     }
 
     @Transactional
-    @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
+    @PreAuthorize("isAuthenticated()")
     public PatchedEventModel patchEvent(PatchEventArgs args) {
         if (args.getStatus() != null ||
             args.getRejectionReason() != null) {
@@ -194,33 +194,36 @@ public class EventService {
             );
         }
 
-        GetEventModel current = repository
-            .findByIdForUpdate(args.getId())
+        GetEventModel current = repository.findByIdForUpdate(args.getId())
             .orElseThrow(() -> new ResourceNotFoundException(
                 "Event with id: '" + args.getId() + "' was not found."
             ));
 
-        if (args.getFees() != null &&
-            registrationRepository.countByEventId(args.getId()) > 0) {
-            throw new ResourceConflictException(
-                "Cannot replace event fees while registrations exist."
+        boolean moderator = currentUser.hasAnyRole(UserRole.MODERATOR, UserRole.ADMIN);
+        boolean organizer = currentUser.getId().equals(current.getOrganizerId());
+
+        if (!moderator && !organizer) {
+            throw new UnauthorizedException(
+                "Only the event organizer, moderator or administrator can edit this event."
             );
         }
 
-        if (args.getTitle() != null &&
-            args.getTitle().isBlank()) {
+        if (args.getTitle() != null && args.getTitle().isBlank()) {
             throw new IllegalFieldValueException(
                 "Event title cannot be blank."
             );
         }
 
-        Instant startsAt = args.getStartsAt() != null
-            ? args.getStartsAt()
-            : current.getStartsAt();
+        Instant startsAt = current.getStartsAt();
+        Instant endsAt = current.getEndsAt();
 
-        Instant endsAt = args.getEndsAt() != null
-            ? args.getEndsAt()
-            : current.getEndsAt();
+        if (args.getStartsAt() != null) {
+            startsAt = args.getStartsAt();
+        }
+
+        if (args.getEndsAt() != null) {
+            endsAt = args.getEndsAt();
+        }
 
         if (!startsAt.isBefore(endsAt)) {
             throw new IllegalFieldValueException(
@@ -228,13 +231,16 @@ public class EventService {
             );
         }
 
-        boolean advancePaymentRequired = args.getAdvancePaymentRequired() != null
-            ? args.getAdvancePaymentRequired()
-            : current.isAdvancePaymentRequired();
+        boolean advancePaymentRequired = current.isAdvancePaymentRequired();
+        boolean hasFees = !current.getFees().isEmpty();
 
-        boolean hasFees = args.getFees() != null
-            ? !args.getFees().isEmpty()
-            : !current.getFees().isEmpty();
+        if (args.getAdvancePaymentRequired() != null) {
+            advancePaymentRequired = args.getAdvancePaymentRequired();
+        }
+
+        if (args.getFees() != null) {
+            hasFees = !args.getFees().isEmpty();
+        }
 
         if (advancePaymentRequired && !hasFees) {
             throw new IllegalFieldValueException(
@@ -242,21 +248,19 @@ public class EventService {
             );
         }
 
-        if (args.getCapacity() != null) {
-            if (args.getCapacity() <= 0) {
-                throw new IllegalFieldValueException(
-                    "Event capacity must be positive."
-                );
-            }
+        if (args.getCapacity() != null && args.getCapacity() <= 0) {
+            throw new IllegalFieldValueException(
+                "Event capacity must be positive."
+            );
+        }
 
-            long registeredCount = registrationRepository
-                .countByEventId(args.getId());
+        boolean eventChanged = hasEventChanged(args, current);
+        long registeredCount = registrationRepository.countByEventId(args.getId());
 
-            if (args.getCapacity() < registeredCount) {
-                throw new ResourceConflictException(
-                    "Capacity cannot be lower than the number of registrations."
-                );
-            }
+        if (eventChanged && registeredCount > 0) {
+            throw new ResourceConflictException(
+                "Cannot modify an event with existing registrations."
+            );
         }
 
         if (args.getCategoryId() != null) {
@@ -267,8 +271,11 @@ public class EventService {
             validateVenue(args.getVenueId());
         }
 
+        boolean resetApproval = eventChanged &&
+            current.getStatus() != ApprovalStatus.PENDING;
+
         return repository.patch(
-            mapper.toPatchRepositoryArgs(args)
+            mapper.toPatchRepositoryArgs(args, resetApproval)
         );
     }
 
@@ -327,5 +334,53 @@ public class EventService {
                 "Venue must be approved."
             );
         }
+    }
+
+    private boolean hasEventChanged(PatchEventArgs args, GetEventModel current) {
+        if (args.getTitle() != null &&
+            !args.getTitle().equals(current.getTitle())) {
+            return true;
+        }
+
+        if (args.getDescription() != null &&
+            !args.getDescription().equals(current.getDescription())) {
+            return true;
+        }
+
+        if (args.getStartsAt() != null &&
+            !args.getStartsAt().equals(current.getStartsAt())) {
+            return true;
+        }
+
+        if (args.getEndsAt() != null &&
+            !args.getEndsAt().equals(current.getEndsAt())) {
+            return true;
+        }
+
+        if (args.getCapacity() != null &&
+            !args.getCapacity().equals(current.getCapacity())) {
+            return true;
+        }
+
+        if (args.getAdvancePaymentRequired() != null &&
+            args.getAdvancePaymentRequired() != current.isAdvancePaymentRequired()) {
+            return true;
+        }
+
+        if (args.getFees() != null) {
+            return true;
+        }
+
+        if (args.getCategoryId() != null &&
+            !args.getCategoryId().equals(current.getCategoryId())) {
+            return true;
+        }
+
+        if (args.getVenueId() != null &&
+            !args.getVenueId().equals(current.getVenueId())) {
+            return true;
+        }
+
+        return false;
     }
 }

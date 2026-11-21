@@ -19,5 +19,6 @@ public interface EventDomainMapper {
     List<PatchEventFeeRepositoryArgs> toPatchFeeRepositoryArgsList(
         List<PatchEventFeeArgs> args);
 
-    PatchEventRepositoryArgs toPatchRepositoryArgs(PatchEventArgs args);
+    PatchEventRepositoryArgs toPatchRepositoryArgs(
+        PatchEventArgs args, boolean resetApproval);
 }

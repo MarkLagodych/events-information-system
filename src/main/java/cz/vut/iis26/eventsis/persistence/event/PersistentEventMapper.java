@@ -23,15 +23,15 @@ public class PersistentEventMapper {
         return new PatchedEventFeeModel(entity.getId(), entity.getName(), entity.getPrice());
     }
 
-    EventFeeEntity toEntity(GetEventFeeModel model) {
+    EventFeeEntity fromGetFeeModel(GetEventFeeModel model) {
         return new EventFeeEntity(model.getName(), model.getPrice());
     }
 
-    EventFeeEntity toEntity(CreateEventFeeRepositoryArgs args) {
+    EventFeeEntity fromCreateFeeArgs(CreateEventFeeRepositoryArgs args) {
         return new EventFeeEntity(args.getName(), args.getPrice());
     }
 
-    EventFeeEntity toEntity(PatchEventFeeRepositoryArgs model) {
+    EventFeeEntity fromPatchFeeArgs(PatchEventFeeRepositoryArgs model) {
         return new EventFeeEntity(model.getName(), model.getPrice());
     }
 
@@ -103,7 +103,7 @@ public class PersistentEventMapper {
             entity.getReviewedById());
     }
 
-    EventEntity toEntity(GetEventModel model) {
+    EventEntity fromGetModel(GetEventModel model) {
         return new EventEntity(
             model.getTitle(),
             model.getDescription(),
@@ -114,14 +114,14 @@ public class PersistentEventMapper {
             model.getCategoryId(),
             model.getVenueId(),
             model.getOrganizerId(),
-            model.getFees().stream().map(this::toEntity).toList(),
+            model.getFees().stream().map(this::fromGetFeeModel).toList(),
             model.getReviewedById(),
             model.getStatus(),
             model.getRejectionReason()
         );
     }
 
-    EventEntity toEntity(CreateEventRepositoryArgs model) {
+    EventEntity fromCreateArgs(CreateEventRepositoryArgs model) {
         return new EventEntity(
             model.getTitle(),
             model.getDescription(),

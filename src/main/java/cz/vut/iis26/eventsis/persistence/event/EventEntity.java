@@ -168,6 +168,12 @@ public class EventEntity {
         this.reviewedById = reviewedById;
     }
 
+    void requestApproval() {
+        this.status = ApprovalStatus.PENDING;
+        this.rejectionReason = null;
+        this.reviewedById = null;
+    }
+
     void patch(
         String title,
         String description,

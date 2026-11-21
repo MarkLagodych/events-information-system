@@ -76,7 +76,8 @@ public class EventDomainMapperImpl implements EventDomainMapper {
 
     @Override
     public PatchEventRepositoryArgs toPatchRepositoryArgs(
-        PatchEventArgs args
+        PatchEventArgs args,
+        boolean resetApproval
     ) {
         return new PatchEventRepositoryArgs(
             args.getId(),
@@ -90,7 +91,8 @@ public class EventDomainMapperImpl implements EventDomainMapper {
             args.getRejectionReason(),
             args.getFees() == null ? null : this.toPatchFeeRepositoryArgsList(args.getFees()),
             args.getCategoryId(),
-            args.getVenueId()
+            args.getVenueId(),
+            resetApproval
         );
     }
 }

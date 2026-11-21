@@ -79,10 +79,10 @@ public class PersistentEventRepository implements EventRepository {
 
     @Override
     public CreatedEventModel save(CreateEventRepositoryArgs args) {
-        var entity = mapper.toEntity(args);
+        var entity = mapper.fromCreateArgs(args);
 
         args.getFees().stream()
-            .map(mapper::toEntity)
+            .map(mapper::fromCreateFeeArgs)
             .forEach(entity::addFee);
 
         var savedEntity = jpaRepository.saveAndFlush(entity);
@@ -130,10 +130,14 @@ public class PersistentEventRepository implements EventRepository {
                 ? null
                 : args.getFees()
                 .stream()
-                .map(mapper::toEntity)
+                .map(mapper::fromPatchFeeArgs)
                 .collect(Collectors.toCollection(ArrayList::new)),
             args.getCategoryId(),
             args.getVenueId());
+
+        if (args.isResetApproval()) {
+            entity.requestApproval();
+        }
 
         var updatedEntity = jpaRepository.saveAndFlush(entity);
         return mapper.toDomainPatched(updatedEntity);

@@ -23,4 +23,5 @@ public class PatchEventRepositoryArgs {
     private final List<PatchEventFeeRepositoryArgs> fees; // JPA
     private final Long categoryId; // FK
     private final Long venueId; // FK
+    private final boolean resetApproval;
 }
