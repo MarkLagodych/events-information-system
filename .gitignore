@@ -1,5 +1,14 @@
-config/*.*
-!config/.gitkeep
+.env
+*.zip
+*.tar
+*.gz
+*.xz
+*.tgz
+*.pem
+*.crt
+*.key
+config/*
+!config/template*
 
 build/
 
