@@ -2,6 +2,7 @@
 .gradle
 .idea
 build
+!build/libs
 .env
 .env.*
 src/frontend

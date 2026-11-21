@@ -16,7 +16,7 @@ Install [Deno 2](https://deno.com/) and [Java 25](https://www.oracle.com/java/te
 1. Duplicate [config/template-application.properties](./config/template-application.properties)
    and rename it to `application.properties`.
    Fill in all the secrets.
-2. Duplicate [template.env](./template.env) and rename it to `.env`.
+2. Duplicate [config/template-postgres.env](./config/template-postgres.env) and rename it to `postgres.env`.
    Fill in all the secrets.
 3. Build:
      ```sh
