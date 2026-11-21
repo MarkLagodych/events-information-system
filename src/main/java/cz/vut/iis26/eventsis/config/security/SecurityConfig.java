@@ -36,11 +36,17 @@ public class SecurityConfig {
             )
 
             .authorizeHttpRequests(auth -> auth
+                // Frontend
+                .requestMatchers(HttpMethod.GET,
+                    "/index.html",
+                    "/assets/**"
+                ).permitAll()
+
+                // Backend
                 .requestMatchers(HttpMethod.POST,
                     "/api/auth/register",
                     "/api/auth/login"
                 ).permitAll()
-
                 .requestMatchers(HttpMethod.GET,
                     "/api/categories",
                     "/api/events",
