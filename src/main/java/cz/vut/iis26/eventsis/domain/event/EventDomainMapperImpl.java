@@ -30,7 +30,9 @@ public class EventDomainMapperImpl implements EventDomainMapper {
             args.getEndsAt(),
             args.getCapacity(),
             args.isAdvancePaymentRequired(),
-            args.getFees()
+            args.getFees() == null
+                ? List.of()
+                : args.getFees()
                 .stream()
                 .map(this::toCreateEventFeeRepositoryArgs)
                 .toList(),
