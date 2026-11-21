@@ -9,6 +9,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+import java.util.UUID;
+
 @Service
 public class UserService {
 
@@ -36,6 +39,31 @@ public class UserService {
             .orElseThrow(
                 () -> new ResourceNotFoundException("User not found.")
             );
+    }
+
+    @Transactional(readOnly = true)
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<UserModel> getAll() {
+        return repository.findAll();
+    }
+
+    @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
+    public void setActive(UUID id, boolean active) {
+        UserModel model = repository
+            .findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "User with id: '" + id + "' was not found."
+            ));
+
+        if (model.getRole() == UserRole.ADMIN) {
+            throw new IllegalFieldValueException(
+                "Administrator account cannot be deactivated "
+                    + "or reactivated through this endpoint."
+            );
+        }
+
+        repository.setActive(id, active);
     }
 
     @Transactional
@@ -68,11 +96,16 @@ public class UserService {
     @Transactional
     @PreAuthorize("hasRole('ADMIN')")
     public void updateRole(ChangeUserRoleArgs args) {
-        if (!repository.existsById(args.getUserId())) {
-            throw new ResourceNotFoundException(
-                "User with id: '"
-                    + args.getUserId()
+        UserModel model = repository
+            .findById(args.getUserId())
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "User with id: '" + args.getUserId()
                     + "' was not found."
+            ));
+
+        if (model.getRole() == UserRole.ADMIN) {
+            throw new IllegalFieldValueException(
+                "Administrator role cannot be changed."
             );
         }
 

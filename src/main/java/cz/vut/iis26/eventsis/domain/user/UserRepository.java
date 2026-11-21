@@ -1,5 +1,6 @@
 package cz.vut.iis26.eventsis.domain.user;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -12,6 +13,10 @@ public interface UserRepository {
     Optional<UserModel> findByLogin(String login);
 
     Optional<UserModel> findByEmail(String email);
+
+    List<UserModel> findAll();
+
+    void setActive(UUID id, boolean active);
 
     void patchRoleByAdmin(PatchUserRoleRepositoryArgs args);
 

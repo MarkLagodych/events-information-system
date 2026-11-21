@@ -7,6 +7,7 @@ import cz.vut.iis26.eventsis.domain.user.UserModel;
 import cz.vut.iis26.eventsis.domain.user.UserRepository;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -53,14 +54,36 @@ public class UserRepositoryMapperAdapter implements UserRepository {
     }
 
     @Override
+    public List<UserModel> findAll() {
+        return repository
+            .findAll()
+            .stream()
+            .map(mapper::toModel)
+            .toList();
+    }
+
+    @Override
+    public void setActive(UUID id, boolean active) {
+        UserEntity entity = repository
+            .findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "User with id: '" + id + "' was not found."
+            ));
+
+        entity.setActive(active);
+
+        repository.saveAndFlush(entity);
+    }
+
+    @Override
     public void patchRoleByAdmin(PatchUserRoleRepositoryArgs args) {
         UserEntity existing = repository
             .findById(args.getId())
             .orElseThrow(
                 () -> new ResourceNotFoundException(
                     "User with id: '"
-                    + args.getId()
-                    + "' was not found."
+                        + args.getId()
+                        + "' was not found."
                 )
             );
 

@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -33,6 +34,29 @@ public class UserController {
             service.getMe(),
             request.getRequestURI()
         );
+    }
+
+    @GetMapping
+    @ResponseStatus(HttpStatus.OK)
+    public GlobalOkDto getAllUsers(
+        HttpServletRequest request
+    ) {
+        List<UserModel> users = service.getAll();
+
+        return new GlobalOkDto(
+            "Users retrieved successfully",
+            users,
+            request.getRequestURI()
+        );
+    }
+
+    @PatchMapping("/{userId}/active")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changeUserActive(
+        @PathVariable UUID userId,
+        @Valid @RequestBody PatchUserActiveDto dto
+    ) {
+        service.setActive(userId, dto.getActive());
     }
 
     @PostMapping
