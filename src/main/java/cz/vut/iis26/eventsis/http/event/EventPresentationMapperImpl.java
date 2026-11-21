@@ -212,10 +212,10 @@ public class EventPresentationMapperImpl implements EventPresentationMapper {
             dto.getStartsAt(),
             dto.getEndsAt(),
             dto.getCapacity(),
-            dto.isAdvancePaymentRequired(),
+            dto.getAdvancePaymentRequired(),
             dto.getStatus(),
             dto.getRejectionReason(),
-            this.toPatchFeeArgsList(dto.getFees()),
+            dto.getFees() == null ? null : this.toPatchFeeArgsList(dto.getFees()),
             dto.getCategoryId(),
             dto.getVenueId()
         );

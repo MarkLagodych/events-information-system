@@ -115,10 +115,12 @@ public class PersistentEventRepository implements EventRepository {
             args.getStartsAt(),
             args.getEndsAt(),
             args.getCapacity(),
-            args.isAdvancePaymentRequired(),
+            args.getAdvancePaymentRequired(),
             args.getStatus(),
             args.getRejectionReason(),
-            args.getFees()
+            args.getFees() == null
+                ? null
+                : args.getFees()
                 .stream()
                 .map(mapper::toEntity)
                 .collect(Collectors.toCollection(ArrayList::new)),

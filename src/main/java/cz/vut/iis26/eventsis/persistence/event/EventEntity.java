@@ -127,24 +127,56 @@ public class EventEntity {
         Instant startsAt,
         Instant endsAt,
         Integer capacity,
-        boolean advancePaymentRequired,
+        Boolean advancePaymentRequired,
         ApprovalStatus status,
         String rejectionReason,
         List<EventFeeEntity> fees,
         Long categoryId,
         Long venueId
     ) {
-        this.title = title;
-        this.description = description;
-        this.startsAt = startsAt;
-        this.endsAt = endsAt;
-        this.capacity = capacity;
-        this.advancePaymentRequired = advancePaymentRequired;
-        this.status = status;
-        this.rejectionReason = rejectionReason;
-        this.categoryId = categoryId;
-        this.venueId = venueId;
-        this.fees.clear();
-        this.fees.addAll(fees);
+        if (title != null) {
+            this.title = title;
+        }
+
+        if (description != null) {
+            this.description = description;
+        }
+
+        if (startsAt != null) {
+            this.startsAt = startsAt;
+        }
+
+        if (endsAt != null) {
+            this.endsAt = endsAt;
+        }
+
+        if (capacity != null) {
+            this.capacity = capacity;
+        }
+
+        if (advancePaymentRequired != null) {
+            this.advancePaymentRequired = advancePaymentRequired;
+        }
+
+        if (status != null) {
+            this.status = status;
+        }
+
+        if (rejectionReason != null) {
+            this.rejectionReason = rejectionReason;
+        }
+
+        if (fees != null) {
+            this.fees.clear();
+            this.fees.addAll(fees);
+        }
+
+        if (categoryId != null) {
+            this.categoryId = categoryId;
+        }
+
+        if (venueId != null) {
+            this.venueId = venueId;
+        }
     }
 }

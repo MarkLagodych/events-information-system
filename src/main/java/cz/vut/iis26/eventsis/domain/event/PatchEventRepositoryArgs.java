@@ -17,7 +17,7 @@ public class PatchEventRepositoryArgs {
     private final Instant startsAt;
     private final Instant endsAt;
     private final Integer capacity;
-    private final boolean advancePaymentRequired;
+    private final Boolean advancePaymentRequired;
     private final ApprovalStatus status;
     private final String rejectionReason;
     private final List<PatchEventFeeRepositoryArgs> fees; // JPA

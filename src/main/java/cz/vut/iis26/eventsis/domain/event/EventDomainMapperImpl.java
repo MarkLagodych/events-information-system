@@ -83,10 +83,10 @@ public class EventDomainMapperImpl implements EventDomainMapper {
             args.getStartsAt(),
             args.getEndsAt(),
             args.getCapacity(),
-            args.isAdvancePaymentRequired(),
+            args.getAdvancePaymentRequired(),
             args.getStatus(),
             args.getRejectionReason(),
-            this.toPatchFeeRepositoryArgsList(args.getFees()),
+            args.getFees() == null ? null : this.toPatchFeeRepositoryArgsList(args.getFees()),
             args.getCategoryId(),
             args.getVenueId()
         );
