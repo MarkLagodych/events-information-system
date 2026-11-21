@@ -3,8 +3,7 @@ package cz.vut.iis26.eventsis.http.event;
 import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
 import cz.vut.iis26.eventsis.http.shared.annotations.AtLeastOneFieldNotNull;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -28,8 +27,13 @@ import java.util.List;
 })
 public class PatchEventRequestDto {
 
+    @NotBlank
+    @Size(max = 255)
     private final String title;
+
+    @Size(max = 255)
     private final String description;
+
     private final Instant startsAt;
     private final Instant endsAt;
 
@@ -37,11 +41,15 @@ public class PatchEventRequestDto {
     private final Integer capacity;
 
     private final Boolean advancePaymentRequired;
+
+    @Null(message = "Use the approval endpoint to change event status.")
     private final ApprovalStatus status;
+
+    @Null(message = "Use the rejection endpoint to set a rejection reason.")
     private final String rejectionReason;
 
     @Valid
-    private final List<@NotNull @Valid PatchEventFeeRequestDto> fees; // JPA
+    private final List<@NotNull @Valid PatchEventFeeRequestDto> fees;
 
     @Positive
     private final Long categoryId; // FK

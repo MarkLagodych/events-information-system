@@ -1,10 +1,10 @@
 package cz.vut.iis26.eventsis.http.event;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
-import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -15,9 +15,11 @@ import java.util.List;
 @AllArgsConstructor
 public class CreateEventRequestDto {
 
-    @NotEmpty
+    @NotBlank
+    @Size(max = 255)
     private final String title;
 
+    @Size(max = 255)
     private final String description;
 
     @NotNull
@@ -28,16 +30,17 @@ public class CreateEventRequestDto {
 
     @Positive
     private final Integer capacity;
+
     private final boolean advancePaymentRequired;
 
     @Valid
     private final List<@NotNull @Valid CreateEventFeeRequestDto> fees; // JPA
 
     @NotNull
-    @PositiveOrZero
+    @Positive
     private final Long categoryId; // FK
 
     @NotNull
-    @PositiveOrZero
+    @Positive
     private final Long venueId; // FK
 }
