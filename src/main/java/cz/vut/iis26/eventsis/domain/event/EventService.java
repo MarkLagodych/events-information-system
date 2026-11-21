@@ -2,6 +2,7 @@ package cz.vut.iis26.eventsis.domain.event;
 
 import cz.vut.iis26.eventsis.domain.auth.CurrentUser;
 import cz.vut.iis26.eventsis.domain.shared.enums.UserRole;
+import cz.vut.iis26.eventsis.domain.shared.exceptions.IllegalFieldValueException;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.UnauthorizedException;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -46,6 +47,12 @@ public class EventService {
     @Transactional
     @PreAuthorize("isAuthenticated()")
     public CreatedEventModel createEventTicket(CreateEventArgs args) {
+        if (args.getStartsAt().compareTo(args.getEndsAt()) >= 0) {
+            throw new IllegalFieldValueException(
+                "Event has to start before it ends."
+            );
+        }
+
         return repository.save(
             mapper.toCreateRepositoryArgs(args, currentUser.getId())
         );
