@@ -38,6 +38,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 // Frontend
                 .requestMatchers(HttpMethod.GET,
+                    "/",
                     "/index.html",
                     "/assets/**"
                 ).permitAll()
@@ -58,7 +59,9 @@ public class SecurityConfig {
                 ).permitAll()
 
                 .requestMatchers(HttpMethod.POST, "/api/users").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/users").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PATCH, "/api/users/*/role").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/api/users/*/active").hasRole("ADMIN")
 
                 .anyRequest().authenticated()
             )
