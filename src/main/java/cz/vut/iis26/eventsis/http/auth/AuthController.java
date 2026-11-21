@@ -1,6 +1,8 @@
 package cz.vut.iis26.eventsis.http.auth;
 
 import cz.vut.iis26.eventsis.domain.auth.AuthService;
+import cz.vut.iis26.eventsis.domain.auth.CurrentUser;
+import cz.vut.iis26.eventsis.domain.auth.SessionService;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalCreatedDto;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalOkDto;
 import jakarta.servlet.http.HttpServletRequest;
@@ -14,13 +16,19 @@ public class AuthController {
 
     private final AuthService service;
     private final AuthDtoArgsMapper mapper;
+    private final SessionService sessionService;
+    private final CurrentUser currentUser;
 
     public AuthController(
         AuthService service,
-        AuthDtoArgsMapper mapper
+        AuthDtoArgsMapper mapper,
+        SessionService sessionService,
+        CurrentUser currentUser
     ) {
         this.service = service;
         this.mapper = mapper;
+        this.sessionService = sessionService;
+        this.currentUser = currentUser;
     }
 
     @PostMapping("/auth/register")
@@ -50,6 +58,15 @@ public class AuthController {
             "Login successful",
             token,
             request.getRequestURI()
+        );
+    }
+
+    @PostMapping("/auth/logout")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void logout() {
+        sessionService.logout(
+            currentUser.getSessionId(),
+            currentUser.getId()
         );
     }
 }

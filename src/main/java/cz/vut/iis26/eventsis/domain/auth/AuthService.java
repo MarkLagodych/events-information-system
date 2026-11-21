@@ -55,7 +55,7 @@ public class AuthService {
         return tokenGenerator.generate(user);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public String login(LoginUserArgs args) {
         if (args.getPassword().isBlank()) {
             throw new IllegalFieldValueException("Invalid credentials.");

@@ -15,6 +15,7 @@ spring:
 jwt:
   secret: ${JWT_SECRET}
   issuer: ${JWT_ISSUER}
+  inactivity-timeout: ${JWT_INACTIVITY_TIMEOUT:PT15M}
 
 management:
   endpoint:

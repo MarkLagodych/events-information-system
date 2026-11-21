@@ -1,5 +1,6 @@
 package cz.vut.iis26.eventsis.config.security;
 
+import cz.vut.iis26.eventsis.domain.auth.SessionService;
 import cz.vut.iis26.eventsis.domain.user.UserRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -83,7 +84,8 @@ public class SecurityConfig {
 
     @Bean
     public JwtAuthenticationConverter jwtAuthenticationConverter(
-        UserRepository repository
+        UserRepository repository,
+        SessionService sessionService
     ) {
         JwtAuthenticationConverter converter =
             new JwtAuthenticationConverter();
@@ -118,6 +120,8 @@ public class SecurityConfig {
                     "User account is inactive."
                 );
             }
+
+            sessionService.recordActivity(jwt.getId(), userId);
 
             return List.of(
                 new SimpleGrantedAuthority(
