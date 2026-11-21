@@ -1,6 +1,7 @@
 package cz.vut.iis26.eventsis.http.event;
 
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -22,11 +23,11 @@ public class CreateEventRequestDto {
     private final boolean advancePaymentRequired;
     private final List<CreateEventFeeRequestDto> fees; // JPA
 
-    @NotEmpty
+    @NotNull
     @PositiveOrZero
     private final Long categoryId; // FK
 
-    @NotEmpty
+    @NotNull
     @PositiveOrZero
     private final Long venueId; // FK
 }

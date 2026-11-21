@@ -4,6 +4,7 @@ import cz.vut.iis26.eventsis.domain.auth.CurrentUser;
 import cz.vut.iis26.eventsis.domain.event.EventRepository;
 import cz.vut.iis26.eventsis.domain.event.GetEventModel;
 import cz.vut.iis26.eventsis.domain.shared.enums.UserRole;
+import cz.vut.iis26.eventsis.domain.shared.exceptions.IllegalFieldValueException;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.UnauthorizedException;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -37,6 +38,18 @@ public class EventRegistrationService {
     public CreatedEventRegistrationModel saveEventRegistration(
         CreateEventRegistrationArgs args
     ) {
+        if (!eventRepository.existsById(args.getEventId())) {
+            throw new IllegalFieldValueException(
+                "You cannot register to non-existing event."
+            );
+        }
+
+        if(!eventRepository.existsFeeById(args.getEventId(), args.getEventFeeId())) {
+            throw new IllegalFieldValueException(
+                "You cannot pay non-existing fee."
+            );
+        }
+
         return repository.save(mapper.toCreateRepositoryArgs(
             args,
             currentUser.getId()

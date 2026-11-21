@@ -23,13 +23,12 @@ public class EventFeeEntity {
     @Column(nullable = false)
     private BigDecimal price;
 
-    @Column(name = "event_id")
-    private long eventId;
+    @Column(name = "event_id", insertable = false, updatable = false)
+    private Long eventId;
 
-    EventFeeEntity(String name, BigDecimal price, long eventId) {
+    EventFeeEntity(String name, BigDecimal price) {
         this.name = name;
         this.price = price;
-        this.eventId = eventId;
     }
 
     void patch(String name, BigDecimal price) {

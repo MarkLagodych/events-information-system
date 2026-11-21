@@ -10,7 +10,7 @@ import org.springframework.stereotype.Repository;
 public interface JpaEventRepository extends JpaRepository<EventEntity, Long> {
     List<EventEntity> findByStatus(ApprovalStatus status);
 
-    List<EventEntity> findByProposedById(UUID proposedById);
+    List<EventEntity> findByOrganizerId(UUID organizerId);
 
-    List<EventEntity> findByProposedByIdAndStatus(UUID proposedById, ApprovalStatus status);
+    List<EventEntity> findByOrganizerIdAndStatus(UUID organizerId, ApprovalStatus status);
 }

@@ -9,7 +9,7 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface JpaCategoryRepository extends JpaRepository<CategoryEntity, Long> {
-    Optional<CategoryEntity> findByIdAndAuthorId(Long id, UUID authorId);
+    Optional<CategoryEntity> findByIdAndProposedById(Long id, UUID proposedById);
 
     List<CategoryEntity> findByProposedById(UUID proposedById);
 

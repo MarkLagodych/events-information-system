@@ -44,7 +44,7 @@ public class VenueService {
     }
 
     @Transactional
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("isAuthenticated()")
     public CreatedVenueModel createVenueTicket(CreateVenueArgs args) {
         return repository.save(
             mapper.toCreateRepositoryArgs(

@@ -21,30 +21,29 @@ public class CategoryEntity {
     @Column(nullable = false)
     private String name;
 
-    /// Null if this is a root category
-    @Column(nullable = true)
-    private Long parentId;
+    @Column(nullable = false)
+    private ApprovalStatus status;
+
+    private String rejectionReason;
 
     @Column(nullable = false)
     private UUID proposedById; // FK
 
-    @Column(nullable = false)
-    private UUID authorId; // FK
-
-    @Column(nullable = false)
-    private ApprovalStatus status;
-
-    @Column(nullable = true)
-    private String rejectionReason;
-
-    @Column(nullable = true)
     private UUID reviewedById; // FK
 
-    CategoryEntity(String name, Long parentId, ApprovalStatus status, UUID proposedById) {
+    /// Null if this is a root category
+    private Long parentId; // FK
+
+    CategoryEntity(
+        String name,
+        ApprovalStatus status,
+        UUID proposedById,
+        Long parentId
+        ) {
         this.name = name;
-        this.parentId = parentId;
         this.status = status;
         this.proposedById = proposedById;
+        this.parentId = parentId;
     }
 
     void review(ApprovalStatus status, UUID reviewedById) {
