@@ -81,11 +81,9 @@ public class PersistentEventRepository implements EventRepository {
     public CreatedEventModel save(CreateEventRepositoryArgs args) {
         var entity = mapper.toEntity(args);
 
-        entity.getFees().addAll(
-            args.getFees().stream()
-                .map(mapper::toEntity)
-                .toList()
-        );
+        args.getFees().stream()
+            .map(mapper::toEntity)
+            .forEach(entity::addFee);
 
         var savedEntity = jpaRepository.saveAndFlush(entity);
 
