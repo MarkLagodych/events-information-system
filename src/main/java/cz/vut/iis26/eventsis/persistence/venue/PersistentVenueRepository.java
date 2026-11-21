@@ -1,6 +1,7 @@
 package cz.vut.iis26.eventsis.persistence.venue;
 
 import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
+import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
 import cz.vut.iis26.eventsis.domain.venue.ApproveVenueRepositoryArgs;
 import cz.vut.iis26.eventsis.domain.venue.ApprovedVenueModel;
 import cz.vut.iis26.eventsis.domain.venue.CreateVenueRepositoryArgs;
@@ -86,7 +87,7 @@ public class PersistentVenueRepository implements VenueRepository {
     public ApprovedVenueModel approve(ApproveVenueRepositoryArgs args) {
         Optional<VenueEntity> optionalEntity = jpaVenueRepository.findById(args.getId());
         if (optionalEntity.isEmpty()) {
-            throw new IllegalArgumentException("Venue with id " + args.getId() + " not found");
+            throw new ResourceNotFoundException("Venue with id " + args.getId() + " not found");
         }
         VenueEntity entity = optionalEntity.get();
         entity.review(ApprovalStatus.APPROVED, args.getReviewedById());
@@ -98,7 +99,7 @@ public class PersistentVenueRepository implements VenueRepository {
     public void reject(RejectVenueRepositoryArgs args) {
         Optional<VenueEntity> optionalEntity = jpaVenueRepository.findById(args.getId());
         if (optionalEntity.isEmpty()) {
-            throw new IllegalArgumentException("Venue with id " + args.getId() + " not found");
+            throw new ResourceNotFoundException("Venue with id " + args.getId() + " not found");
         }
         VenueEntity entity = optionalEntity.get();
         entity.reject(args.getRejectionReason(), args.getReviewedById());
@@ -109,7 +110,7 @@ public class PersistentVenueRepository implements VenueRepository {
     public PatchedVenueModel patch(PatchVenueRepositoryArgs args) {
         Optional<VenueEntity> optionalEntity = jpaVenueRepository.findById(args.getId());
         if (optionalEntity.isEmpty()) {
-            throw new IllegalArgumentException("Venue with id " + args.getId() + " not found");
+            throw new ResourceNotFoundException("Venue with id " + args.getId() + " not found");
         }
         VenueEntity entity = optionalEntity.get();
         entity.patch(

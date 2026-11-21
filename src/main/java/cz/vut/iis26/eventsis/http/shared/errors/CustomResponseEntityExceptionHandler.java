@@ -6,6 +6,7 @@ import cz.vut.iis26.eventsis.http.shared.dtos.GlobalErrorDto;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.context.request.ServletWebRequest;
@@ -23,6 +24,25 @@ public class CustomResponseEntityExceptionHandler
 
     public CustomResponseEntityExceptionHandler(ResponseStatusMapper mapper) {
         this.mapper = mapper;
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    protected ResponseEntity<Object> handleAccessDeniedException(
+        AccessDeniedException ex,
+        WebRequest request
+    ) {
+        GlobalErrorDto error = new GlobalErrorDto(
+            HttpStatus.FORBIDDEN.value(),
+            new GlobalErrorDto.ErrorInfo(
+                HttpErrorResponseStatusCode.FORBIDDEN,
+                ex.getMessage(),
+                ex.getLocalizedMessage(),
+                getPath(request),
+                Instant.now()
+            )
+        );
+
+        return new ResponseEntity<>(error, new HttpHeaders(), HttpStatus.FORBIDDEN);
     }
 
     @ExceptionHandler(DomainException.class)

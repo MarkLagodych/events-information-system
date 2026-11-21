@@ -2,8 +2,8 @@ package cz.vut.iis26.eventsis.domain.auth;
 
 import cz.vut.iis26.eventsis.domain.shared.enums.UserRole;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.IllegalFieldValueException;
-import jakarta.persistence.EntityNotFoundException;
-import org.springframework.security.access.AccessDeniedException;
+import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
+import cz.vut.iis26.eventsis.domain.shared.exceptions.UnauthenticatedException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -65,7 +65,7 @@ public class AuthService {
             AuthenticatedUserModel user = repository
                 .findByEmail(args.getEmail())
                 .orElseThrow(
-                    () -> new EntityNotFoundException(
+                    () -> new ResourceNotFoundException(
                         "User with email: '"
                             + args.getEmail()
                             + "' was not found."
@@ -78,7 +78,7 @@ public class AuthService {
             );
 
             if (!passwordMatches || !user.isActive()) {
-                throw new AccessDeniedException(
+                throw new UnauthenticatedException(
                     "Invalid email or password."
                 );
             }
@@ -88,7 +88,7 @@ public class AuthService {
             AuthenticatedUserModel user = repository
                 .findByLogin(args.getLogin())
                 .orElseThrow(
-                    () -> new EntityNotFoundException(
+                    () -> new ResourceNotFoundException(
                         "User with login: '"
                             + args.getLogin()
                             + "' was not found."
@@ -101,7 +101,7 @@ public class AuthService {
             );
 
             if (!passwordMatches || !user.isActive()) {
-                throw new AccessDeniedException(
+                throw new UnauthenticatedException(
                     "Invalid login or password."
                 );
             }

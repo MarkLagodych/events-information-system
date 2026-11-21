@@ -2,10 +2,9 @@ package cz.vut.iis26.eventsis.domain.comment;
 
 import cz.vut.iis26.eventsis.domain.auth.CurrentUser;
 import cz.vut.iis26.eventsis.domain.shared.enums.UserRole;
-import jakarta.persistence.EntityNotFoundException;
-import org.springframework.security.access.AccessDeniedException;
+import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
+import cz.vut.iis26.eventsis.domain.shared.exceptions.UnauthorizedException;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -47,12 +46,12 @@ public class CommentService {
         GetCommentModel comment = repository
             .findById(args.getId())
             .orElseThrow(
-                () -> new EntityNotFoundException(
+                () -> new ResourceNotFoundException(
                     "Comment with id: '" + args.getId() + "' was not found."
                 )
             );
         if (!currentUser.getId().equals(comment.getAuthorId())) {
-            throw new AccessDeniedException(
+            throw new UnauthorizedException(
                 "You can modify only your comments."
             );
         }
@@ -66,7 +65,7 @@ public class CommentService {
         GetCommentModel comment = repository
             .findById(id)
             .orElseThrow(
-                () -> new EntityNotFoundException(
+                () -> new ResourceNotFoundException(
                     "Comment with id: '" + id + "' was not found."
                 )
             );
@@ -75,7 +74,7 @@ public class CommentService {
             currentUser.getId().equals(comment.getAuthorId());
 
         if (!isAuthor && !currentUser.hasAnyRole(UserRole.MODERATOR, UserRole.ADMIN)) {
-            throw new AuthorizationDeniedException(
+            throw new UnauthorizedException(
                 "Only author, moderator or admin can delete comment."
             );
         }

@@ -8,6 +8,8 @@ import cz.vut.iis26.eventsis.domain.review.PatchedReviewModel;
 import cz.vut.iis26.eventsis.domain.review.ReviewRepository;
 import java.util.List;
 import java.util.Optional;
+
+import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -43,7 +45,7 @@ public class PersistentReviewRepository implements ReviewRepository {
     public PatchedReviewModel patch(PatchReviewRepositoryArgs args) {
         Optional<ReviewEntity> optionalEntity = jpaRepo.findById(args.getId());
         if (optionalEntity.isEmpty()) {
-            throw new IllegalArgumentException("Review with ID " + args.getId() + " not found.");
+            throw new ResourceNotFoundException("Review with ID " + args.getId() + " not found.");
         }
 
         ReviewEntity entity = optionalEntity.get();

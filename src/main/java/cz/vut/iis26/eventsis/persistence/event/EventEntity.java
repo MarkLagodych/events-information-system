@@ -1,20 +1,15 @@
 package cz.vut.iis26.eventsis.persistence.event;
 
 import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.OneToMany;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 @Entity
 @Getter
@@ -52,28 +47,29 @@ public class EventEntity {
 
     private String rejectionReason;
 
-    @Column(nullable = false)
-    private UUID proposedById; // FK
-
     @Setter
-    @OneToMany
+    @OneToMany(
+        cascade = CascadeType.ALL,
+        orphanRemoval = true
+    )
     @JoinColumn(name = "event_id")
     private List<EventFeeEntity> fees = new ArrayList<>();
 
     EventEntity(
-            String title,
-            String description,
-            Instant startsAt,
-            Instant endsAt,
-            Integer capacity,
-            boolean advancePaymentRequired,
-            long categoryId,
-            long venueId,
-            UUID organizerId,
-            List<EventFeeEntity> fees,
-            UUID reviewedById,
-            ApprovalStatus status,
-            String rejectionReason) {
+        String title,
+        String description,
+        Instant startsAt,
+        Instant endsAt,
+        Integer capacity,
+        boolean advancePaymentRequired,
+        long categoryId,
+        long venueId,
+        UUID organizerId,
+        List<EventFeeEntity> fees,
+        UUID reviewedById,
+        ApprovalStatus status,
+        String rejectionReason
+    ) {
         this.title = title;
         this.description = description;
         this.startsAt = startsAt;
@@ -90,16 +86,17 @@ public class EventEntity {
     }
 
     EventEntity(
-            String title,
-            String description,
-            Instant startsAt,
-            Instant endsAt,
-            Integer capacity,
-            boolean advancePaymentRequired,
-            long categoryId,
-            long venueId,
-            UUID organizerId,
-            List<EventFeeEntity> fees) {
+        String title,
+        String description,
+        Instant startsAt,
+        Instant endsAt,
+        Integer capacity,
+        boolean advancePaymentRequired,
+        long categoryId,
+        long venueId,
+        UUID organizerId,
+        List<EventFeeEntity> fees
+    ) {
         this.title = title;
         this.description = description;
         this.startsAt = startsAt;
@@ -125,17 +122,18 @@ public class EventEntity {
     }
 
     void patch(
-            String title,
-            String description,
-            Instant startsAt,
-            Instant endsAt,
-            Integer capacity,
-            boolean advancePaymentRequired,
-            ApprovalStatus status,
-            String rejectionReason,
-            List<EventFeeEntity> fees,
-            Long categoryId,
-            Long venueId) {
+        String title,
+        String description,
+        Instant startsAt,
+        Instant endsAt,
+        Integer capacity,
+        boolean advancePaymentRequired,
+        ApprovalStatus status,
+        String rejectionReason,
+        List<EventFeeEntity> fees,
+        Long categoryId,
+        Long venueId
+    ) {
         this.title = title;
         this.description = description;
         this.startsAt = startsAt;
@@ -146,6 +144,7 @@ public class EventEntity {
         this.rejectionReason = rejectionReason;
         this.categoryId = categoryId;
         this.venueId = venueId;
-        this.fees = fees;
+        this.fees.clear();
+        this.fees.addAll(fees);
     }
 }

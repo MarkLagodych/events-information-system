@@ -4,9 +4,9 @@ import cz.vut.iis26.eventsis.domain.auth.CurrentUser;
 import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
 import cz.vut.iis26.eventsis.domain.shared.enums.UserRole;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.IllegalFieldValueException;
-import jakarta.persistence.EntityNotFoundException;
+import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
+import cz.vut.iis26.eventsis.domain.shared.exceptions.UnauthorizedException;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -46,7 +46,7 @@ public class CategoryService {
             CategoryModel parentCategory = repository
                 .findById(args.getParentId())
                 .orElseThrow(
-                    () -> new EntityNotFoundException(
+                    () -> new ResourceNotFoundException(
                         "Parent category with id: '"
                             + args.getParentId()
                             + "' was not found."
@@ -54,7 +54,7 @@ public class CategoryService {
                 );
 
             if (!parentCategory.getStatus().equals(ApprovalStatus.APPROVED)) {
-                throw new IllegalStateException(
+                throw new IllegalFieldValueException(
                     "Parent category must be approved."
                 );
             }
@@ -80,7 +80,7 @@ public class CategoryService {
         }
 
         if (!currentUser.hasAnyRole(UserRole.MODERATOR, UserRole.ADMIN)) {
-            throw new AuthorizationDeniedException(
+            throw new UnauthorizedException(
                 "Only moderators and administrators can view all event requests."
             );
         }
@@ -98,7 +98,7 @@ public class CategoryService {
             return repository.
                 findById(id)
                 .orElseThrow(() ->
-                    new EntityNotFoundException(
+                    new ResourceNotFoundException(
                         "Category with id: '"
                             + id
                             + "' was not found."
@@ -109,7 +109,7 @@ public class CategoryService {
         return repository
             .findByIdAndAuthorId(id, currentUser.getId())
             .orElseThrow(() ->
-                new EntityNotFoundException(
+                new ResourceNotFoundException(
                     "Category with id: '"
                         + id
                         + "' was not found."
