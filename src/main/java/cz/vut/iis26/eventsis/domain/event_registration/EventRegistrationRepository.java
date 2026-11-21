@@ -17,6 +17,8 @@ public interface EventRegistrationRepository {
 
     List<GetEventRegistrationModel> findAllByEventId(Long eventId);
 
+    GetEventRegistrationModel confirmPayment(Long id);
+
     void deleteById(Long id);
 
     long countByEventId(Long eventId);

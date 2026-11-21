@@ -195,13 +195,24 @@ public class EventRegistrationService {
                         + "' was not found."
                 )
             );
-        if (!currentUser.getId().equals(event.getOrganizerId())) {
+        boolean isOwner = currentUser.getId().equals(registration.getUserId());
+        boolean isAdmin = currentUser.hasAnyRole(UserRole.ADMIN);
+
+        if (!isOwner && !isAdmin) {
             throw new UnauthorizedException(
-                "Only organizer can confirm registration."
+                "Only the registration owner or administrator can confirm payment."
             );
         }
 
-        return mapper.toConfirmModel(registration);
+        if (!event.isAdvancePaymentRequired()) {
+            throw new IllegalFieldValueException(
+                "Advance payment is not required for this event."
+            );
+        }
+
+        return mapper.toConfirmModel(
+            repository.confirmPayment(id)
+        );
     }
 
     @Transactional

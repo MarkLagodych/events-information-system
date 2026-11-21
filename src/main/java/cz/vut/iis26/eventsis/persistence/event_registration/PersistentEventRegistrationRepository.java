@@ -4,9 +4,13 @@ import cz.vut.iis26.eventsis.domain.event_registration.CreateEventRegistrationRe
 import cz.vut.iis26.eventsis.domain.event_registration.CreatedEventRegistrationModel;
 import cz.vut.iis26.eventsis.domain.event_registration.EventRegistrationRepository;
 import cz.vut.iis26.eventsis.domain.event_registration.GetEventRegistrationModel;
+
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+
+import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -46,6 +50,22 @@ public class PersistentEventRegistrationRepository implements EventRegistrationR
     @Override
     public List<GetEventRegistrationModel> findAllByEventId(Long eventId) {
         return jpaRepository.findByEventId(eventId).stream().map(mapper::toDomain).toList();
+    }
+
+    @Override
+    public GetEventRegistrationModel confirmPayment(Long id) {
+        EventRegistrationEntity entity = jpaRepository
+            .findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Registration with id: '" + id + "' was not found."
+            ));
+
+        if (entity.getPaymentConfirmedAt() == null) {
+            entity.confirmPayment(Instant.now());
+            entity = jpaRepository.saveAndFlush(entity);
+        }
+
+        return mapper.toDomain(entity);
     }
 
     @Override
