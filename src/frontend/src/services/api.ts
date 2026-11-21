@@ -147,7 +147,7 @@ export async function loadModerationQueue() {
     const [events, venues, categories] = await Promise.all([
         apiRequest<BackendEventRequest[]>("/api/event-requests?mine=false&status=PENDING"),
         apiRequest<BackendVenueRequest[]>("/api/venue-requests?mine=false&status=PENDING"),
-        apiRequest<BackendCategoryRequest[]>("/api/category-requests?status=PENDING"),
+        apiRequest<BackendCategoryRequest[]>("/api/category-requests?mine=false&status=PENDING"),
     ]);
 
     return {
