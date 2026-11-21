@@ -12,6 +12,7 @@ import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
+import java.nio.file.AccessDeniedException;
 import java.time.Instant;
 import java.util.Map;
 
@@ -23,6 +24,25 @@ public class CustomResponseEntityExceptionHandler
 
     public CustomResponseEntityExceptionHandler(ResponseStatusMapper mapper) {
         this.mapper = mapper;
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    protected ResponseEntity<Object> handleHasAnyRoleException(
+        AccessDeniedException ex,
+        WebRequest request
+    ) {
+        GlobalErrorDto error = new GlobalErrorDto(
+            HttpStatus.FORBIDDEN.value(),
+            new GlobalErrorDto.ErrorInfo(
+                HttpErrorResponseStatusCode.FORBIDDEN,
+                ex.getMessage(),
+                ex.getLocalizedMessage(),
+                getPath(request),
+                Instant.now()
+            )
+        );
+
+        return new ResponseEntity<>(error, new HttpHeaders(), HttpStatus.FORBIDDEN);
     }
 
     @ExceptionHandler(DomainException.class)
