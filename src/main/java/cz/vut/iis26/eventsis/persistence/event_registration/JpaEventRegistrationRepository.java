@@ -16,6 +16,4 @@ public interface JpaEventRegistrationRepository
     long countByEventId(Long eventId);
 
     boolean existsByUserIdAndEventId(UUID userId, Long eventId);
-
-    List<EventRegistrationEntity> eventId(long eventId);
 }

@@ -146,7 +146,7 @@ public class EventService {
             );
         }
 
-        GetEventModel current = repository.findById(args.getId())
+        GetEventModel current = repository.findByIdForUpdate(args.getId())
             .orElseThrow(() -> new ResourceNotFoundException(
                 "Event with id: '" + args.getId() + "' was not found."
             ));
@@ -180,8 +180,7 @@ public class EventService {
             }
 
             long registeredCount = registrationRepository
-                .findAllByEventId(args.getId())
-                .size();
+                .countByEventId(args.getId());
 
             if (args.getCapacity() < registeredCount) {
                 throw new ResourceConflictException(

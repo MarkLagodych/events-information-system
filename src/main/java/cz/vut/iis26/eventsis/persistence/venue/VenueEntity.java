@@ -1,14 +1,11 @@
 package cz.vut.iis26.eventsis.persistence.venue;
 
 import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import java.util.UUID;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+
+import java.util.UUID;
 
 @Entity
 @Getter
@@ -24,7 +21,6 @@ public class VenueEntity {
     @Column(nullable = false)
     private String address;
 
-    @Column(nullable = true)
     private String description;
 
     @Column(nullable = false)
@@ -33,20 +29,19 @@ public class VenueEntity {
     @Column(nullable = false)
     private ApprovalStatus status;
 
-    @Column(nullable = true)
     private String rejectionReason;
 
-    @Column(nullable = true)
     private UUID reviewedById; // FK
 
     public VenueEntity(
-            String name,
-            String address,
-            String description,
-            UUID proposedById,
-            ApprovalStatus status,
-            String rejectionReason,
-            UUID reviewedById) {
+        String name,
+        String address,
+        String description,
+        UUID proposedById,
+        ApprovalStatus status,
+        String rejectionReason,
+        UUID reviewedById
+    ) {
         this.name = name;
         this.address = address;
         this.description = description;
@@ -57,11 +52,12 @@ public class VenueEntity {
     }
 
     VenueEntity(
-            String name,
-            String address,
-            String description,
-            ApprovalStatus status,
-            UUID proposedById) {
+        String name,
+        String address,
+        String description,
+        ApprovalStatus status,
+        UUID proposedById
+    ) {
         this.name = name;
         this.address = address;
         this.description = description;
@@ -80,16 +76,33 @@ public class VenueEntity {
         this.reviewedById = reviewedById;
     }
 
+
     void patch(
-            String name,
-            String address,
-            String description,
-            ApprovalStatus status,
-            String rejectionReason) {
-        this.name = name;
-        this.address = address;
-        this.description = description;
-        this.status = status;
-        this.rejectionReason = rejectionReason;
+        String name,
+        String address,
+        String description,
+        ApprovalStatus status,
+        String rejectionReason
+    ) {
+        if (name != null) {
+            this.name = name;
+        }
+
+        if (address != null) {
+            this.address = address;
+        }
+
+        if (description != null) {
+            this.description = description;
+        }
+
+        if (status != null) {
+            this.status = status;
+        }
+
+        if (rejectionReason != null) {
+            this.rejectionReason = rejectionReason;
+        }
     }
+
 }

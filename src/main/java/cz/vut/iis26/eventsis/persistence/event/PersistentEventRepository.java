@@ -2,6 +2,7 @@ package cz.vut.iis26.eventsis.persistence.event;
 
 import cz.vut.iis26.eventsis.domain.event.*;
 import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
+import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -93,7 +94,10 @@ public class PersistentEventRepository implements EventRepository {
 
     @Override
     public ApprovedEventModel approve(ApproveEventRepositoryArgs args) {
-        var entity = jpaRepository.findById(args.getId()).orElseThrow();
+        var entity = jpaRepository.findById(args.getId())
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Event with id: '" + args.getId() + "' was not found."
+            ));
         entity.review(ApprovalStatus.APPROVED, args.getReviewedById());
         var updatedEntity = jpaRepository.save(entity);
         return mapper.toDomainApproved(updatedEntity);
@@ -101,14 +105,20 @@ public class PersistentEventRepository implements EventRepository {
 
     @Override
     public void reject(RejectEventRepositoryArgs args) {
-        var entity = jpaRepository.findById(args.getId()).orElseThrow();
+        var entity = jpaRepository.findById(args.getId())
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Event with id: '" + args.getId() + "' was not found."
+            ));
         entity.reject(args.getRejectionReason(), args.getReviewedById());
         jpaRepository.save(entity);
     }
 
     @Override
     public PatchedEventModel patch(PatchEventRepositoryArgs args) {
-        var entity = jpaRepository.findById(args.getId()).orElseThrow();
+        var entity = jpaRepository.findById(args.getId())
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Event with id: '" + args.getId() + "' was not found."
+            ));
         entity.patch(
             args.getTitle(),
             args.getDescription(),

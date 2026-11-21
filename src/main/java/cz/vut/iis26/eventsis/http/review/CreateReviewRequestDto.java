@@ -1,7 +1,8 @@
 package cz.vut.iis26.eventsis.http.review;
 
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -9,7 +10,8 @@ import lombok.Getter;
 @AllArgsConstructor
 public class CreateReviewRequestDto {
 
-    @Positive
     @NotNull
+    @Min(1)
+    @Max(5)
     private final Integer rating;
 }
