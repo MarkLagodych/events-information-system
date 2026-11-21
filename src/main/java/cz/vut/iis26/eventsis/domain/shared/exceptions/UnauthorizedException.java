@@ -7,7 +7,7 @@ public class UnauthorizedException extends DomainException {
     public UnauthorizedException(String message) {
         super(
             message,
-            HttpErrorResponseStatusCode.UNAUTHORIZED
+            HttpErrorResponseStatusCode.FORBIDDEN
         );
     }
 }

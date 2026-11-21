@@ -2,10 +2,9 @@ package cz.vut.iis26.eventsis.domain.venue;
 
 import cz.vut.iis26.eventsis.domain.auth.CurrentUser;
 import cz.vut.iis26.eventsis.domain.shared.enums.UserRole;
-import jakarta.persistence.EntityNotFoundException;
-import org.springframework.security.access.AccessDeniedException;
+import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
+import cz.vut.iis26.eventsis.domain.shared.exceptions.UnauthorizedException;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,14 +37,14 @@ public class VenueService {
         return repository
             .findApprovedById(id)
             .orElseThrow(
-                () -> new EntityNotFoundException(
+                () -> new ResourceNotFoundException(
                     "Venue with id: '" + id + "' was not found."
                 )
             );
     }
 
     @Transactional
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("isAuthenticated()")
     public CreatedVenueModel createVenueTicket(CreateVenueArgs args) {
         return repository.save(
             mapper.toCreateRepositoryArgs(
@@ -70,7 +69,7 @@ public class VenueService {
         }
 
         if (!currentUser.hasAnyRole(UserRole.MODERATOR, UserRole.ADMIN)) {
-            throw new AuthorizationDeniedException(
+            throw new UnauthorizedException(
                 "Only moderators and administrators can view all venue requests."
             );
         }
@@ -88,7 +87,7 @@ public class VenueService {
         VenueModel model = repository
             .findById(id)
             .orElseThrow(
-                () -> new EntityNotFoundException(
+                () -> new ResourceNotFoundException(
                     "Venue with id: '" + id + "' was not found."
                 )
             );
@@ -98,7 +97,7 @@ public class VenueService {
         }
 
         if (!currentUser.getId().equals(model.getProposedById())) {
-            throw new AccessDeniedException(
+            throw new UnauthorizedException(
                 "User cannot access another user's data."
             );
         }

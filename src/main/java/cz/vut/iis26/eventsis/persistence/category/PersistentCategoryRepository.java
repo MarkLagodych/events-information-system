@@ -68,7 +68,7 @@ public class PersistentCategoryRepository implements CategoryRepository {
     @Override
     public Optional<CategoryModel> findByIdAndAuthorId(Long id, UUID authorId) {
         return categoryJpaRepository
-                .findByIdAndAuthorId(id, authorId)
+                .findByIdAndProposedById(id, authorId)
                 .map(categoryMapper::toDomain);
     }
 

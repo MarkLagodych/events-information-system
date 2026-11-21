@@ -11,6 +11,14 @@ export type Suggestion = SuggestionDraft & {
     requestId: number;
     requestType: "category" | "venue";
 };
+export type PendingSuggestion = {
+    id: string;
+    kind: "venue" | "category" | "subcategory";
+    name: string;
+    address?: string;
+    parent?: string;
+    status: string;
+};
 export type CategoryEditor = {
     mode: "add-category" | "add-subcategory";
     parent: string;
@@ -41,7 +49,6 @@ export type EventRecord = {
     status: string;
     organizer: string;
     description: string;
-    emoji: string;
     rating: number | null;
     reviews: EventReview[];
     owner?: string;
@@ -57,8 +64,6 @@ export type EventCreateData = {
     capacity: number | null;
     ticketTypes: TicketType[];
     description: string;
-    organizer?: string;
-    emoji?: string;
     address?: string;
     price?: string;
 };

@@ -32,4 +32,8 @@ public interface EventRepository {
     PatchedEventModel patch(PatchEventRepositoryArgs args);
 
     void removeById(Long id);
+
+    boolean existsById(Long id);
+
+    boolean existsFeeById(Long eventId, Long feeId);
 }

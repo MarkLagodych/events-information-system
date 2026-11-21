@@ -9,23 +9,28 @@ import org.springframework.stereotype.Component;
 public class PersistentCategoryMapper {
     public CategoryEntity toEntity(CategoryModel category) {
         return new CategoryEntity(
-                category.getName(),
-                category.getParentId(),
-                category.getStatus(),
-                category.getProposedById());
+            category.getName(),
+            category.getStatus(),
+            category.getProposedById(),
+            category.getParentId()
+        );
     }
 
     public CategoryModel toDomain(CategoryEntity entity) {
         return new CategoryModel(
-                entity.getId(),
-                entity.getName(),
-                entity.getStatus(),
-                entity.getParentId(),
-                entity.getProposedById());
+            entity.getId(),
+            entity.getName(),
+            entity.getStatus(),
+            entity.getParentId(),
+            entity.getProposedById());
     }
 
     public CategoryEntity toEntity(CreateCategoryRepositoryArgs args) {
         return new CategoryEntity(
-                args.getName(), args.getParentId(), ApprovalStatus.PENDING, args.getProposedById());
+            args.getName(),
+            ApprovalStatus.PENDING,
+            args.getProposedById(),
+            args.getParentId()
+        );
     }
 }

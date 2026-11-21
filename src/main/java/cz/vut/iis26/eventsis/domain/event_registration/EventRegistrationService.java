@@ -4,9 +4,10 @@ import cz.vut.iis26.eventsis.domain.auth.CurrentUser;
 import cz.vut.iis26.eventsis.domain.event.EventRepository;
 import cz.vut.iis26.eventsis.domain.event.GetEventModel;
 import cz.vut.iis26.eventsis.domain.shared.enums.UserRole;
-import jakarta.persistence.EntityNotFoundException;
+import cz.vut.iis26.eventsis.domain.shared.exceptions.IllegalFieldValueException;
+import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
+import cz.vut.iis26.eventsis.domain.shared.exceptions.UnauthorizedException;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,6 +38,18 @@ public class EventRegistrationService {
     public CreatedEventRegistrationModel saveEventRegistration(
         CreateEventRegistrationArgs args
     ) {
+        if (!eventRepository.existsById(args.getEventId())) {
+            throw new IllegalFieldValueException(
+                "You cannot register to non-existing event."
+            );
+        }
+
+        if(!eventRepository.existsFeeById(args.getEventId(), args.getEventFeeId())) {
+            throw new IllegalFieldValueException(
+                "You cannot pay non-existing fee."
+            );
+        }
+
         return repository.save(mapper.toCreateRepositoryArgs(
             args,
             currentUser.getId()
@@ -53,7 +66,7 @@ public class EventRegistrationService {
         }
 
         if (!currentUser.hasAnyRole(UserRole.MODERATOR, UserRole.ADMIN)) {
-            throw new AuthorizationDeniedException(
+            throw new UnauthorizedException(
                 "Only moderators and administrators can view all event registrations."
             );
         }
@@ -67,7 +80,7 @@ public class EventRegistrationService {
         GetEventModel event = eventRepository
             .findById(eventId)
             .orElseThrow(
-                (() -> new EntityNotFoundException(
+                (() -> new ResourceNotFoundException(
                     "Event with id: '" + eventId + "' was not found."
                 ))
             );
@@ -76,7 +89,7 @@ public class EventRegistrationService {
             currentUser.getId().equals(event.getOrganizerId());
 
         if (!isOrganizer && !currentUser.hasAnyRole(UserRole.ADMIN)) {
-            throw new AuthorizationDeniedException(
+            throw new UnauthorizedException(
                 "Only the organizer or admin" +
                     " can view all event registrations."
             );
@@ -91,7 +104,7 @@ public class EventRegistrationService {
         GetEventRegistrationModel registration = repository
             .findById(id)
             .orElseThrow(
-                () -> new EntityNotFoundException(
+                () -> new ResourceNotFoundException(
                     "Registration with id: '" + id + "' was not found"
                 )
             );
@@ -106,13 +119,13 @@ public class EventRegistrationService {
         GetEventModel event = eventRepository
             .findById(registration.getEventId())
             .orElseThrow(
-                () -> new EntityNotFoundException(
+                () -> new ResourceNotFoundException(
                     "Event with id: '" + registration.getEventId()
                         + "' was not found."
                 )
             );
         if (!currentUser.getId().equals(event.getOrganizerId())) {
-            throw new AuthorizationDeniedException(
+            throw new UnauthorizedException(
                 "Only the registration owner, event organizer or an " +
                     "administrator can view this registration."
             );
@@ -127,20 +140,20 @@ public class EventRegistrationService {
         GetEventRegistrationModel registration = repository
             .findById(id)
             .orElseThrow(
-                () -> new EntityNotFoundException(
+                () -> new ResourceNotFoundException(
                     "Registration with id: '" + id + "' was not found"
                 )
             );
         GetEventModel event = eventRepository
             .findById(registration.getEventId())
             .orElseThrow(
-                () -> new EntityNotFoundException(
+                () -> new ResourceNotFoundException(
                     "Event with id: '" + registration.getEventId()
                         + "' was not found."
                 )
             );
         if (!currentUser.getId().equals(event.getOrganizerId())) {
-            throw new AuthorizationDeniedException(
+            throw new UnauthorizedException(
                 "Only organizer can confirm registration."
             );
         }
@@ -154,12 +167,12 @@ public class EventRegistrationService {
         GetEventRegistrationModel registration = repository
             .findById(id)
             .orElseThrow(
-                () -> new EntityNotFoundException(
+                () -> new ResourceNotFoundException(
                     "Registration with id: '" + id + "' was not found"
                 )
             );
         if (!currentUser.getId().equals(registration.getUserId())) {
-            throw new AuthorizationDeniedException(
+            throw new UnauthorizedException(
                 "You can cancel only your registration."
             );
         }

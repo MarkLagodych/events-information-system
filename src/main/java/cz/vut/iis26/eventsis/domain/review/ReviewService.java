@@ -1,8 +1,8 @@
 package cz.vut.iis26.eventsis.domain.review;
 
 import cz.vut.iis26.eventsis.domain.auth.CurrentUser;
-import jakarta.persistence.EntityNotFoundException;
-import org.springframework.security.access.AccessDeniedException;
+import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
+import cz.vut.iis26.eventsis.domain.shared.exceptions.UnauthorizedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -45,12 +45,12 @@ public class ReviewService {
         GetReviewModel review = repository
             .findById(args.getId())
             .orElseThrow(
-                () -> new EntityNotFoundException(
+                () -> new ResourceNotFoundException(
                     "Review with id: '" + args.getId() + "' was not found."
                 )
             );
         if (!currentUser.getId().equals(review.getAuthorId())) {
-            throw new AccessDeniedException(
+            throw new UnauthorizedException(
                 "You can update only your review(s)."
             );
         }
@@ -64,12 +64,12 @@ public class ReviewService {
         GetReviewModel review = repository
             .findById(id)
             .orElseThrow(
-                () -> new EntityNotFoundException(
+                () -> new ResourceNotFoundException(
                     "Review with id: '" + id + "' was not found."
                 )
             );
         if (!currentUser.getId().equals(review.getAuthorId())) {
-            throw new AccessDeniedException(
+            throw new UnauthorizedException(
                 "You can update only your review(s)."
             );
         }

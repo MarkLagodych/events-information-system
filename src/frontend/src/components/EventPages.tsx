@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { formatEventDate } from "../services/eventMapper";
 import type {
     CategoryRecord,
     EventCreateData,
     EventRecord,
+    PendingSuggestion,
     SuggestionDraft,
     TicketType,
     VenueRecord,
@@ -144,12 +145,6 @@ export function EventsPage(
                         key={event.id}
                         className={`${cardClass} flex overflow-hidden flex-col transition hover:-translate-y-1 hover:shadow-lg`}
                     >
-                        <button
-                            onClick={() => onOpen(event.id)}
-                            className="grid h-40 place-items-center bg-gradient-to-br from-slate-100 to-emerald-100 text-6xl"
-                        >
-                            {event.emoji}
-                        </button>
                         <div className="flex flex-1 flex-col p-5">
                             <div className="flex items-center justify-between gap-3">
                                 <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
@@ -260,9 +255,6 @@ export function EventDetail(
             </button>
             <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
                 <section className={`${cardClass} overflow-hidden`}>
-                    <div className="grid min-h-64 place-items-center bg-gradient-to-br from-emerald-100 via-violet-50 to-slate-100 text-8xl">
-                        {event.emoji}
-                    </div>
                     <div className="p-6 sm:p-8">
                         <div className="flex flex-wrap gap-2">
                             <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
@@ -437,9 +429,6 @@ export function CalendarPage(
                         onClick={() => onOpen(event.id)}
                         className={`${cardClass} flex items-center gap-4 p-5 text-left transition hover:border-emerald-300 hover:shadow-md`}
                     >
-                        <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-3xl">
-                            {event.emoji}
-                        </div>
                         <div className="min-w-0 flex-1">
                             <h3 className="font-black">{event.title}</h3>
                             <p className="mt-1 text-sm text-slate-500">
@@ -481,9 +470,6 @@ export function MyEventsPage(
                         key={event.id}
                         className={`${cardClass} flex flex-wrap items-center gap-4 p-5`}
                     >
-                        <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-emerald-50 text-3xl">
-                            {event.emoji}
-                        </div>
                         <div className="min-w-0 flex-1">
                             <h2 className="font-black">{event.title}</h2>
                             <p className="mt-1 text-sm text-slate-500">
@@ -538,9 +524,7 @@ export function CreateEventPage(
         address: string;
         capacity: number | string;
         ticketTypes: TicketType[];
-        organizer: string;
         description: string;
-        emoji: string;
     };
     const [form, setForm] = useState<EventFormState>({
         title: "",
@@ -552,11 +536,10 @@ export function CreateEventPage(
         address: venues[0]?.address || "",
         capacity: 100 as number | string,
         ticketTypes: [{ name: "General admission", price: "Free" }],
-        organizer: "Logged-in User",
         description: "",
-        emoji: "🎫",
     });
     const [suggestionType, setSuggestionType] = useState<SuggestionDraft["kind"] | null>(null);
+    const [suggestSubcategory, setSuggestSubcategory] = useState(false);
     const [suggestion, setSuggestion] = useState({
         name: "",
         address: "",
@@ -583,6 +566,7 @@ export function CreateEventPage(
 
     function openSuggestion(type: SuggestionDraft["kind"]) {
         setSuggestionType(type);
+        setSuggestSubcategory(type === "subcategory");
         setSuggestion({
             name: "",
             address: "",
@@ -594,7 +578,10 @@ export function CreateEventPage(
     function submitSuggestionForm(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         if (!suggestionType) return;
-        onSuggest({ kind: suggestionType, ...suggestion });
+        const kind = suggestionType === "category" && suggestSubcategory
+            ? "subcategory"
+            : suggestionType;
+        onSuggest({ kind, ...suggestion });
         setSuggestionType(null);
     }
 
@@ -631,33 +618,35 @@ export function CreateEventPage(
                             placeholder="E.g., Frontend Meetup"
                         />
                     </Field>
-                    <Field label="Organizer">
-                        <input
-                            value={form.organizer}
-                            onChange={(e) => set("organizer", e.target.value)}
-                            className={inputClass}
-                        />
-                    </Field>
-                    <Field label="Category">
-                        <select
-                            required
-                            value={form.category}
-                            onChange={(e) => {
-                                const nextCategory = categories.find((item) =>
-                                    item.name === e.target.value
-                                );
-                                setForm((prev) => ({
-                                    ...prev,
-                                    category: e.target.value,
-                                    subcategory: nextCategory?.children[0] || "",
-                                }));
-                            }}
-                            className={inputClass}
+                    <div className="space-y-2">
+                        <Field label="Category">
+                            <select
+                                required
+                                value={form.category}
+                                onChange={(e) => {
+                                    const nextCategory = categories.find((item) =>
+                                        item.name === e.target.value
+                                    );
+                                    setForm((prev) => ({
+                                        ...prev,
+                                        category: e.target.value,
+                                        subcategory: nextCategory?.children[0] || "",
+                                    }));
+                                }}
+                                className={inputClass}
+                            >
+                                <option value="">Select a category</option>
+                                {categories.map((item) => <option key={item.name}>{item.name}</option>)}
+                            </select>
+                        </Field>
+                        <button
+                            type="button"
+                            onClick={() => openSuggestion("category")}
+                            className={buttonSecondary}
                         >
-                            <option value="">Select a category</option>
-                            {categories.map((item) => <option key={item.name}>{item.name}</option>)}
-                        </select>
-                    </Field>
+                            Suggest Category
+                        </button>
+                    </div>
                     <Field label="Subcategory">
                         <select
                             required={Boolean(selectedCategory?.children.length)}
@@ -691,19 +680,28 @@ export function CreateEventPage(
                             className={inputClass}
                         />
                     </Field>
-                    <Field label="Venue">
-                        <select
-                            required
-                            value={form.venue}
-                            onChange={(e) => set("venue", e.target.value)}
-                            className={inputClass}
+                    <div className="space-y-2">
+                        <Field label="Venue">
+                            <select
+                                required
+                                value={form.venue}
+                                onChange={(e) => set("venue", e.target.value)}
+                                className={inputClass}
+                            >
+                                <option value="">Select a venue</option>
+                                {approvedVenues.map((venue) => (
+                                    <option key={venue.id}>{venue.name}</option>
+                                ))}
+                            </select>
+                        </Field>
+                        <button
+                            type="button"
+                            onClick={() => openSuggestion("venue")}
+                            className={buttonSecondary}
                         >
-                            <option value="">Select a venue</option>
-                            {approvedVenues.map((venue) => (
-                                <option key={venue.id}>{venue.name}</option>
-                            ))}
-                        </select>
-                    </Field>
+                            Suggest Venue
+                        </button>
+                    </div>
                     <Field label="Capacity">
                         <input
                             type="number"
@@ -769,13 +767,6 @@ export function CreateEventPage(
                             </div>
                         ))}
                     </div>
-                    <Field label="Icon">
-                        <input
-                            value={form.emoji}
-                            onChange={(e) => set("emoji", e.target.value)}
-                            className={inputClass}
-                        />
-                    </Field>
                     <div className="md:col-span-2">
                         <Field label="Description">
                             <textarea
@@ -790,27 +781,6 @@ export function CreateEventPage(
                 </div>
                 <div className="mt-7 flex flex-wrap gap-3">
                     <button className={buttonPrimary}>Save and Submit for Approval</button>
-                    <button
-                        type="button"
-                        onClick={() => openSuggestion("venue")}
-                        className={buttonSecondary}
-                    >
-                        Suggest a New Venue
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => openSuggestion("category")}
-                        className={buttonSecondary}
-                    >
-                        Suggest a New Category
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => openSuggestion("subcategory")}
-                        className={buttonSecondary}
-                    >
-                        Suggest a Subcategory
-                    </button>
                 </div>
             </form>
             {suggestionType && (
@@ -827,14 +797,27 @@ export function CreateEventPage(
                                 {suggestionType === "venue"
                                     ? "Suggest a Venue"
                                     : suggestionType === "category"
-                                    ? "Suggest a Category"
+                                    ? suggestSubcategory
+                                        ? "Suggest a Subcategory"
+                                        : "Suggest a Category"
                                     : "Suggest a Subcategory"}
                             </h2>
                             <p className="mt-1 text-sm text-slate-500">
                                 Your suggestion will be sent to moderators for review.
                             </p>
                         </div>
-                        {suggestionType === "subcategory" && (
+                        {suggestionType === "category" && (
+                            <label className="flex items-center gap-3 text-sm font-medium text-slate-700">
+                                <input
+                                    type="checkbox"
+                                    checked={suggestSubcategory}
+                                    onChange={(event) => setSuggestSubcategory(event.target.checked)}
+                                />
+                                Add this as a subcategory
+                            </label>
+                        )}
+                        {(suggestionType === "subcategory" ||
+                            (suggestionType === "category" && suggestSubcategory)) && (
                             <Field label="Parent Category">
                                 <select
                                     required
@@ -849,7 +832,11 @@ export function CreateEventPage(
                                 </select>
                             </Field>
                         )}
-                        <Field label={suggestionType === "venue" ? "Venue Name" : "Name"}>
+                        <Field
+                            label={suggestionType === "venue"
+                                ? "Venue Name"
+                                : suggestSubcategory ? "Subcategory Name" : "Category Name"}
+                        >
                             <input
                                 required
                                 autoFocus
@@ -893,6 +880,170 @@ export function CreateEventPage(
                     </form>
                 </div>
             )}
+        </>
+    );
+}
+
+export function SuggestPage({
+    categories,
+    requests,
+    loading,
+    error,
+    onSubmit,
+}: {
+    categories: CategoryRecord[];
+    requests: PendingSuggestion[];
+    loading: boolean;
+    error: string;
+    onSubmit: (suggestion: SuggestionDraft) => void;
+}) {
+    const [kind, setKind] = useState<"venue" | "category">("venue");
+    const [subcategory, setSubcategory] = useState(false);
+    const [name, setName] = useState("");
+    const [address, setAddress] = useState("");
+    const [description, setDescription] = useState("");
+    const [parent, setParent] = useState(categories[0]?.name ?? "");
+
+    useEffect(() => {
+        if (!parent && categories.length) setParent(categories[0].name);
+    }, [categories, parent]);
+
+    function submit(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        const normalizedName = name.trim();
+        if (!normalizedName) return;
+        onSubmit(kind === "venue"
+            ? { kind, name: normalizedName, address: address.trim(), description: description.trim() }
+            : {
+                kind: subcategory ? "subcategory" : "category",
+                name: normalizedName,
+                ...(subcategory ? { parent } : {}),
+            });
+        setName("");
+        setAddress("");
+        setDescription("");
+    }
+
+    return (
+        <>
+            <SectionHeading
+                eyebrow="Suggestions"
+                title="Suggest a Venue or Category"
+                text="Send a venue, category, or subcategory to moderators for approval."
+                action={null}
+            />
+            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+                <form onSubmit={submit} className={`${cardClass} space-y-5 p-6`}>
+                    <Field label="What would you like to suggest?">
+                        <select
+                            value={kind}
+                            onChange={(event) => setKind(event.target.value as "venue" | "category")}
+                            className={inputClass}
+                        >
+                            <option value="venue">Venue</option>
+                            <option value="category">Category</option>
+                        </select>
+                    </Field>
+                    {kind === "category" && (
+                        <>
+                            <label className="flex items-center gap-3 text-sm font-medium text-slate-700">
+                                <input
+                                    type="checkbox"
+                                    checked={subcategory}
+                                    onChange={(event) => setSubcategory(event.target.checked)}
+                                />
+                                Add a subcategory under an existing category
+                            </label>
+                            {subcategory && (
+                                <Field label="Parent Category">
+                                    <select
+                                        required
+                                        value={parent}
+                                        onChange={(event) => setParent(event.target.value)}
+                                        className={inputClass}
+                                    >
+                                        {categories.map((item) => (
+                                            <option key={item.name}>{item.name}</option>
+                                        ))}
+                                    </select>
+                                </Field>
+                            )}
+                        </>
+                    )}
+                    <Field label={kind === "venue" ? "Venue Name" : subcategory ? "Subcategory Name" : "Category Name"}>
+                        <input
+                            required
+                            value={name}
+                            onChange={(event) => setName(event.target.value)}
+                            className={inputClass}
+                        />
+                    </Field>
+                    {kind === "venue" && (
+                        <>
+                            <Field label="Address">
+                                <input
+                                    required
+                                    value={address}
+                                    onChange={(event) => setAddress(event.target.value)}
+                                    className={inputClass}
+                                />
+                            </Field>
+                            <Field label="Description">
+                                <textarea
+                                    required
+                                    value={description}
+                                    onChange={(event) => setDescription(event.target.value)}
+                                    className={`${inputClass} min-h-24`}
+                                />
+                            </Field>
+                        </>
+                    )}
+                    <button className={buttonPrimary}>Send for approval</button>
+                </form>
+
+                <section className={`${cardClass} p-6`}>
+                    <h2 className="text-xl font-black">Your Pending Requests</h2>
+                    <p className="mt-1 text-sm text-slate-500">
+                        Only your requests awaiting moderator review are shown here.
+                    </p>
+                    {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
+                    <div className="mt-4 space-y-3">
+                        {requests.map((request) => (
+                            <article key={request.id} className="rounded-xl bg-slate-50 p-4">
+                                <div className="flex items-center justify-between gap-3">
+                                    <div>
+                                        <p className="text-xs font-bold uppercase text-emerald-700">
+                                            {request.kind === "subcategory"
+                                                ? "Subcategory"
+                                                : request.kind === "venue" ? "Venue" : "Category"}
+                                        </p>
+                                        <h3 className="mt-1 font-black">{request.name}</h3>
+                                    </div>
+                                    <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-700">
+                                        {request.status}
+                                    </span>
+                                </div>
+                                {request.parent && (
+                                    <p className="mt-1 text-sm text-slate-600">
+                                        Under {request.parent}
+                                    </p>
+                                )}
+                                {request.address && (
+                                    <p className="mt-1 text-sm text-slate-600">{request.address}</p>
+                                )}
+                            </article>
+                        ))}
+                        {!loading && requests.length === 0 && !error && (
+                            <p className="py-5 text-sm text-slate-500">
+                                You have no pending venue or category requests.
+                            </p>
+                        )}
+                        {loading && (
+                            <p className="py-5 text-sm text-slate-500">Loading your requests...</p>
+                        )}
+                    </div>
+                </section>
+            </div>
         </>
     );
 }

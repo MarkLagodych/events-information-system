@@ -32,9 +32,8 @@ export function toEventRecord(
             ? ticketTypes.map((ticket) => `${ticket.name}: ${ticket.price}`).join(" · ")
             : "Free",
         status: event.status.charAt(0) + event.status.slice(1).toLowerCase(),
-        organizer: event.organizerId,
+        organizer: "Organizer",
         description: event.description,
-        emoji: "🎫",
         rating: null,
         reviews: [],
         owner: event.organizerId,
