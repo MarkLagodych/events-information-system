@@ -12,4 +12,10 @@ public interface JpaEventRegistrationRepository
     List<EventRegistrationEntity> findByUserId(UUID userId);
 
     List<EventRegistrationEntity> findByEventId(Long eventId);
+
+    long countByEventId(Long eventId);
+
+    boolean existsByUserIdAndEventId(UUID userId, Long eventId);
+
+    List<EventRegistrationEntity> eventId(long eventId);
 }

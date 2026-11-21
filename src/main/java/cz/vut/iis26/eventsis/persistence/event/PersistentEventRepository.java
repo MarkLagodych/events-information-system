@@ -62,6 +62,13 @@ public class PersistentEventRepository implements EventRepository {
     }
 
     @Override
+    public Optional<GetEventModel> findByIdForUpdate(Long id) {
+        return jpaRepository
+            .findByIdForUpdate(id)
+            .map(mapper::toDomain);
+    }
+
+    @Override
     public Optional<ApprovedEventModel> findApprovedById(Long id) {
         return jpaRepository
             .findById(id)

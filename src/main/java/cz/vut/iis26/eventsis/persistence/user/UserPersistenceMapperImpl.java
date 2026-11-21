@@ -21,8 +21,8 @@ public class UserPersistenceMapperImpl implements UserPersistenceMapper {
     @Override
     public UserEntity fromCreateArgs(CreateUserRepositoryArgs args) {
         return new UserEntity(
-            args.getLogin(),
             args.getEmail(),
+            args.getLogin(),
             args.getPasswordHash(),
             args.getRole()
         );

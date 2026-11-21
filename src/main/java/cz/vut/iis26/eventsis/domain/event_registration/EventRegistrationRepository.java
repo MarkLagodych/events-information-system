@@ -18,4 +18,8 @@ public interface EventRegistrationRepository {
     List<GetEventRegistrationModel> findAllByEventId(Long eventId);
 
     void deleteById(Long id);
+
+    long countByEventId(Long eventId);
+
+    boolean existsByUserIdAndEventId(UUID userId, Long eventId);
 }

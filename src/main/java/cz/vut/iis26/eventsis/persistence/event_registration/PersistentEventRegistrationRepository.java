@@ -52,4 +52,17 @@ public class PersistentEventRegistrationRepository implements EventRegistrationR
     public void deleteById(Long id) {
         jpaRepository.deleteById(id);
     }
+
+    @Override
+    public long countByEventId(Long eventId) {
+        return jpaRepository.countByEventId(eventId);
+    }
+
+    @Override
+    public boolean existsByUserIdAndEventId(UUID userId, Long eventId) {
+        return jpaRepository.existsByUserIdAndEventId(
+            userId,
+            eventId
+        );
+    }
 }

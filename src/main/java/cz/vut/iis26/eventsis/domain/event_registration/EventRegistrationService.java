@@ -3,14 +3,17 @@ package cz.vut.iis26.eventsis.domain.event_registration;
 import cz.vut.iis26.eventsis.domain.auth.CurrentUser;
 import cz.vut.iis26.eventsis.domain.event.EventRepository;
 import cz.vut.iis26.eventsis.domain.event.GetEventModel;
+import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
 import cz.vut.iis26.eventsis.domain.shared.enums.UserRole;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.IllegalFieldValueException;
+import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceConflictException;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.UnauthorizedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 
 @Service
@@ -38,22 +41,62 @@ public class EventRegistrationService {
     public CreatedEventRegistrationModel saveEventRegistration(
         CreateEventRegistrationArgs args
     ) {
-        if (!eventRepository.existsById(args.getEventId())) {
+        GetEventModel event = eventRepository
+            .findByIdForUpdate(args.getEventId())
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Event with id: '" + args.getEventId() + "' was not  found."
+            ));
+
+        if (event.getStatus() != ApprovalStatus.APPROVED) {
             throw new IllegalFieldValueException(
-                "You cannot register to non-existing event."
+                "You can register only to approved events."
             );
         }
 
-        if(!eventRepository.existsFeeById(args.getEventId(), args.getEventFeeId())) {
+        if (!event.getStartsAt().isAfter(Instant.now())) {
             throw new IllegalFieldValueException(
-                "You cannot pay non-existing fee."
+                "Registration is closed for this event."
             );
         }
 
-        return repository.save(mapper.toCreateRepositoryArgs(
-            args,
-            currentUser.getId()
-        ));
+        boolean validFee = event.getFees()
+            .stream()
+            .anyMatch(fee ->
+                fee.getId().equals(args.getEventFeeId()));
+
+        if (!validFee) {
+            throw new IllegalFieldValueException(
+                "The selected fee does not belong to this event."
+            );
+        }
+
+        if (repository.existsByUserIdAndEventId(
+            currentUser.getId(),
+            event.getId()
+        )) {
+            throw new ResourceConflictException(
+                "You are already registered to this event."
+            );
+        }
+
+        if (event.getCapacity() != null) {
+            long registrations = repository.countByEventId(
+                event.getId()
+            );
+
+            if (registrations >= event.getCapacity()) {
+                throw new ResourceConflictException(
+                    "Event capacity has been reached."
+                );
+            }
+        }
+
+        return repository.save(
+            mapper.toCreateRepositoryArgs(
+                args,
+                currentUser.getId()
+            )
+        );
     }
 
     @Transactional(readOnly = true)

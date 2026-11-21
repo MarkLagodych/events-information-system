@@ -21,6 +21,8 @@ public interface EventRepository {
 
     Optional<GetEventModel> findById(Long id);
 
+    Optional<GetEventModel> findByIdForUpdate(Long id);
+
     Optional<ApprovedEventModel> findApprovedById(Long id);
 
     CreatedEventModel save(CreateEventRepositoryArgs args);
