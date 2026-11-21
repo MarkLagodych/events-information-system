@@ -1,12 +1,16 @@
 package cz.vut.iis26.eventsis.domain.event;
 
 import cz.vut.iis26.eventsis.domain.auth.CurrentUser;
+import cz.vut.iis26.eventsis.domain.category.CategoryRepository;
 import cz.vut.iis26.eventsis.domain.event_registration.EventRegistrationRepository;
+import cz.vut.iis26.eventsis.domain.shared.ApprovalTransitions;
+import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
 import cz.vut.iis26.eventsis.domain.shared.enums.UserRole;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.IllegalFieldValueException;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceConflictException;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.UnauthorizedException;
+import cz.vut.iis26.eventsis.domain.venue.VenueRepository;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,17 +25,23 @@ public class EventService {
     private final EventDomainMapper mapper;
     private final CurrentUser currentUser;
     private final EventRegistrationRepository registrationRepository;
+    private final CategoryRepository categoryRepository;
+    private final VenueRepository venueRepository;
 
     public EventService(
         EventRepository repository,
         EventDomainMapper mapper,
         CurrentUser currentUser,
-        EventRegistrationRepository registrationRepository
+        EventRegistrationRepository registrationRepository,
+        CategoryRepository categoryRepository,
+        VenueRepository venueRepository
     ) {
         this.repository = repository;
         this.mapper = mapper;
         this.currentUser = currentUser;
         this.registrationRepository = registrationRepository;
+        this.categoryRepository = categoryRepository;
+        this.venueRepository = venueRepository;
     }
 
     @Transactional(readOnly = true)
@@ -58,6 +68,9 @@ public class EventService {
                 "Event has to start before it ends."
             );
         }
+
+        validateCategory(args.getCategoryId());
+        validateVenue(args.getVenueId());
 
         return repository.save(
             mapper.toCreateRepositoryArgs(args, currentUser.getId())
@@ -118,16 +131,43 @@ public class EventService {
     @Transactional
     @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
     public ApprovedEventModel approveEvent(Long id) {
+        GetEventModel event = repository.findByIdForUpdate(id)
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Event with id: '" + id + "' was not found."
+            ));
+
+        ApprovalTransitions.requirePending(
+            event.getStatus(), "Event", id
+        );
+
+        validateCategory(event.getCategoryId());
+        validateVenue(event.getVenueId());
+
         return repository.approve(
-            new ApproveEventRepositoryArgs(id, currentUser.getId()));
+            new ApproveEventRepositoryArgs(id, currentUser.getId())
+        );
     }
 
     @Transactional
     @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
-    public void rejectVenue(RejectEventArgs args) {
-        repository.reject(mapper.toRejectRepositoryArgs(args, currentUser.getId()));
-    }
+    public void rejectEvent(RejectEventArgs args) {
+        ApprovalTransitions.requireRejectionReason(
+            args.getRejectionReason()
+        );
 
+        GetEventModel event = repository.findByIdForUpdate(args.getId())
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Event with id: '" + args.getId() + "' was not found."
+            ));
+
+        ApprovalTransitions.requirePending(
+            event.getStatus(), "Event", args.getId()
+        );
+
+        repository.reject(
+            mapper.toRejectRepositoryArgs(args, currentUser.getId())
+        );
+    }
 
     @Transactional
     @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
@@ -189,15 +229,60 @@ public class EventService {
             }
         }
 
+        if (args.getCategoryId() != null) {
+            validateCategory(args.getCategoryId());
+        }
+
+        if (args.getVenueId() != null) {
+            validateVenue(args.getVenueId());
+        }
+
         return repository.patch(
             mapper.toPatchRepositoryArgs(args)
         );
     }
 
-
     @Transactional
     @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
     public void deleteEvent(Long id) {
         repository.removeById(id);
+    }
+
+    private void validateCategory(Long categoryId) {
+        if (categoryId == null) {
+            throw new IllegalFieldValueException(
+                "Category ID is required."
+            );
+        }
+
+        var category = categoryRepository.findById(categoryId)
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Category with id: '" + categoryId + "' was not found."
+            ));
+
+        if (category.getStatus() != ApprovalStatus.APPROVED) {
+            throw new ResourceConflictException(
+                "Category must be approved."
+            );
+        }
+    }
+
+    private void validateVenue(Long venueId) {
+        if (venueId == null) {
+            throw new IllegalFieldValueException(
+                "Venue ID is required."
+            );
+        }
+
+        var venue = venueRepository.findById(venueId)
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Venue with id: '" + venueId + "' was not found."
+            ));
+
+        if (venue.getStatus() != ApprovalStatus.APPROVED) {
+            throw new ResourceConflictException(
+                "Venue must be approved."
+            );
+        }
     }
 }

@@ -1,7 +1,9 @@
 package cz.vut.iis26.eventsis.domain.venue;
 
 import cz.vut.iis26.eventsis.domain.auth.CurrentUser;
+import cz.vut.iis26.eventsis.domain.shared.ApprovalTransitions;
 import cz.vut.iis26.eventsis.domain.shared.enums.UserRole;
+import cz.vut.iis26.eventsis.domain.shared.exceptions.IllegalFieldValueException;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.UnauthorizedException;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -108,20 +110,54 @@ public class VenueService {
     @Transactional
     @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
     public ApprovedVenueModel approveVenue(Long id) {
+        VenueModel venue = repository.findByIdForUpdate(id)
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Venue with id: '" + id + "' was not found."
+            ));
+
+        ApprovalTransitions.requirePending(
+            venue.getStatus(), "Venue", id
+        );
+
         return repository.approve(
-            new ApproveVenueRepositoryArgs(id, currentUser.getId()));
+            new ApproveVenueRepositoryArgs(id, currentUser.getId())
+        );
     }
 
     @Transactional
     @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
     public void rejectVenue(RejectVenueArgs args) {
-        repository.reject(mapper.toRejectRepositoryArgs(args, currentUser.getId()));
+        ApprovalTransitions.requireRejectionReason(
+            args.getRejectionReason()
+        );
+
+        VenueModel venue = repository.findByIdForUpdate(args.getId())
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Venue with id: '" + args.getId() + "' was not found."
+            ));
+
+        ApprovalTransitions.requirePending(
+            venue.getStatus(), "Venue", args.getId()
+        );
+
+        repository.reject(
+            mapper.toRejectRepositoryArgs(args, currentUser.getId())
+        );
     }
 
     @Transactional
     @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
     public PatchedVenueModel patchVenue(PatchVenueArgs args) {
-        return repository.patch(mapper.toPatchRepositoryArgs(args));
+        if (args.getStatus() != null ||
+            args.getRejectionReason() != null) {
+            throw new IllegalFieldValueException(
+                "Use the venue approval or rejection endpoint."
+            );
+        }
+
+        return repository.patch(
+            mapper.toPatchRepositoryArgs(args)
+        );
     }
 
     @Transactional

@@ -1,5 +1,6 @@
 package cz.vut.iis26.eventsis.http.category;
 
+import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -7,5 +8,6 @@ import lombok.Getter;
 @AllArgsConstructor
 public class RejectCategoryDto {
 
+    @NotBlank
     private final String rejectionReason;
 }

@@ -21,6 +21,8 @@ public interface VenueRepository {
 
     Optional<VenueModel> findById(Long id);
 
+    Optional<VenueModel> findByIdForUpdate(Long id);
+
     Optional<ApprovedVenueModel> findApprovedById(Long id);
 
     CreatedVenueModel save(CreateVenueRepositoryArgs args);

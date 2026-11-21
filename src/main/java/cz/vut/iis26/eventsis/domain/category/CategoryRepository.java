@@ -14,6 +14,8 @@ public interface CategoryRepository {
 
     Optional<CategoryModel> findById(Long id);
 
+    Optional<CategoryModel> findByIdForUpdate(Long id);
+
     Optional<CategoryModel> findByIdAndAuthorId(
         Long id, UUID authorId);
 

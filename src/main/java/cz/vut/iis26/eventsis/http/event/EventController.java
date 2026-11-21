@@ -130,7 +130,7 @@ public class EventController {
         @Valid @RequestBody RejectEventRequestDto dto,
         @PathVariable("eventId") Long eventId
     ) {
-        service.rejectVenue(new RejectEventArgs(eventId, dto.getRejectionReason()));
+        service.rejectEvent(new RejectEventArgs(eventId, dto.getRejectionReason()));
     }
 
     @PatchMapping("/events/{eventId}")

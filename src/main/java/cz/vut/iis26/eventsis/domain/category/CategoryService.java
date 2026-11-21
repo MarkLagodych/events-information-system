@@ -1,9 +1,11 @@
 package cz.vut.iis26.eventsis.domain.category;
 
 import cz.vut.iis26.eventsis.domain.auth.CurrentUser;
+import cz.vut.iis26.eventsis.domain.shared.ApprovalTransitions;
 import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
 import cz.vut.iis26.eventsis.domain.shared.enums.UserRole;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.IllegalFieldValueException;
+import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceConflictException;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.UnauthorizedException;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -120,6 +122,28 @@ public class CategoryService {
     @Transactional
     @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
     public CategoryModel approveCategory(Long id) {
+        CategoryModel category = repository.findByIdForUpdate(id)
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Category with id: '" + id + "' was not found."
+            ));
+
+        ApprovalTransitions.requirePending(
+            category.getStatus(), "Category", id
+        );
+
+        if (category.getParentId() != null) {
+            CategoryModel parent = repository.findById(category.getParentId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                    "Parent category was not found."
+                ));
+
+            if (parent.getStatus() != ApprovalStatus.APPROVED) {
+                throw new ResourceConflictException(
+                    "Parent category must be approved."
+                );
+            }
+        }
+
         return repository.patch(
             mapper.toPatchRepositoryArgs(
                 id,
@@ -132,6 +156,19 @@ public class CategoryService {
     @Transactional
     @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
     public void rejectCategory(RejectCategoryArgs args) {
+        ApprovalTransitions.requireRejectionReason(
+            args.getRejectionReason()
+        );
+
+        CategoryModel category = repository.findByIdForUpdate(args.getId())
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Category with id: '" + args.getId() + "' was not found."
+            ));
+
+        ApprovalTransitions.requirePending(
+            category.getStatus(), "Category", args.getId()
+        );
+
         repository.reject(
             mapper.toRejectRepositoryArgs(
                 ApprovalStatus.REJECTED,
