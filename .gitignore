@@ -1,4 +1,9 @@
 .env
+*.zip
+*.tar
+*.gz
+*.xz
+*.tgz
 config/*
 !config/template*
 
