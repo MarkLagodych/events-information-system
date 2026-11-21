@@ -1,6 +1,7 @@
 package cz.vut.iis26.eventsis.domain.comment;
 
 import cz.vut.iis26.eventsis.domain.auth.CurrentUser;
+import cz.vut.iis26.eventsis.domain.event.EventFeedbackEligibilityService;
 import cz.vut.iis26.eventsis.domain.shared.enums.UserRole;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.UnauthorizedException;
@@ -16,15 +17,18 @@ public class CommentService {
     private final CommentRepository repository;
     private final CommentDomainMapper mapper;
     private final CurrentUser currentUser;
+    private final EventFeedbackEligibilityService feedbackEligibility;
 
     public CommentService(
         CommentRepository repository,
         CommentDomainMapper mapper,
-        CurrentUser currentUser
+        CurrentUser currentUser,
+        EventFeedbackEligibilityService feedbackEligibility
     ) {
         this.repository = repository;
         this.mapper = mapper;
         this.currentUser = currentUser;
+        this.feedbackEligibility = feedbackEligibility;
     }
 
     @Transactional(readOnly = true)
@@ -35,6 +39,8 @@ public class CommentService {
     @Transactional
     @PreAuthorize("isAuthenticated()")
     public CreatedCommentModel createComment(CreateCommentArgs args) {
+        feedbackEligibility.assertCanPublish(args.getEventId(), currentUser.getId());
+
         return repository.save(mapper.toCreateRepositoryArgs(
             args, currentUser.getId()
         ));

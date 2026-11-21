@@ -2,6 +2,7 @@ package cz.vut.iis26.eventsis.domain.review;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 public interface ReviewRepository {
 
@@ -14,4 +15,6 @@ public interface ReviewRepository {
     PatchedReviewModel patch(PatchReviewRepositoryArgs args);
 
     void removeById(Long id);
+
+    boolean existsByAuthorIdAndEventId(UUID authorId, Long eventId);
 }

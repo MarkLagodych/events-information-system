@@ -1,6 +1,8 @@
 package cz.vut.iis26.eventsis.domain.review;
 
 import cz.vut.iis26.eventsis.domain.auth.CurrentUser;
+import cz.vut.iis26.eventsis.domain.event.EventFeedbackEligibilityService;
+import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceConflictException;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.UnauthorizedException;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -15,15 +17,18 @@ public class ReviewService {
     private final ReviewRepository repository;
     private final ReviewDomainMapper mapper;
     private final CurrentUser currentUser;
+    private final EventFeedbackEligibilityService feedbackEligibility;
 
     public ReviewService(
         ReviewRepository repository,
         ReviewDomainMapper mapper,
-        CurrentUser currentUser
+        CurrentUser currentUser,
+        EventFeedbackEligibilityService feedbackEligibility
     ) {
         this.repository = repository;
         this.mapper = mapper;
         this.currentUser = currentUser;
+        this.feedbackEligibility = feedbackEligibility;
     }
 
     @Transactional(readOnly = true)
@@ -34,6 +39,14 @@ public class ReviewService {
     @Transactional
     @PreAuthorize("isAuthenticated()")
     public CreatedReviewModel createReview(CreateReviewArgs args) {
+        feedbackEligibility.assertCanPublish(args.getEventId(), currentUser.getId());
+
+        if (repository.existsByAuthorIdAndEventId(currentUser.getId(), args.getEventId())) {
+            throw new ResourceConflictException(
+                "You have already reviewed this event."
+            );
+        }
+
         return repository.save(mapper.toCreateRepositoryArgs(
             args, currentUser.getId()
         ));

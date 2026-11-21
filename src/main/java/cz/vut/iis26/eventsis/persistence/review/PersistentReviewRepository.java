@@ -8,6 +8,7 @@ import cz.vut.iis26.eventsis.domain.review.PatchedReviewModel;
 import cz.vut.iis26.eventsis.domain.review.ReviewRepository;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
 import org.springframework.stereotype.Component;
@@ -57,5 +58,10 @@ public class PersistentReviewRepository implements ReviewRepository {
     @Override
     public void removeById(Long id) {
         jpaRepo.deleteById(id);
+    }
+
+    @Override
+    public boolean existsByAuthorIdAndEventId(UUID authorId, Long eventId) {
+        return jpaRepo.existsByAuthorIdAndEventId(authorId, eventId);
     }
 }
