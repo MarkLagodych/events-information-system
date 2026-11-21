@@ -1,8 +1,8 @@
 package cz.vut.iis26.eventsis.http.shared.annotations;
 
-import cz.vut.iis26.eventsis.domain.shared.exceptions.AtLeastOneFieldNotNullException;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
+import jakarta.validation.ValidationException;
 
 import java.lang.reflect.Field;
 
@@ -57,8 +57,9 @@ public class AtLeastOneFieldNotNullValidator
                 }
             }
         } catch (NoSuchFieldException | IllegalAccessException ex) {
-            throw new AtLeastOneFieldNotNullException(
-                context.getDefaultConstraintMessageTemplate()
+            throw new ValidationException(
+                "Incorrect @AtLeastOneFieldNotNull field configuration.",
+                ex
             );
         }
 
