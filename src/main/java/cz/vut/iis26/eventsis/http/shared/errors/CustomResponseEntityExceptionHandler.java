@@ -27,7 +27,7 @@ public class CustomResponseEntityExceptionHandler
     }
 
     @ExceptionHandler(AccessDeniedException.class)
-    protected ResponseEntity<Object> handleHasAnyRoleException(
+    protected ResponseEntity<Object> handleAccessDeniedException(
         AccessDeniedException ex,
         WebRequest request
     ) {
