@@ -4,6 +4,9 @@
 *.gz
 *.xz
 *.tgz
+*.pem
+*.crt
+*.key
 config/*
 !config/template*
 
