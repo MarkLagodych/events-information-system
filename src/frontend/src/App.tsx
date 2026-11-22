@@ -233,9 +233,15 @@ export function App() {
             ...venue,
             status: venue.status.charAt(0) + venue.status.slice(1).toLowerCase(),
         })));
-        setEvents(
-            publicData.events.map((event) => toEventRecord(event, categoriesById, venuesById)),
-        );
+        setEvents((previousEvents) => {
+            const attendeesById = new Map(
+                previousEvents.map((event) => [event.id, event.attendees]),
+            );
+            return publicData.events.map((event) => ({
+                ...toEventRecord(event, categoriesById, venuesById),
+                attendees: attendeesById.get(String(event.id)) ?? 0,
+            }));
+        });
         setPendingEvents(
             queue.events.map((event) => toEventRecord(event, categoriesById, venuesById)),
         );
@@ -366,7 +372,7 @@ export function App() {
         void refreshEventAttendees(events.map((event) => event.id)).catch((error: Error) => {
             flash(`Could not load attendee counts: ${error.message}`);
         });
-    }, [isRegistered, events.length]);
+    }, [isRegistered, canModerate, events.length, page]);
 
     useEffect(() => {
         if (!isRegistered) return;
@@ -428,12 +434,8 @@ export function App() {
     async function refreshEventAttendees(eventIds: string[]) {
         const counts = await Promise.all(
             eventIds.map(async (eventId) => {
-                try {
-                    const registrations = await getEventRegistrations(eventId);
-                    return [eventId, registrations.length] as const;
-                } catch {
-                    return [eventId, null] as const;
-                }
+                const registrations = await getEventRegistrations(eventId);
+                return [eventId, registrations.length] as const;
             }),
         );
         setEvents((prev) =>
