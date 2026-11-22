@@ -111,4 +111,26 @@ public class CategoryController {
     ) {
         service.rejectCategory(mapper.toRejectArgs(requestId, dto));
     }
+
+    @PatchMapping("/categories/{categoryId}")
+    @ResponseStatus(HttpStatus.OK)
+    public GlobalOkDto updateCategory(
+        @PathVariable("categoryId") Long categoryId,
+        @Valid @RequestBody UpdateCategoryDto dto,
+        HttpServletRequest request
+    ) {
+        return new GlobalOkDto(
+            "Category updated successfully",
+            service.updateCategory(mapper.toUpdateArgs(categoryId, dto)),
+            request.getRequestURI()
+        );
+    }
+
+    @DeleteMapping("/categories/{categoryId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteCategory(
+        @PathVariable("categoryId") Long categoryId
+    ) {
+        service.deleteCategory(categoryId);
+    }
 }

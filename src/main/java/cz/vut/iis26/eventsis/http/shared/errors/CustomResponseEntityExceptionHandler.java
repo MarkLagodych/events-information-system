@@ -115,7 +115,12 @@ public class CustomResponseEntityExceptionHandler
             new GlobalErrorDto.ErrorInfo(
                 HttpErrorResponseStatusCode.INTERNAL_SERVER_ERROR,
                 "Internal server error",
-                Map.of("localizedMessage", ex.getLocalizedMessage()),
+                Map.of(
+                    "localizedMessage",
+                    ex.getLocalizedMessage() == null
+                        ? "Unknown localized description."
+                        : ex.getLocalizedMessage()
+                ),
                 getPath(request),
                 Instant.now()
             )

@@ -3,6 +3,7 @@ package cz.vut.iis26.eventsis.domain.user;
 import cz.vut.iis26.eventsis.domain.auth.CurrentUser;
 import cz.vut.iis26.eventsis.domain.shared.enums.UserRole;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.IllegalFieldValueException;
+import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceConflictException;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -91,6 +92,53 @@ public class UserService {
             args,
             passwordEncoder.encode(args.getPassword())
         ));
+    }
+
+    @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
+    public UserModel updateProfile(UpdateUserProfileArgs args) {
+        UserModel existing = repository.findById(args.getId())
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "User with id: '" + args.getId() + "' was not found."
+            ));
+
+        if (args.getEmail() == null && args.getLogin() == null) {
+            throw new IllegalFieldValueException(
+                "No user profile changes specified."
+            );
+        }
+
+        if (args.getEmail() != null && args.getEmail().isBlank()) {
+            throw new IllegalFieldValueException(
+                "Email cannot be blank."
+            );
+        }
+
+        if (args.getLogin() != null && args.getLogin().isBlank()) {
+            throw new IllegalFieldValueException(
+                "Login cannot be blank."
+            );
+        }
+
+        if (args.getEmail() != null
+            && !args.getEmail().equals(existing.getEmail())
+            && repository.existsByEmail(args.getEmail())) {
+            throw new ResourceConflictException(
+                "Email already exists."
+            );
+        }
+
+        if (args.getLogin() != null
+            && !args.getLogin().equals(existing.getLogin())
+            && repository.existsByLogin(args.getLogin())) {
+            throw new ResourceConflictException(
+                "Login already exists."
+            );
+        }
+
+        return repository.updateProfile(
+            mapper.toUpdateProfileRepositoryArgs(args)
+        );
     }
 
     @Transactional

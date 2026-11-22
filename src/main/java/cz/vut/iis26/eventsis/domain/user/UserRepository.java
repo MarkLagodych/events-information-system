@@ -16,6 +16,8 @@ public interface UserRepository {
 
     List<UserModel> findAll();
 
+    UserModel updateProfile(UpdateUserProfileRepositoryArgs args);
+
     void setActive(UUID id, boolean active);
 
     void patchRoleByAdmin(PatchUserRoleRepositoryArgs args);

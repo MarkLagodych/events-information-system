@@ -1,10 +1,7 @@
 package cz.vut.iis26.eventsis.persistence.user;
 
 import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
-import cz.vut.iis26.eventsis.domain.user.CreateUserRepositoryArgs;
-import cz.vut.iis26.eventsis.domain.user.PatchUserRoleRepositoryArgs;
-import cz.vut.iis26.eventsis.domain.user.UserModel;
-import cz.vut.iis26.eventsis.domain.user.UserRepository;
+import cz.vut.iis26.eventsis.domain.user.*;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -60,6 +57,24 @@ public class UserRepositoryMapperAdapter implements UserRepository {
             .stream()
             .map(mapper::toModel)
             .toList();
+    }
+
+    @Override
+    public UserModel updateProfile(UpdateUserProfileRepositoryArgs args) {
+        UserEntity entity = repository.findById(args.getId())
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "User with id: '" + args.getId() + "' was not found."
+            ));
+
+        if (args.getEmail() != null) {
+            entity.changeEmail(args.getEmail());
+        }
+
+        if (args.getLogin() != null) {
+            entity.changeLogin(args.getLogin());
+        }
+
+        return mapper.toModel(repository.saveAndFlush(entity));
     }
 
     @Override

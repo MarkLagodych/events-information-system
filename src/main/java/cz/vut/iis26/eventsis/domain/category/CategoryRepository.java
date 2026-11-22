@@ -31,4 +31,10 @@ public interface CategoryRepository {
     List<CategoryModel> findAllApproved();
 
     void reject(RejectCategoryRepositoryArgs args);
+
+    CategoryModel update(UpdateCategoryRepositoryArgs args);
+
+    void removeById(Long id);
+
+    boolean existsByParentId(Long id);
 }

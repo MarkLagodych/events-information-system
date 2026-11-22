@@ -23,12 +23,14 @@ public class PatchVenueRequestDto {
         regexp = "(?s).*\\S.*",
         message = "Venue name cannot be blank."
     )
+    @Size(max = 255)
     private final String name;
 
     @Pattern(
         regexp = "(?s).*\\S.*",
         message = "Venue address cannot be blank."
     )
+    @Size(max = 255)
     private final String address;
 
     @Size(max = 255)

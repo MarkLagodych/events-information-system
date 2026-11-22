@@ -86,7 +86,9 @@ public class EventPresentationMapperImpl implements EventPresentationMapper {
             dto.getEndsAt(),
             dto.getCapacity(),
             dto.isAdvancePaymentRequired(),
-            this.toCreateFeeArgsList(dto.getFees()),
+            dto.getFees() == null
+                ? List.of()
+                : this.toCreateFeeArgsList(dto.getFees()),
             dto.getCategoryId(),
             dto.getVenueId()
         );

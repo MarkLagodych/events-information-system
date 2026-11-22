@@ -50,6 +50,22 @@ public class UserController {
         );
     }
 
+    @PatchMapping("/{userId}")
+    @ResponseStatus(HttpStatus.OK)
+    public GlobalOkDto updateUserProfile(
+        @PathVariable UUID userId,
+        @Valid @RequestBody UpdateUserProfileDto dto,
+        HttpServletRequest request
+    ) {
+        return new GlobalOkDto(
+            "User profile updated successfully",
+            service.updateProfile(
+                mapper.fromUpdateProfileDto(userId, dto)
+            ),
+            request.getRequestURI()
+        );
+    }
+
     @PatchMapping("/{userId}/active")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void changeUserActive(

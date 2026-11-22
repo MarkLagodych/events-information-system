@@ -2,6 +2,7 @@ package cz.vut.iis26.eventsis.http.user;
 
 import cz.vut.iis26.eventsis.domain.user.ChangeUserRoleArgs;
 import cz.vut.iis26.eventsis.domain.user.CreateUserArgs;
+import cz.vut.iis26.eventsis.domain.user.UpdateUserProfileArgs;
 import org.springframework.stereotype.Component;
 
 import java.util.UUID;
@@ -16,6 +17,18 @@ public class UserPresentationMapperImpl implements UserPresentationMapper {
             dto.getLogin(),
             dto.getPassword(),
             dto.getRole()
+        );
+    }
+
+    @Override
+    public UpdateUserProfileArgs fromUpdateProfileDto(
+        UUID userId,
+        UpdateUserProfileDto dto
+    ) {
+        return new UpdateUserProfileArgs(
+            userId,
+            dto.getEmail(),
+            dto.getLogin()
         );
     }
 

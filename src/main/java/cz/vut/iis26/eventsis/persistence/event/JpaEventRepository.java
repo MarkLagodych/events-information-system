@@ -27,4 +27,6 @@ public interface JpaEventRepository extends JpaRepository<EventEntity, Long> {
         UUID organizerId, ApprovalStatus status);
 
     boolean existsByVenueId(Long venueId);
+
+    boolean existsByCategoryId(Long categoryId);
 }

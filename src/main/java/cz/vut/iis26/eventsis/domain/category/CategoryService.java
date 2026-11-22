@@ -1,6 +1,7 @@
 package cz.vut.iis26.eventsis.domain.category;
 
 import cz.vut.iis26.eventsis.domain.auth.CurrentUser;
+import cz.vut.iis26.eventsis.domain.event.EventRepository;
 import cz.vut.iis26.eventsis.domain.shared.ApprovalTransitions;
 import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
 import cz.vut.iis26.eventsis.domain.shared.enums.UserRole;
@@ -12,7 +13,9 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class CategoryService {
@@ -20,15 +23,18 @@ public class CategoryService {
     private final CategoryRepository repository;
     private final CategoryDomainMapper mapper;
     private final CurrentUser currentUser;
+    private final EventRepository eventRepository;
 
     public CategoryService(
         CategoryRepository repository,
         CategoryDomainMapper mapper,
-        CurrentUser currentUser
+        CurrentUser currentUser,
+        EventRepository eventRepository
     ) {
         this.repository = repository;
         this.mapper = mapper;
         this.currentUser = currentUser;
+        this.eventRepository = eventRepository;
     }
 
     public List<CategoryModel> getAllApproved() {
@@ -176,5 +182,105 @@ public class CategoryService {
                 args
             )
         );
+    }
+
+    @Transactional
+    @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
+    public CategoryModel updateCategory(UpdateCategoryArgs args) {
+        CategoryModel category = repository.findByIdForUpdate(args.getId())
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Category with id: '" + args.getId() + "' was not found."
+            ));
+
+        if (category.getStatus() != ApprovalStatus.APPROVED) {
+            throw new ResourceConflictException(
+                "Only approved categories can be edited through this endpoint."
+            );
+        }
+
+        boolean removeParent = Boolean.TRUE.equals(args.getRemoveParent());
+
+        if (args.getName() == null
+            && args.getParentId() == null
+            && !removeParent) {
+            throw new IllegalFieldValueException(
+                "No category changes specified."
+            );
+        }
+
+        if (args.getName() != null && args.getName().isBlank()) {
+            throw new IllegalFieldValueException(
+                "Category name cannot be blank."
+            );
+        }
+
+        if (args.getParentId() != null && args.getParentId() <= 0) {
+            throw new IllegalFieldValueException(
+                "Parent category ID must be positive."
+            );
+        }
+
+        if (removeParent && args.getParentId() != null) {
+            throw new IllegalFieldValueException(
+                "Cannot set parentId and removeParent at the same time."
+            );
+        }
+
+        if (args.getParentId() != null) {
+            Long ancestorId = args.getParentId();
+            Set<Long> visited = new HashSet<>();
+
+            while (ancestorId != null) {
+                if (ancestorId.equals(args.getId())
+                    || !visited.add(ancestorId)) {
+                    throw new ResourceConflictException(
+                        "Category hierarchy cannot contain a cycle."
+                    );
+                }
+
+                final Long checkedId = ancestorId;
+
+                CategoryModel ancestor = repository.findById(checkedId)
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                        "Parent category with id: '"
+                            + checkedId + "' was not found."
+                    ));
+
+                if (ancestor.getStatus() != ApprovalStatus.APPROVED) {
+                    throw new ResourceConflictException(
+                        "Parent category must be approved."
+                    );
+                }
+
+                ancestorId = ancestor.getParentId();
+            }
+        }
+
+        return repository.update(
+            mapper.toUpdateRepositoryArgs(args)
+        );
+    }
+
+    @Transactional
+    @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
+    public void deleteCategory(Long id) {
+        repository.findByIdForUpdate(id)
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Category with id: '" + id + "' was not found."
+            ));
+
+        if (repository.existsByParentId(id)) {
+            throw new ResourceConflictException(
+                "Cannot delete a category that has child categories."
+            );
+        }
+
+        if (eventRepository.existsByCategoryId(id)) {
+            throw new ResourceConflictException(
+                "Cannot delete a category used by an event."
+            );
+        }
+
+        repository.removeById(id);
     }
 }

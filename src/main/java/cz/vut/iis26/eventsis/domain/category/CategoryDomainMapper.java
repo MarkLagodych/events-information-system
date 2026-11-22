@@ -6,11 +6,15 @@ import java.util.UUID;
 
 public interface CategoryDomainMapper {
 
-    CreateCategoryRepositoryArgs fromCreateArgs(UUID proposedById, CreateCategoryArgs args);
+    CreateCategoryRepositoryArgs fromCreateArgs(
+        UUID proposedById, CreateCategoryArgs args);
 
     PatchCategoryRepositoryArgs toPatchRepositoryArgs(
         Long id, ApprovalStatus status, UUID reviewedById);
 
     RejectCategoryRepositoryArgs toRejectRepositoryArgs(
         ApprovalStatus status, UUID reviewedById, RejectCategoryArgs args);
+
+    UpdateCategoryRepositoryArgs toUpdateRepositoryArgs(
+        UpdateCategoryArgs args);
 }

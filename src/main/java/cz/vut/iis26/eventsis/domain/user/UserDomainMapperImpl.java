@@ -14,4 +14,15 @@ public class UserDomainMapperImpl implements UserDomainMapper {
             args.getRole()
         );
     }
+
+    @Override
+    public UpdateUserProfileRepositoryArgs toUpdateProfileRepositoryArgs(
+        UpdateUserProfileArgs args
+    ) {
+        return new UpdateUserProfileRepositoryArgs(
+            args.getId(),
+            args.getEmail(),
+            args.getLogin()
+        );
+    }
 }

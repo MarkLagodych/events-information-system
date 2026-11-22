@@ -28,4 +28,6 @@ public interface JpaCategoryRepository extends JpaRepository<CategoryEntity, Lon
     List<CategoryEntity> findAllByProposedByIdAndStatus(
         UUID proposedById, ApprovalStatus status
     );
+
+    boolean existsByParentId(Long parentId);
 }

@@ -1,10 +1,6 @@
 package cz.vut.iis26.eventsis.persistence.category;
 
-import cz.vut.iis26.eventsis.domain.category.CategoryModel;
-import cz.vut.iis26.eventsis.domain.category.CategoryRepository;
-import cz.vut.iis26.eventsis.domain.category.CreateCategoryRepositoryArgs;
-import cz.vut.iis26.eventsis.domain.category.PatchCategoryRepositoryArgs;
-import cz.vut.iis26.eventsis.domain.category.RejectCategoryRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.category.*;
 import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
 import java.util.List;
 import java.util.Optional;
@@ -54,6 +50,35 @@ public class PersistentCategoryRepository implements CategoryRepository {
         entity.reject(args.getRejectionReason(), args.getReviewedById());
 
         categoryJpaRepository.save(entity);
+    }
+
+    @Override
+    public CategoryModel update(UpdateCategoryRepositoryArgs args) {
+        CategoryEntity entity = categoryJpaRepository.findById(args.getId())
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Category with id: '" + args.getId() + "' was not found."
+            ));
+
+        entity.update(
+            args.getName(),
+            args.getParentId(),
+            args.isRemoveParent()
+        );
+
+        return categoryMapper.toDomain(
+            categoryJpaRepository.saveAndFlush(entity)
+        );
+    }
+
+    @Override
+    public boolean existsByParentId(Long parentId) {
+        return categoryJpaRepository.existsByParentId(parentId);
+    }
+
+    @Override
+    public void removeById(Long id) {
+        categoryJpaRepository.deleteById(id);
+        categoryJpaRepository.flush();
     }
 
     @Override

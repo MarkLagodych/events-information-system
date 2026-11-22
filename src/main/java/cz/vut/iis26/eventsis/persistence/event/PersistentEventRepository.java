@@ -159,6 +159,11 @@ public class PersistentEventRepository implements EventRepository {
     }
 
     @Override
+    public boolean existsByCategoryId(Long categoryId) {
+        return jpaRepository.existsByCategoryId(categoryId);
+    }
+
+    @Override
     public boolean existsFeeById(Long eventId, Long feeId) {
         Optional<EventEntity> optionalEvent = jpaRepository.findById(eventId);
         if (optionalEvent.isEmpty()) {

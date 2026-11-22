@@ -83,4 +83,16 @@ public class CategoryEntity {
         this.rejectionReason = rejectionReason;
         this.reviewedById = reviewedById;
     }
+
+    void update(String name, Long parentId, boolean removeParent) {
+        if (name != null) {
+            this.name = name;
+        }
+
+        if (removeParent) {
+            this.parentId = null;
+        } else if (parentId != null) {
+            this.parentId = parentId;
+        }
+    }
 }

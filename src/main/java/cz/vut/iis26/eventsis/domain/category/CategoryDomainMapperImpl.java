@@ -42,4 +42,16 @@ public class CategoryDomainMapperImpl implements CategoryDomainMapper {
             reviewedById
         );
     }
+
+    @Override
+    public UpdateCategoryRepositoryArgs toUpdateRepositoryArgs(
+        UpdateCategoryArgs args
+    ) {
+        return new UpdateCategoryRepositoryArgs(
+            args.getId(),
+            args.getName(),
+            args.getParentId(),
+            Boolean.TRUE.equals(args.getRemoveParent())
+        );
+    }
 }
