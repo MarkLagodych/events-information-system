@@ -1,3 +1,4 @@
+
 package cz.vut.iis26.eventsis.persistence.category;
 
 import cz.vut.iis26.eventsis.domain.category.CategoryModel;
@@ -7,6 +8,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class PersistentCategoryMapper {
+
     public CategoryEntity toEntity(CategoryModel category) {
         return new CategoryEntity(
             category.getName(),
@@ -22,7 +24,10 @@ public class PersistentCategoryMapper {
             entity.getName(),
             entity.getStatus(),
             entity.getParentId(),
-            entity.getProposedById());
+            entity.getProposedById(),
+            entity.getRejectionReason(),
+            entity.getReviewedById()
+        );
     }
 
     public CategoryEntity toEntity(CreateCategoryRepositoryArgs args) {

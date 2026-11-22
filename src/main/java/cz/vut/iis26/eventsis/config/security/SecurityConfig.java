@@ -60,6 +60,7 @@ public class SecurityConfig {
                     "/api/events/{eventId:[0-9]+}",
                     "/api/events/{eventId:[0-9]+}/comments",
                     "/api/events/{eventId:[0-9]+}/reviews",
+                    "/api/events/{eventId:[0-9]+}/registrations/count",
                     "/api/venues",
                     "/api/venues/{venueId:[0-9]+}"
                 ).permitAll()
