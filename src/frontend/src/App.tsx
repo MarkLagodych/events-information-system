@@ -375,15 +375,6 @@ export function App() {
     }, [isRegistered, canModerate, events.length, page]);
 
     useEffect(() => {
-        if (!isRegistered) return;
-        getUsers()
-            .then(setUsers)
-            .catch(() => {
-                // Other-user names remain unavailable if the backend restricts /api/users.
-            });
-    }, [isRegistered]);
-
-    useEffect(() => {
         if (!selectedEventId) return;
         refreshEventFeedback(selectedEventId).catch((error: Error) => {
             flash(`Could not load event feedback: ${error.message}`);
