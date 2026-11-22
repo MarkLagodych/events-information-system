@@ -29,6 +29,7 @@ import {
     getMyRegistrations,
     getMySuggestionRequests,
     getSavedToken,
+    getUserLogin,
     getUsers,
     loadModerationQueue,
     loadPublicData,
@@ -63,6 +64,21 @@ type EventFeedbackResponse = Awaited<ReturnType<typeof getEventFeedback>>;
 
 function formatStatus(status: string): string {
     return status.charAt(0) + status.slice(1).toLowerCase();
+}
+
+async function resolveUserLogins(
+    userIds: Iterable<string>,
+): Promise<Map<string, string>> {
+    const logins = new Map<string, string>();
+
+    await Promise.all(
+        [...new Set(userIds)].map(async (userId) => {
+            const login = await getUserLogin(userId).catch(() => null);
+            if (login) logins.set(userId, login);
+        }),
+    );
+
+    return logins;
 }
 
 function mapCatalogData(publicData: PublicDataResponse) {
@@ -168,11 +184,10 @@ function mapMySuggestions(
 function mapEventFeedback(
     { comments, reviews }: EventFeedbackResponse,
     user: AuthenticatedUser | null,
-    users: UserRecord[],
+    loginById: Map<string, string>,
 ) {
-    const userNameById = new Map(users.map((item) => [item.id, item.login]));
     const resolveAuthor = (authorId: string) =>
-        authorId === user?.id ? user?.login ?? "You" : userNameById.get(authorId) ?? "Attendee";
+        authorId === user?.id ? user.login : loginById.get(authorId) ?? "Attendee";
 
     const feedback = [
         ...reviews.map((review) => ({
@@ -385,7 +400,6 @@ interface UseCatalogDataParams {
     page: string;
     selectedEventId: string | null;
     user: AuthenticatedUser | null;
-    users: UserRecord[];
     registeredIds: string[];
     currentTime: number;
 }
@@ -397,7 +411,6 @@ function useCatalogData({
     page,
     selectedEventId,
     user,
-    users,
     registeredIds,
     currentTime,
 }: UseCatalogDataParams) {
@@ -428,6 +441,21 @@ function useCatalogData({
             } else {
                 setEvents(mapped.events);
             }
+
+            void resolveUserLogins(
+                mapped.events.flatMap((event) => event.owner ? [event.owner] : []),
+            ).then((loginById) => {
+                setEvents((previousEvents) =>
+                    previousEvents.map((event) =>
+                        event.owner
+                            ? {
+                                ...event,
+                                organizer: loginById.get(event.owner) ?? event.organizer,
+                            }
+                            : event
+                    )
+                );
+            });
 
             return mapped;
         },
@@ -485,14 +513,22 @@ function useCatalogData({
     const refreshEventFeedback = useCallback(
         async (eventId: string) => {
             const response = await getEventFeedback(eventId);
-            const { feedback, rating } = mapEventFeedback(response, user, users);
+            const loginById = await resolveUserLogins([
+                ...response.comments.map((comment) => comment.authorId),
+                ...response.reviews.map((review) => review.authorId),
+            ]);
+            const { feedback, rating } = mapEventFeedback(
+                response,
+                user,
+                loginById,
+            );
             setEvents((prev) =>
                 prev.map((event) =>
                     event.id === eventId ? { ...event, reviews: feedback, rating } : event
                 )
             );
         },
-        [user, users],
+        [user],
     );
 
     useEffect(() => {
@@ -1361,7 +1397,6 @@ export function App() {
         page,
         selectedEventId,
         user: auth.user,
-        users,
         registeredIds: auth.registeredIds,
         currentTime,
     });

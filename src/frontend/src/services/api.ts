@@ -256,6 +256,11 @@ export async function getUsers() {
     return response.data?.details ?? [];
 }
 
+export async function getUserLogin(userId: string): Promise<string | null> {
+    const response = await apiRequest<UserRecord>(`/api/users/${userId}/public`);
+    return response.data?.details?.login ?? null;
+}
+
 export async function createUser(user: {
     email: string;
     login: string;
