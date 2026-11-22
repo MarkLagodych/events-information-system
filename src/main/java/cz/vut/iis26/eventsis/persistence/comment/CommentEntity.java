@@ -1,10 +1,9 @@
 package cz.vut.iis26.eventsis.persistence.comment;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import cz.vut.iis26.eventsis.persistence.event.EventEntity;
+import cz.vut.iis26.eventsis.persistence.user.UserEntity;
+import jakarta.persistence.*;
+
 import java.time.Instant;
 import java.util.UUID;
 import lombok.Getter;
@@ -24,12 +23,36 @@ public class CommentEntity {
     @Column(nullable = false)
     private Instant createdAt;
 
-    @Column(nullable = false)
-    private UUID authorId;
+    @Column(name = "author_id", nullable = false)
+    private UUID authorId; // FK
 
-    private long eventId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(
+        name = "author_id",
+        insertable = false,
+        updatable = false,
+        foreignKey = @ForeignKey(name = "fk_comment_author")
+    )
+    private UserEntity author;
 
-    CommentEntity(String body, Instant createdAt, UUID authorId, long eventId) {
+    @Column(name = "event_id", nullable = false)
+    private long eventId; // FK
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(
+        name = "event_id",
+        insertable = false,
+        updatable = false,
+        foreignKey = @ForeignKey(name = "fk_comment_event")
+    )
+    private EventEntity event;
+
+    CommentEntity(
+        String body,
+        Instant createdAt,
+        UUID authorId,
+        long eventId
+    ) {
         this.body = body;
         this.createdAt = createdAt;
         this.authorId = authorId;

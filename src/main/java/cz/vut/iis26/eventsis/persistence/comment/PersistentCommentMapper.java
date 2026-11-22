@@ -1,6 +1,6 @@
 package cz.vut.iis26.eventsis.persistence.comment;
 
-import cz.vut.iis26.eventsis.domain.comment.CreateCommentRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.comment.args.CreateCommentRepositoryArgs;
 import cz.vut.iis26.eventsis.domain.comment.CreatedCommentModel;
 import cz.vut.iis26.eventsis.domain.comment.GetCommentModel;
 import cz.vut.iis26.eventsis.domain.comment.PatchedCommentModel;

@@ -13,7 +13,7 @@ import java.lang.annotation.Target;
 @Constraint(validatedBy = ExactlyOneFieldPresentValidator.class)
 public @interface ExactlyOneFieldPresent {
 
-    String message() default "Either none field exists or 2 or more fields present.";
+    String message() default "Exactly one of the specified fields must be provided.";
 
     Class<?>[] groups() default { };
 

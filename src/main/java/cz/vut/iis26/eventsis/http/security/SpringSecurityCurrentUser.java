@@ -29,6 +29,21 @@ public class SpringSecurityCurrentUser implements CurrentUser {
     }
 
     @Override
+    public UUID getSessionId() {
+        String tokenId = getAuthenticated().getToken().getId();
+
+        if (tokenId == null) {
+            throw new UnauthenticatedException("Missing JWT ID.");
+        }
+
+        try {
+            return UUID.fromString(tokenId);
+        } catch (IllegalArgumentException ex) {
+            throw new UnauthenticatedException("Invalid JWT ID.");
+        }
+    }
+
+    @Override
     public boolean hasAnyRole(UserRole... roles) {
         JwtAuthenticationToken jwtAuthenticationToken = getAuthenticated();
 

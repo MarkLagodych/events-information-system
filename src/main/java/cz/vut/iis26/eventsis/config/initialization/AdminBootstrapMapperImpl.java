@@ -1,6 +1,6 @@
 package cz.vut.iis26.eventsis.config.initialization;
 
-import cz.vut.iis26.eventsis.domain.auth.AdminBootstrapArgs;
+import cz.vut.iis26.eventsis.domain.auth.args.AdminBootstrapArgs;
 import org.springframework.stereotype.Component;
 
 @Component

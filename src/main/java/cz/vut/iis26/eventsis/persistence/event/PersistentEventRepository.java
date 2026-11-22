@@ -1,13 +1,15 @@
 package cz.vut.iis26.eventsis.persistence.event;
 
 import cz.vut.iis26.eventsis.domain.event.*;
+import cz.vut.iis26.eventsis.domain.event.args.ApproveEventRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.event.args.CreateEventRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.event.args.PatchEventRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.event.args.RejectEventRepositoryArgs;
 import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
+import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Component
@@ -48,6 +50,20 @@ public class PersistentEventRepository implements EventRepository {
     }
 
     @Override
+    public List<ApprovedEventModel> findAllApprovedByCategoryIds(
+        Set<Long> categoryIds
+    ) {
+        return jpaRepository
+            .findByStatusAndCategoryIdIn(
+                ApprovalStatus.APPROVED,
+                categoryIds
+            )
+            .stream()
+            .map(mapper::toDomainApproved)
+            .toList();
+    }
+
+    @Override
     public List<GetEventModel> findAllByProposedByIdAndStatus(
         UUID proposedById, ApprovalStatus status) {
         return jpaRepository.findByOrganizerIdAndStatus(proposedById, status)
@@ -62,6 +78,13 @@ public class PersistentEventRepository implements EventRepository {
     }
 
     @Override
+    public Optional<GetEventModel> findByIdForUpdate(Long id) {
+        return jpaRepository
+            .findByIdForUpdate(id)
+            .map(mapper::toDomain);
+    }
+
+    @Override
     public Optional<ApprovedEventModel> findApprovedById(Long id) {
         return jpaRepository
             .findById(id)
@@ -71,13 +94,11 @@ public class PersistentEventRepository implements EventRepository {
 
     @Override
     public CreatedEventModel save(CreateEventRepositoryArgs args) {
-        var entity = mapper.toEntity(args);
+        var entity = mapper.fromCreateArgs(args);
 
-        entity.getFees().addAll(
-            args.getFees().stream()
-                .map(mapper::toEntity)
-                .toList()
-        );
+        args.getFees().stream()
+            .map(mapper::fromCreateFeeArgs)
+            .forEach(entity::addFee);
 
         var savedEntity = jpaRepository.saveAndFlush(entity);
 
@@ -86,7 +107,10 @@ public class PersistentEventRepository implements EventRepository {
 
     @Override
     public ApprovedEventModel approve(ApproveEventRepositoryArgs args) {
-        var entity = jpaRepository.findById(args.getId()).orElseThrow();
+        var entity = jpaRepository.findById(args.getId())
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Event with id: '" + args.getId() + "' was not found."
+            ));
         entity.review(ApprovalStatus.APPROVED, args.getReviewedById());
         var updatedEntity = jpaRepository.save(entity);
         return mapper.toDomainApproved(updatedEntity);
@@ -94,29 +118,42 @@ public class PersistentEventRepository implements EventRepository {
 
     @Override
     public void reject(RejectEventRepositoryArgs args) {
-        var entity = jpaRepository.findById(args.getId()).orElseThrow();
+        var entity = jpaRepository.findById(args.getId())
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Event with id: '" + args.getId() + "' was not found."
+            ));
         entity.reject(args.getRejectionReason(), args.getReviewedById());
         jpaRepository.save(entity);
     }
 
     @Override
     public PatchedEventModel patch(PatchEventRepositoryArgs args) {
-        var entity = jpaRepository.findById(args.getId()).orElseThrow();
+        var entity = jpaRepository.findById(args.getId())
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Event with id: '" + args.getId() + "' was not found."
+            ));
         entity.patch(
             args.getTitle(),
             args.getDescription(),
             args.getStartsAt(),
             args.getEndsAt(),
             args.getCapacity(),
-            args.isAdvancePaymentRequired(),
+            args.isRemoveCapacity(),
+            args.getAdvancePaymentRequired(),
             args.getStatus(),
             args.getRejectionReason(),
-            args.getFees()
+            args.getFees() == null
+                ? null
+                : args.getFees()
                 .stream()
-                .map(mapper::toEntity)
+                .map(mapper::fromPatchFeeArgs)
                 .collect(Collectors.toCollection(ArrayList::new)),
             args.getCategoryId(),
             args.getVenueId());
+
+        if (args.isResetApproval()) {
+            entity.requestApproval();
+        }
 
         var updatedEntity = jpaRepository.saveAndFlush(entity);
         return mapper.toDomainPatched(updatedEntity);
@@ -130,6 +167,16 @@ public class PersistentEventRepository implements EventRepository {
     @Override
     public boolean existsById(Long id) {
         return jpaRepository.existsById(id);
+    }
+
+    @Override
+    public boolean existsByVenueId(Long venueId) {
+        return jpaRepository.existsByVenueId(venueId);
+    }
+
+    @Override
+    public boolean existsByCategoryId(Long categoryId) {
+        return jpaRepository.existsByCategoryId(categoryId);
     }
 
     @Override

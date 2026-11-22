@@ -6,5 +6,8 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface JpaCommentRepository extends JpaRepository<CommentEntity, Long> {
+
     List<CommentEntity> findByEventId(Long eventId);
+
+    boolean existsByEventId(Long eventId);
 }

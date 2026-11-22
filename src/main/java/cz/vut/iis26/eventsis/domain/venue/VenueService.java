@@ -1,9 +1,15 @@
 package cz.vut.iis26.eventsis.domain.venue;
 
 import cz.vut.iis26.eventsis.domain.auth.CurrentUser;
+import cz.vut.iis26.eventsis.domain.event.EventRepository;
+import cz.vut.iis26.eventsis.domain.shared.ApprovalTransitions;
 import cz.vut.iis26.eventsis.domain.shared.enums.UserRole;
+import cz.vut.iis26.eventsis.domain.shared.exceptions.IllegalFieldValueException;
+import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceConflictException;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.UnauthorizedException;
+import cz.vut.iis26.eventsis.domain.venue.args.*;
+import cz.vut.iis26.eventsis.domain.venue.mapper.VenueDomainMapper;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,15 +22,18 @@ public class VenueService {
     private final VenueRepository repository;
     private final VenueDomainMapper mapper;
     private final CurrentUser currentUser;
+    private final EventRepository eventRepository;
 
     public VenueService(
         VenueRepository repository,
         VenueDomainMapper mapper,
-        CurrentUser currentUser
+        CurrentUser currentUser,
+        EventRepository eventRepository
     ) {
         this.repository = repository;
         this.mapper = mapper;
         this.currentUser = currentUser;
+        this.eventRepository = eventRepository;
     }
 
     @Transactional(readOnly = true)
@@ -108,25 +117,70 @@ public class VenueService {
     @Transactional
     @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
     public ApprovedVenueModel approveVenue(Long id) {
+        VenueModel venue = repository.findByIdForUpdate(id)
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Venue with id: '" + id + "' was not found."
+            ));
+
+        ApprovalTransitions.requirePending(
+            venue.getStatus(), "Venue", id
+        );
+
         return repository.approve(
-            new ApproveVenueRepositoryArgs(id, currentUser.getId()));
+            new ApproveVenueRepositoryArgs(id, currentUser.getId())
+        );
     }
 
     @Transactional
     @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
     public void rejectVenue(RejectVenueArgs args) {
-        repository.reject(mapper.toRejectRepositoryArgs(args, currentUser.getId()));
+        ApprovalTransitions.requireRejectionReason(
+            args.getRejectionReason()
+        );
+
+        VenueModel venue = repository.findByIdForUpdate(args.getId())
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Venue with id: '" + args.getId() + "' was not found."
+            ));
+
+        ApprovalTransitions.requirePending(
+            venue.getStatus(), "Venue", args.getId()
+        );
+
+        repository.reject(
+            mapper.toRejectRepositoryArgs(args, currentUser.getId())
+        );
     }
 
     @Transactional
     @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
     public PatchedVenueModel patchVenue(PatchVenueArgs args) {
-        return repository.patch(mapper.toPatchRepositoryArgs(args));
+        if (args.getStatus() != null ||
+            args.getRejectionReason() != null) {
+            throw new IllegalFieldValueException(
+                "Use the venue approval or rejection endpoint."
+            );
+        }
+
+        return repository.patch(
+            mapper.toPatchRepositoryArgs(args)
+        );
     }
 
     @Transactional
     @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
     public void deleteVenue(Long id) {
+        repository.findByIdForUpdate(id)
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Venue with id: '" + id + "' was not found."
+            ));
+
+        if (eventRepository.existsByVenueId(id)) {
+            throw new ResourceConflictException(
+                "Cannot delete a venue used by an event."
+            );
+        }
+
         repository.removeById(id);
     }
 }

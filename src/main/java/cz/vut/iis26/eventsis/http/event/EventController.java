@@ -1,9 +1,17 @@
 package cz.vut.iis26.eventsis.http.event;
 
 import cz.vut.iis26.eventsis.domain.event.EventService;
-import cz.vut.iis26.eventsis.domain.event.GetUserOrAllEventsArgs;
-import cz.vut.iis26.eventsis.domain.event.RejectEventArgs;
+import cz.vut.iis26.eventsis.domain.event.args.GetUserOrAllEventsArgs;
+import cz.vut.iis26.eventsis.domain.event.args.RejectEventArgs;
 import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
+import cz.vut.iis26.eventsis.http.event.dto.request.CreateEventRequestDto;
+import cz.vut.iis26.eventsis.http.event.dto.request.PatchEventRequestDto;
+import cz.vut.iis26.eventsis.http.event.dto.request.RejectEventRequestDto;
+import cz.vut.iis26.eventsis.http.event.dto.response.ApprovedEventResponseDto;
+import cz.vut.iis26.eventsis.http.event.dto.response.CreatedEventResponseDto;
+import cz.vut.iis26.eventsis.http.event.dto.response.GetEventResponseDto;
+import cz.vut.iis26.eventsis.http.event.dto.response.PatchedEventResponseDto;
+import cz.vut.iis26.eventsis.http.event.mapper.EventPresentationMapper;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalCreatedDto;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalOkDto;
 import jakarta.servlet.http.HttpServletRequest;
@@ -30,9 +38,14 @@ public class EventController {
 
     @GetMapping("/events")
     @ResponseStatus(HttpStatus.OK)
-    public GlobalOkDto getAllApprovedEvents(HttpServletRequest request) {
+    public GlobalOkDto getAllApprovedEvents(
+        @RequestParam(value = "categoryId", required = false) Long categoryId,
+        HttpServletRequest request
+    ) {
         List<ApprovedEventResponseDto> response =
-            mapper.toGetApprovedResponseList(service.getAllApproved());
+            mapper.toGetApprovedResponseList(
+                service.getAllApproved(categoryId)
+            );
 
         return new GlobalOkDto(
             "Approved events retrieved successfully",
@@ -130,7 +143,7 @@ public class EventController {
         @Valid @RequestBody RejectEventRequestDto dto,
         @PathVariable("eventId") Long eventId
     ) {
-        service.rejectVenue(new RejectEventArgs(eventId, dto.getRejectionReason()));
+        service.rejectEvent(new RejectEventArgs(eventId, dto.getRejectionReason()));
     }
 
     @PatchMapping("/events/{eventId}")

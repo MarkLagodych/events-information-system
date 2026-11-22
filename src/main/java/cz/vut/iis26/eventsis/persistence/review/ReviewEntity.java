@@ -1,19 +1,20 @@
 package cz.vut.iis26.eventsis.persistence.review;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
+import cz.vut.iis26.eventsis.persistence.event.EventEntity;
+import cz.vut.iis26.eventsis.persistence.user.UserEntity;
+import jakarta.persistence.*;
+
 import java.util.UUID;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Entity
 @Getter
-@Table(uniqueConstraints = @UniqueConstraint(columnNames = {"authorId", "eventId"}))
+@Table(
+    uniqueConstraints = @UniqueConstraint(
+        columnNames = {"author_id", "event_id"}
+    )
+)
 @NoArgsConstructor
 public class ReviewEntity {
     @Id
@@ -22,10 +23,29 @@ public class ReviewEntity {
 
     private int rating;
 
-    @Column(nullable = false)
-    private UUID authorId;
+    @Column(name = "author_id", nullable = false)
+    private UUID authorId; // FK
 
-    private long eventId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(
+        name = "author_id",
+        insertable = false,
+        updatable = false,
+        foreignKey = @ForeignKey(name = "fk_review_author")
+    )
+    private UserEntity author;
+
+    @Column(name = "event_id", nullable = false)
+    private long eventId; // FK
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(
+        name = "event_id",
+        insertable = false,
+        updatable = false,
+        foreignKey = @ForeignKey(name = "fk_review_event")
+    )
+    private EventEntity event;
 
     ReviewEntity(int rating, UUID authorId, long eventId) {
         this.rating = rating;

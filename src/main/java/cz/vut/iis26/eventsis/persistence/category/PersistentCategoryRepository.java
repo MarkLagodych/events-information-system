@@ -1,18 +1,21 @@
 package cz.vut.iis26.eventsis.persistence.category;
 
-import cz.vut.iis26.eventsis.domain.category.CategoryModel;
-import cz.vut.iis26.eventsis.domain.category.CategoryRepository;
-import cz.vut.iis26.eventsis.domain.category.CreateCategoryRepositoryArgs;
-import cz.vut.iis26.eventsis.domain.category.PatchCategoryRepositoryArgs;
-import cz.vut.iis26.eventsis.domain.category.RejectCategoryRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.category.*;
+import cz.vut.iis26.eventsis.domain.category.args.CreateCategoryRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.category.args.PatchCategoryRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.category.args.RejectCategoryRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.category.args.UpdateCategoryRepositoryArgs;
 import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+
+import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
 import org.springframework.stereotype.Component;
 
 @Component
 public class PersistentCategoryRepository implements CategoryRepository {
+
     private final PersistentCategoryMapper categoryMapper;
     private final JpaCategoryRepository categoryJpaRepository;
 
@@ -30,12 +33,11 @@ public class PersistentCategoryRepository implements CategoryRepository {
 
     @Override
     public CategoryModel patch(PatchCategoryRepositoryArgs args) {
-        Optional<CategoryEntity> storedEntity = categoryJpaRepository.findById(args.getId());
-        if (storedEntity.isEmpty()) {
-            throw new RuntimeException("Category not found");
-        }
+        CategoryEntity entity = categoryJpaRepository.findById(args.getId())
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Category with id: '" + args.getId() + "' was not found."
+            ));
 
-        CategoryEntity entity = storedEntity.get();
         entity.review(args.getStatus(), args.getReviewedById());
 
         CategoryEntity updatedEntity = categoryJpaRepository.save(entity);
@@ -44,15 +46,43 @@ public class PersistentCategoryRepository implements CategoryRepository {
 
     @Override
     public void reject(RejectCategoryRepositoryArgs args) {
-        Optional<CategoryEntity> storedEntity = categoryJpaRepository.findById(args.getId());
-        if (storedEntity.isEmpty()) {
-            throw new RuntimeException("Category not found");
-        }
+        CategoryEntity entity = categoryJpaRepository.findById(args.getId())
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Category with id: '" + args.getId() + "' was not found."
+            ));
 
-        CategoryEntity entity = storedEntity.get();
         entity.reject(args.getRejectionReason(), args.getReviewedById());
 
         categoryJpaRepository.save(entity);
+    }
+
+    @Override
+    public CategoryModel update(UpdateCategoryRepositoryArgs args) {
+        CategoryEntity entity = categoryJpaRepository.findById(args.getId())
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Category with id: '" + args.getId() + "' was not found."
+            ));
+
+        entity.update(
+            args.getName(),
+            args.getParentId(),
+            args.isRemoveParent()
+        );
+
+        return categoryMapper.toDomain(
+            categoryJpaRepository.saveAndFlush(entity)
+        );
+    }
+
+    @Override
+    public boolean existsByParentId(Long parentId) {
+        return categoryJpaRepository.existsByParentId(parentId);
+    }
+
+    @Override
+    public void removeById(Long id) {
+        categoryJpaRepository.deleteById(id);
+        categoryJpaRepository.flush();
     }
 
     @Override
@@ -63,6 +93,12 @@ public class PersistentCategoryRepository implements CategoryRepository {
     @Override
     public Optional<CategoryModel> findById(Long id) {
         return categoryJpaRepository.findById(id).map(categoryMapper::toDomain);
+    }
+
+    @Override
+    public Optional<CategoryModel> findByIdForUpdate(Long id) {
+        return categoryJpaRepository.findByIdForUpdate(id)
+            .map(categoryMapper::toDomain);
     }
 
     @Override

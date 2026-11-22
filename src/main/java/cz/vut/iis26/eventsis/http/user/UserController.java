@@ -4,11 +4,17 @@ import cz.vut.iis26.eventsis.domain.user.UserModel;
 import cz.vut.iis26.eventsis.domain.user.UserService;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalCreatedDto;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalOkDto;
+import cz.vut.iis26.eventsis.http.user.dto.request.ChangeUserRoleRequestDto;
+import cz.vut.iis26.eventsis.http.user.dto.request.CreateUserRequestDto;
+import cz.vut.iis26.eventsis.http.user.dto.request.PatchUserActiveRequestDto;
+import cz.vut.iis26.eventsis.http.user.dto.request.UpdateUserProfileRequestDto;
+import cz.vut.iis26.eventsis.http.user.mapper.UserPresentationMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -18,7 +24,10 @@ public class UserController {
     private final UserService service;
     private final UserPresentationMapper mapper;
 
-    public UserController(UserService service, UserPresentationMapper mapper) {
+    public UserController(
+        UserService service,
+        UserPresentationMapper mapper
+    ) {
         this.service = service;
         this.mapper = mapper;
     }
@@ -35,10 +44,49 @@ public class UserController {
         );
     }
 
+    @GetMapping
+    @ResponseStatus(HttpStatus.OK)
+    public GlobalOkDto getAllUsers(
+        HttpServletRequest request
+    ) {
+        List<UserModel> users = service.getAll();
+
+        return new GlobalOkDto(
+            "Users retrieved successfully",
+            users,
+            request.getRequestURI()
+        );
+    }
+
+    @PatchMapping("/{userId}")
+    @ResponseStatus(HttpStatus.OK)
+    public GlobalOkDto updateUserProfile(
+        @PathVariable UUID userId,
+        @Valid @RequestBody UpdateUserProfileRequestDto dto,
+        HttpServletRequest request
+    ) {
+        return new GlobalOkDto(
+            "User profile updated successfully",
+            service.updateProfile(
+                mapper.fromUpdateProfileDto(userId, dto)
+            ),
+            request.getRequestURI()
+        );
+    }
+
+    @PatchMapping("/{userId}/active")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changeUserActive(
+        @PathVariable UUID userId,
+        @Valid @RequestBody PatchUserActiveRequestDto dto
+    ) {
+        service.setActive(userId, dto.getActive());
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public GlobalCreatedDto createUser(
-        @Valid @RequestBody CreateUserDto dto,
+        @Valid @RequestBody CreateUserRequestDto dto,
         HttpServletRequest request
     ) {
         UserModel user = service.create(mapper.fromCreateDto(dto));
@@ -53,7 +101,7 @@ public class UserController {
     @PatchMapping("/{userId}/role")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void changeUserRole(
-        @Valid @RequestBody ChangeUserRoleDto dto,
+        @Valid @RequestBody ChangeUserRoleRequestDto dto,
         @PathVariable UUID userId
     ) {
         service.updateRole(mapper.fromChangeRoleDto(userId, dto));

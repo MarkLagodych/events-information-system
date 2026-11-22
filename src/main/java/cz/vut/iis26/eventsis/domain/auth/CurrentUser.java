@@ -8,5 +8,7 @@ public interface CurrentUser {
 
     UUID getId();
 
+    UUID getSessionId();
+
     boolean hasAnyRole(UserRole... roles);
 }

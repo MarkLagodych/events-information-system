@@ -2,6 +2,9 @@ spring:
   application:
     name: events-is
 
+  config:
+    import: "optional:file:./.env[extension=.properties][encoding=utf-8]"
+
   datasource:
     url: ${SPRING_DATASOURCE_URL}
     username: ${SPRING_DATASOURCE_USERNAME}
@@ -15,6 +18,7 @@ spring:
 jwt:
   secret: ${JWT_SECRET}
   issuer: ${JWT_ISSUER}
+  inactivity-timeout: ${JWT_INACTIVITY_TIMEOUT:PT15M}
 
 management:
   endpoint:
@@ -28,3 +32,6 @@ app:
     email: ${ADMIN_EMAIL}
     login: ${ADMIN_LOGIN}
     password: ${ADMIN_PASSWORD}
+
+  demo:
+    enabled: ${DEMO_DATA_ENABLED:false}

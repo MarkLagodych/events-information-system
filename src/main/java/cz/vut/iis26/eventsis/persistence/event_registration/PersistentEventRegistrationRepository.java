@@ -1,12 +1,16 @@
 package cz.vut.iis26.eventsis.persistence.event_registration;
 
-import cz.vut.iis26.eventsis.domain.event_registration.CreateEventRegistrationRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.event_registration.args.CreateEventRegistrationRepositoryArgs;
 import cz.vut.iis26.eventsis.domain.event_registration.CreatedEventRegistrationModel;
 import cz.vut.iis26.eventsis.domain.event_registration.EventRegistrationRepository;
 import cz.vut.iis26.eventsis.domain.event_registration.GetEventRegistrationModel;
+
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+
+import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -49,7 +53,36 @@ public class PersistentEventRegistrationRepository implements EventRegistrationR
     }
 
     @Override
+    public GetEventRegistrationModel confirmPayment(Long id) {
+        EventRegistrationEntity entity = jpaRepository
+            .findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Registration with id: '" + id + "' was not found."
+            ));
+
+        if (entity.getPaymentConfirmedAt() == null) {
+            entity.confirmPayment(Instant.now());
+            entity = jpaRepository.saveAndFlush(entity);
+        }
+
+        return mapper.toDomain(entity);
+    }
+
+    @Override
     public void deleteById(Long id) {
         jpaRepository.deleteById(id);
+    }
+
+    @Override
+    public long countByEventId(Long eventId) {
+        return jpaRepository.countByEventId(eventId);
+    }
+
+    @Override
+    public boolean existsByUserIdAndEventId(UUID userId, Long eventId) {
+        return jpaRepository.existsByUserIdAndEventId(
+            userId,
+            eventId
+        );
     }
 }

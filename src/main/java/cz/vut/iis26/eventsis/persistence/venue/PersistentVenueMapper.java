@@ -1,7 +1,7 @@
 package cz.vut.iis26.eventsis.persistence.venue;
 
 import cz.vut.iis26.eventsis.domain.venue.ApprovedVenueModel;
-import cz.vut.iis26.eventsis.domain.venue.CreateVenueRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.venue.args.CreateVenueRepositoryArgs;
 import cz.vut.iis26.eventsis.domain.venue.CreatedVenueModel;
 import cz.vut.iis26.eventsis.domain.venue.PatchedVenueModel;
 import cz.vut.iis26.eventsis.domain.venue.VenueModel;

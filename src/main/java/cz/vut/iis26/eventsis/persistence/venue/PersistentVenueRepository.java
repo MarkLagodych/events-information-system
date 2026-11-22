@@ -2,19 +2,16 @@ package cz.vut.iis26.eventsis.persistence.venue;
 
 import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
-import cz.vut.iis26.eventsis.domain.venue.ApproveVenueRepositoryArgs;
-import cz.vut.iis26.eventsis.domain.venue.ApprovedVenueModel;
-import cz.vut.iis26.eventsis.domain.venue.CreateVenueRepositoryArgs;
-import cz.vut.iis26.eventsis.domain.venue.CreatedVenueModel;
-import cz.vut.iis26.eventsis.domain.venue.PatchVenueRepositoryArgs;
-import cz.vut.iis26.eventsis.domain.venue.PatchedVenueModel;
-import cz.vut.iis26.eventsis.domain.venue.RejectVenueRepositoryArgs;
-import cz.vut.iis26.eventsis.domain.venue.VenueModel;
-import cz.vut.iis26.eventsis.domain.venue.VenueRepository;
+import cz.vut.iis26.eventsis.domain.venue.*;
+import cz.vut.iis26.eventsis.domain.venue.args.ApproveVenueRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.venue.args.CreateVenueRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.venue.args.PatchVenueRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.venue.args.RejectVenueRepositoryArgs;
+import org.springframework.stereotype.Component;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import org.springframework.stereotype.Component;
 
 @Component
 public class PersistentVenueRepository implements VenueRepository {
@@ -23,7 +20,7 @@ public class PersistentVenueRepository implements VenueRepository {
     private final PersistentVenueMapper mapper;
 
     public PersistentVenueRepository(
-            JpaVenueRepository jpaVenueRepository, PersistentVenueMapper mapper) {
+        JpaVenueRepository jpaVenueRepository, PersistentVenueMapper mapper) {
         this.jpaVenueRepository = jpaVenueRepository;
         this.mapper = mapper;
     }
@@ -31,8 +28,8 @@ public class PersistentVenueRepository implements VenueRepository {
     @Override
     public List<ApprovedVenueModel> findAllApproved() {
         return jpaVenueRepository.findByStatus(ApprovalStatus.APPROVED).stream()
-                .map(mapper::toDomainApproved)
-                .toList();
+            .map(mapper::toDomainApproved)
+            .toList();
     }
 
     @Override
@@ -43,8 +40,8 @@ public class PersistentVenueRepository implements VenueRepository {
     @Override
     public List<VenueModel> findAllByProposedById(UUID proposedById) {
         return jpaVenueRepository.findByProposedById(proposedById).stream()
-                .map(mapper::toDomain)
-                .toList();
+            .map(mapper::toDomain)
+            .toList();
     }
 
     @Override
@@ -54,10 +51,10 @@ public class PersistentVenueRepository implements VenueRepository {
 
     @Override
     public List<VenueModel> findAllByProposedByIdAndStatus(
-            UUID proposedById, ApprovalStatus status) {
+        UUID proposedById, ApprovalStatus status) {
         return jpaVenueRepository.findByProposedByIdAndStatus(proposedById, status).stream()
-                .map(mapper::toDomain)
-                .toList();
+            .map(mapper::toDomain)
+            .toList();
     }
 
     @Override
@@ -66,14 +63,20 @@ public class PersistentVenueRepository implements VenueRepository {
     }
 
     @Override
+    public Optional<VenueModel> findByIdForUpdate(Long id) {
+        return jpaVenueRepository.findByIdForUpdate(id)
+            .map(mapper::toDomain);
+    }
+
+    @Override
     public Optional<ApprovedVenueModel> findApprovedById(Long id) {
         return jpaVenueRepository
-                .findById(id)
-                .map(
-                        venueEntity ->
-                                venueEntity.getStatus() == ApprovalStatus.APPROVED
-                                        ? mapper.toDomainApproved(venueEntity)
-                                        : null);
+            .findById(id)
+            .map(venueEntity ->
+                venueEntity.getStatus() == ApprovalStatus.APPROVED
+                    ? mapper.toDomainApproved(venueEntity)
+                    : null
+            );
     }
 
     @Override
@@ -114,11 +117,11 @@ public class PersistentVenueRepository implements VenueRepository {
         }
         VenueEntity entity = optionalEntity.get();
         entity.patch(
-                args.getName(),
-                args.getAddress(),
-                args.getDescription(),
-                args.getStatus(),
-                args.getRejectionReason());
+            args.getName(),
+            args.getAddress(),
+            args.getDescription(),
+            args.getStatus(),
+            args.getRejectionReason());
         VenueEntity savedEntity = jpaVenueRepository.save(entity);
         return mapper.toDomainPatched(savedEntity);
     }
