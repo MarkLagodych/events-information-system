@@ -109,3 +109,9 @@ get included in the final JAR file.
 Also, for backend development:
 - [Java & Gradle support](https://marketplace.visualstudio.com/items?itemName=vscjava.vscode-java-pack)
 - [Spotless Java formatter integration](https://marketplace.visualstudio.com/items?itemName=richardwillis.vscode-spotless-gradle)
+
+## Teacher export
+
+```sh
+zip xbajzip00.zip $(git ls-files) -x docs/*.pdf
+```

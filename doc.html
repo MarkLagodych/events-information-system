@@ -17,7 +17,7 @@
 	<dt>Autoři</dt>
 	<dd>Patrik Bajzík
 	    <a href="mailto:xbajzip00@stud.fit.vutbr.cz">xbajzip00@stud.fit.vutbr.cz</a> -
-		Backend (HTTP API, doménová logika)
+		Backend (HTTP API, doménová logika), <u>vedoucí</u>
 	</dd>
 	<dd>Frederik Karl Heck
 	    <a href="mailto:xheckfr00@stud.fit.vutbr.cz">xheckfr00@stud.fit.vutbr.cz</a> -
@@ -33,16 +33,23 @@
 	<dd><a href="https://147.251.245.154/index.html">https://147.251.245.154/index.html</a></dd>
 </dl>
 
+
+
+
 <h2>Uživatelé systému pro testování</h2>
-<table>
-<tbody><tr><th>Login</th><th>Heslo</th><th>Role</th></tr>
-<tr><td>admin</td><td>admin</td><td>Administrátor</td></tr>
-<tr><td>moderator</td><td>moderator</td><td>Moderátor</td></tr>
-<tr><td>user</td><td>user</td><td>Registrovaný uživatel</td></tr>
-<tr><td></td><td></td><td>Neregistrovaný uživatel</td></tr>
-</tbody></table>
 
-
+<table style="border-collapse: collapse; text-align: left;">
+    <thead>
+        <tr> <th>Login</th> <th>Heslo</th> <th>Role</th> </tr>
+    </thead>
+    <tbody>
+        <tr> <td>admin</td> <td>admin</td> <td>Administrátor</td> </tr>
+        <tr> <td>demo_moderator</td> <td>DemoPass2026!</td> <td>Moderátor</td> </tr>
+        <tr> <td>demo_organizer</td> <td>DemoPass2026!</td> <td>Organizátor (uživatel)</td> </tr>
+        <tr> <td>demo_attendee</td> <td>DemoPass2026!</td> <td>Účastník (uživatel)</td> </tr>
+        <tr> <td>demo_attendee2</td> <td>DemoPass2026!</td> <td>Účastník (uživatel)</td> </tr>
+    </tbody>
+</table>
 
 
 
@@ -57,53 +64,55 @@
 
 
 
+
 <h2>Implementace</h2>
 
 <p>
-Backend je udělán v jazyce Java pomocí frameworku Spring a využíva tzv. DDD (Domain Driven Design).
-I když je DDD vhodné spíše pro větší systémy, tak jsme ho zvolili, protože jsme ho chtěli
-nastudovat.
+Backend je udělán v jazyce Java pomocí frameworku Spring a využívá DDD (Domain-Driven Design) v kombinaci s hexagonální architekturou (ports &amp; adapters). I když je tento přístup vhodný spíše pro větší systémy, zvolili jsme jej, abychom si jej prakticky vyzkoušeli.
 </p>
 
 <p>
-Projekt je rozdělen na klientskou část (SPA frontend v adresáři <code>src/frontend</code> napsaný v TypeScriptu s využitím Reactu a Tailwind CSS, sestavovaný pomocí Deno a Vite) a serverový REST API backend v adresáři <code>src/main/java/cz/vut/iis26/eventsis</code> napojený na databázi PostgreSQL.
-</p>
-
-<p>
-V souladu s principy DDD je backend rozdělen do vrstev oddělujících doménovou logiku od HTTP komunikace a databáze a současně vertikálně členěn podle jednotlivých doménových modulů: <code>auth</code> (přihlášení a registrace), <code>user</code> (správa uživatelů a rolí), <code>event</code> (události a kategorie vstupného), <code>venue</code> (místa konání), <code>category</code> (hierarchické kategorie), <code>event_registration</code> (registrace na události, kalendář a potvrzení plateb), <code>comment</code> (komentáře) a <code>review</code> (hodnocení událostí):
+Aplikace je rozdělena na klientskou SPA část v <code>src/frontend/</code> (React, TypeScript, Tailwind CSS, sestavovanou pomocí Deno a Vite) a serverový REST API backend v <code>src/main/java/cz/vut/iis26/eventsis/</code> napojený na databázi PostgreSQL. Backend je vertikálně členěn podle doménových modulů (<code>auth</code>, <code>user</code>, <code>event</code>, <code>venue</code>, <code>category</code>, <code>event_registration</code>, <code>comment</code>, <code>review</code>) a horizontálně rozdělen do následujících vrstev:
 </p>
 
 <ul>
     <li>
-        <b><code>domain/</code></b>: jádro aplikace s byznys logikou (schvalování událostí, míst a kategorií, kontrola kapacity a oprávnění rolí), nezávislé na databázi i HTTP vrstvě
+        <code>domain/</code>: jádro aplikace (doménová vrstva v DDD), které je zcela nezávislé na frameworku, HTTP i databázi; zapouzdřuje business logiku a definuje výstupní porty (rozhraní repozitářů).
         <ul>
-            <li>Servisní třídy (např. <code>domain/event/EventService.java</code>, <code>domain/event_registration/EventRegistrationService.java</code>)</li>
-            <li>Doménové modely a výjimky (<code>domain/shared/exceptions/DomainException.java</code>)</li>
-            <li>Rozhraní repozitářů (např. <code>domain/venue/VenueRepository.java</code>)</li>
+            <li><code>auth/</code>, <code>category/</code>, <code>comment/</code>, <code>event/</code>, <code>event_registration/</code>, <code>review/</code>, <code>user/</code>, <code>venue/</code> (např. <code>EventService</code>, <code>EventRegistrationService</code>, <code>GetEventModel</code>, <code>VenueModel</code>, <code>EventRepository</code>): doménové moduly obsahující servisní třídy s business pravidly (schvalování, kontrola kapacity, oprávnění rolí), doménové modely a rozhraní repozitářů.</li>
+            <li><code>*/args/</code>: vstupní objekty (argumenty) oddělující kontrakty servisních tříd a repozitářů od HTTP DTO a databázových entit.</li>
+            <li><code>*/mapper/</code>: mapery (MapStruct) pro převod mezi vstupními argumenty a doménovými modely.</li>
+            <li><code>shared/</code> (např. <code>DomainException</code>, <code>ApprovalTransitions</code>, <code>UserRole</code>): sdílené doménové výjimky, výčtové typy a stavové přechody schvalovacího procesu.</li>
         </ul>
     </li>
     <li>
-        <b><code>http/</code></b>: prezentační REST API vrstva pro komunikaci s frontendem a validaci vstupů
+        <code>http/</code>: vstupní adaptér (primary adapter / prezentační REST API vrstva) v hexagonální architektuře, který zpřístupňuje doménové případy použití přes HTTP endpointy a validuje vstupy.
         <ul>
-            <li>Controllery zpřístupňující jednotlivé případy použití (např. <code>http/event/EventController.java</code>, <code>http/venue/VenueController.java</code>, <code>http/category/CategoryController.java</code>)</li>
-            <li>DTO objekty požadavků a odpovědí</li>
-            <li>Mapery mezi DTO a doménovými modely (např. <code>http/event/EventPresentationMapper.java</code>)</li>
-            <li>Globální zpracování chyb (<code>http/shared/errors/CustomResponseEntityExceptionHandler.java</code>)</li>
+            <li><code>auth/</code>, <code>category/</code>, <code>comment/</code>, <code>event/</code>, <code>event_registration/</code>, <code>review/</code>, <code>user/</code>, <code>venue/</code> (např. <code>EventController</code>, <code>VenueController</code>, <code>EventRegistrationController</code>): doménové moduly obsahující REST controllery, které mapují HTTP požadavky na volání doménových služeb.</li>
+            <li><code>*/dto/request/</code>, <code>*/dto/response/</code>: datové přenosové objekty (DTO) definující strukturu JSON požadavků a odpovědí včetně validačních anotací.</li>
+            <li><code>*/mapper/</code>: mapery převádějící request DTO na doménové argumenty a doménové modely na response DTO.</li>
+            <li><code>security/</code> (např. <code>SpringSecurityCurrentUser</code>): adaptér propojující Spring Security kontext s doménovým rozhraním <code>CurrentUser</code>.</li>
+            <li><code>shared/</code> (např. <code>CustomResponseEntityExceptionHandler</code>, <code>GlobalErrorDto</code>, <code>AtLeastOneFieldNotNull</code>): globální mapování doménových a validačních výjimek na jednotné HTTP chybové odpovědi a vlastní validační anotace.</li>
         </ul>
     </li>
     <li>
-        <b><code>persistence/</code></b>: databázová vrstva implementující doménová rozhraní repozitářů pomocí Spring Data JPA
+        <code>persistence/</code>: výstupní adaptér (secondary adapter / databázová vrstva), který implementuje doménová rozhraní repozitářů pomocí Spring Data JPA.
         <ul>
-            <li>Implementace repozitářů (např. <code>persistence/event/PersistentEventRepository.java</code>, <code>JpaEventRepository.java</code>)</li>
-            <li>Databázové entity (např. <code>persistence/event/EventEntity.java</code>, <code>EventFeeEntity.java</code>, <code>persistence/venue/VenueEntity.java</code>)</li>
-            <li>Mapery mezi entitami a doménovými modely</li>
+            <li><code>auth/</code>, <code>category/</code>, <code>comment/</code>, <code>event/</code>, <code>event_registration/</code>, <code>review/</code>, <code>user/</code>, <code>venue/</code> (např. <code>EventEntity</code>, <code>EventFeeEntity</code>, <code>VenueEntity</code>, <code>JpaEventRepository</code>, <code>PersistentEventRepository</code>): moduly obsahující JPA entity, Spring Data JPA repozitáře, adaptéry implementující doménové porty repozitářů a mapery mezi entitami a doménovými modely.</li>
         </ul>
     </li>
     <li>
-        <b><code>config/</code></b>: konfigurace aplikace a zabezpečení
+        <code>config/</code>: infrastrukturní konfigurace Springu a inicializace aplikace.
         <ul>
-            <li>JWT autentizace a oprávnění pro jednotlivé role (<code>config/security/SecurityConfig.java</code>, <code>JwtConfig.java</code>)</li>
-            <li>Inicializace výchozího účtu administrátora při startu aplikace (<code>config/initialization/AdminInitializer.java</code>)</li>
+            <li><code>security/</code> (např. <code>SecurityConfig</code>, <code>JwtConfig</code>, <code>PasswordConfig</code>): konfigurace bezstavové JWT autentizace, hashování hesel a autorizace endpointů podle uživatelských rolí.</li>
+            <li><code>initialization/</code> (např. <code>AdminInitializer</code>, <code>DemoDataInitializer</code>): inicializace výchozího účtu administrátora a ukázkových dat při startu aplikace.</li>
+        </ul>
+    </li>
+    <li>
+        <code>src/frontend/src/</code>: klientská část (Single Page Application) komunikující s backendem přes REST API.
+        <ul>
+            <li><code>components/</code> (např. <code>EventPages</code>, <code>AdminPages</code>, <code>AuthPage</code>): React komponenty pro prohlížení a správu událostí, registrací, kalendáře i moderační/administrační rozhraní.</li>
+            <li><code>services/</code> (např. <code>api</code>, <code>eventMapper</code>): HTTP klient pro volání backendových endpointů a transformace dat pro uživatelské rozhraní.</li>
         </ul>
     </li>
 </ul>
@@ -111,12 +120,9 @@ V souladu s principy DDD je backend rozdělen do vrstev oddělujících doménov
 
 
 
-
 <h3>Databáze</h3>
 
-<span style="color: red;"><b>TODO</b></span>
-Zde vložte grafické schéma relační databáze (tabulek v databázi).
-
+<img src="docs/uml-diagram-v4.png" alt="Schéma databáze">
 
 
 
@@ -132,11 +138,12 @@ Zde vložte grafické schéma relační databáze (tabulek v databázi).
             <pre>
 cp config/template-application.properties config/application.properties
 cp config/template-postgres.env config/postgres.env
-            </pre>
+</pre>
         </p>
         <p>Ve výsledných souborech:</p>
         <p>
-            Zakomentujte řádek označený jako <code>Comment this line if you want to run this with Docker Compose!!!</code>.
+            Zakomentujte řádek označený jako
+            <code>Comment this line if you want to run this with Docker Compose!!!</code>.
         </p>
         <p>
             Změňte <code>__INSERT_PASSWORD_HERE__</code> na reálná hesla, např.:
@@ -144,19 +151,21 @@ cp config/template-postgres.env config/postgres.env
 SPRING_DATASOURCE_PASSWORD=eventsis_password
 POSTGRES_PASSWORD=eventsis_password
 ADMIN_PASSWORD=admin
-            </pre>
+</pre>
         </p>
         <p>
             <code>JWT_SECRET</code> si vygenerujte např. pomocí
             <a href="https://jwtsecrets.com/">jwtsecrets.com</a>.
         </p>
+        <p>
+            Ve výchozím nastavení aplikace naplňuje databázi výchozími daty při prvním spuštění.
+            Řídí se to nastavením <code>SEED_DATA</code> v
+            <code>application.properties</code>.
+        </p>
     </li>
     <li>
         <b>Sestavte a spusťte kontejnery:</b>
-        <pre>
-docker compose build
-docker compose up -d
-        </pre>
+        <pre>docker compose up -d --build</pre>
     </li>
 </ol>
 
@@ -180,20 +189,16 @@ GRANT ALL PRIVILEGES ON DATABASE eventsis_db TO eventsis_user;
 \c eventsis_db
 GRANT ALL ON SCHEMA public TO eventsis_user;
 \q
-        </pre>
+</pre>
     </li>
     <li>
         <b>Sestavte aplikaci:</b>
-        <pre>
-./gradlew bootJar
-        </pre>
+        <pre>./gradlew bootJar</pre>
         <p>(Na Windows: <code>gradlew.bat bootJar</code>)</p>
     </li>
     <li>
         <b>Spusťte aplikaci:</b>
-        <pre>
-java -jar build/libs/eventsis-0.0.1.jar
-        </pre>
+        <pre>java -jar build/libs/eventsis-0.0.1.jar</pre>
     </li>
 </ol>
 
