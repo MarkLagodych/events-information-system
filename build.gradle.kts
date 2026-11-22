@@ -81,7 +81,7 @@ val buildFrontend by tasks.registering(Exec::class) {
 }
 
 tasks.named("processResources") {
-    dependsOn(buildFrontend)
+    mustRunAfter(buildFrontend)
 }
 
 tasks.bootJar {
