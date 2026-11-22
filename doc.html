@@ -1,0 +1,134 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html><head>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projekt IIS</title>
+    <style type="text/css">
+    	table { border-collapse: collapse; }
+    	td, th { border: 1px solid black; padding: 0.3em 0.5em; text-align: left; }
+    	dt { font-weight: bold; margin-top: 0.5em; }
+    </style>
+</head>
+<body>
+
+<h1>Akce a události </h1>
+
+<dl>
+	<dt>Autoři</dt>
+	<dd>Patrik Bajzík
+	    <a href="mailto:xbajzip00@stud.fit.vutbr.cz">xbajzip00@stud.fit.vutbr.cz</a> -
+		Backend (HTTP API, doménová logika)
+	</dd>
+	<dd>Frederik Karl Heck
+	    <a href="mailto:xheckfr00@stud.fit.vutbr.cz">xheckfr00@stud.fit.vutbr.cz</a> -
+		Frontend
+	</dd>
+  <dd>Mark Lagodych
+	    <a href="mailto:xlagodm00@stud.fit.vutbr.cz">xlagodm00@stud.fit.vutbr.cz</a> -
+		Backend (databázová vrstva), DevOps
+	</dd>
+	<dt>URL aplikace</dt>
+	<dd><a href="http://www.stud.fit.vutbr.cz/~xbajzip00/IIS">http://www.stud.fit.vutbr.cz/~xbajzip00/IIS</a></dd>
+	<dd>Pozor: tento link obsahuje redirect na:</dd>
+	<dd><a href="https://147.251.245.154/index.html">https://147.251.245.154/index.html</a></dd>
+</dl>
+
+<h2>Uživatelé systému pro testování</h2>
+<table>
+<tbody><tr><th>Login</th><th>Heslo</th><th>Role</th></tr>
+<tr><td>admin</td><td>admin</td><td>Administrátor</td></tr>
+<tr><td>moderator</td><td>moderator</td><td>Moderátor</td></tr>
+<tr><td>user</td><td>user</td><td>Registrovaný uživatel</td></tr>
+<tr><td></td><td></td><td>Neregistrovaný uživatel</td></tr>
+</tbody></table>
+
+<h3>Video</h3>
+
+<p>Přiloľte odkaz na komentované video demostrující pouľití informačního systému. Zaměřte se na případy uľití definované zadáním (např. registrace uľivatele, správa uľivatelů a činnosti jednotlivých rolí). Video nahrajte například na VUT Google Drive, kde ho bude moľné přímo spustit z odkazu.</p>
+
+<h2>Implementace</h2>
+<p>Stručná dokumentace k implementaci, která popisuje, které části projektu (např. PHP skripty) implementují jednotlivé případy pouľití.</p>
+
+<h3>Databáze</h3>
+
+Zde vloľte grafické schéma relační databáze (tabulek v databázi).
+
+<h2>Instalace</h2>
+
+<h3>Pomocí Docker Compose</h3>
+
+<ol>
+    <li id="nastaveni-konfiguraci">
+        <b>Nastavte konfiguraci:</b>
+        <p>
+            Vytvořte konfigurační soubory z přiložených šablon:
+            <pre>
+cp config/template-application.properties config/application.properties
+cp config/template-postgres.env config/postgres.env
+            </pre>
+        </p>
+        <p>Ve výsledných souborech:</p>
+        <p>
+            Zakomentujte řádek označený jako <code>Comment this line if you want to run this with Docker Compose!!!</code>.
+        </p>
+        <p>
+            Změňte <code>__INSERT_PASSWORD_HERE__</code> na reálná hesla, např.:
+            <pre>
+SPRING_DATASOURCE_PASSWORD=eventsis_password
+POSTGRES_PASSWORD=eventsis_password
+ADMIN_PASSWORD=admin
+            </pre>
+        </p>
+        <p>
+            <code>JWT_SECRET</code> si vygenerujte např. pomocí
+            <a href="https://jwtsecrets.com/">jwtsecrets.com</a>.
+        </p>
+    </li>
+    <li>
+        <b>Sestavte a spusťte kontejnery:</b>
+        <pre>
+docker compose build
+docker compose up -d
+        </pre>
+    </li>
+</ol>
+
+<h3>Manuálně</h3>
+
+<p><b>Požadavky:</b> Java 25, Deno 2, PostgreSQL</p>
+
+<ol>
+    <li>
+        <b>Nastavte konfiguraci:</b>
+        Viz <a href="#nastaveni-konfiguraci">Nastavení konfiguraci</a>.
+    </li>
+    <li>
+        <b>Spusťte PostgreSQL:</b>
+        <pre>
+sudo -u postgres psql
+
+CREATE DATABASE eventsis_db;
+CREATE USER eventsis_user WITH PASSWORD 'eventsis_password';
+GRANT ALL PRIVILEGES ON DATABASE eventsis_db TO eventsis_user;
+\c eventsis_db
+GRANT ALL ON SCHEMA public TO eventsis_user;
+\q
+        </pre>
+    </li>
+    <li>
+        <b>Sestavte aplikaci:</b>
+        <pre>
+./gradlew bootJar
+        </pre>
+        <p>(Na Windows: <code>gradlew.bat bootJar</code>)</p>
+    </li>
+    <li>
+        <b>Spusťte aplikaci:</b>
+        <pre>
+java -jar build/libs/eventsis-0.0.1.jar
+        </pre>
+    </li>
+</ol>
+
+
+</body></html>
