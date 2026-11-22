@@ -1,6 +1,6 @@
-import type { AuthenticatedUser, EventRecord, TicketType } from "../types";
-import { MobileNav, NavButton } from "./EventPages";
-import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./ui";
+import type { AuthenticatedUser, EventRecord, TicketType } from "../types.ts";
+import { MobileNav, NavButton } from "./EventPages.tsx";
+import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./ui.tsx";
 
 type AppHeaderProps = {
     page: string;
@@ -44,55 +44,83 @@ export function AppHeader({
                         Events
                     </NavButton>
                     {isRegistered && (
-                        <NavButton active={page === "calendar"} onClick={() => onNavigate("calendar")}>
+                        <NavButton
+                            active={page === "calendar"}
+                            onClick={() => onNavigate("calendar")}
+                        >
                             My Calendar
                         </NavButton>
                     )}
                     {isRegistered && (
-                        <NavButton active={page === "suggest"} onClick={() => onNavigate("suggest")}>
+                        <NavButton
+                            active={page === "suggest"}
+                            onClick={() => onNavigate("suggest")}
+                        >
                             Suggest
                         </NavButton>
                     )}
                     {isRegistered && (
-                        <NavButton active={page === "my-events"} onClick={() => onNavigate("my-events")}>
+                        <NavButton
+                            active={page === "my-events"}
+                            onClick={() => onNavigate("my-events")}
+                        >
                             My Events
                         </NavButton>
                     )}
                     {isRegistered && (
-                        <NavButton active={page === "create"} onClick={() => onNavigate("create")}>
+                        <NavButton
+                            active={page === "create"}
+                            onClick={() => onNavigate("create")}
+                        >
                             Create Event
                         </NavButton>
                     )}
                     {canModerate && (
-                        <NavButton active={page === "moderation"} onClick={() => onNavigate("moderation")}>
+                        <NavButton
+                            active={page === "moderation"}
+                            onClick={() => onNavigate("moderation")}
+                        >
                             Moderation
                         </NavButton>
                     )}
                     {isAdmin && (
-                        <NavButton active={page === "users"} onClick={() => onNavigate("users")}>
+                        <NavButton
+                            active={page === "users"}
+                            onClick={() => onNavigate("users")}
+                        >
                             Users
                         </NavButton>
                     )}
                 </nav>
 
                 <div className="hidden items-center gap-2 md:flex">
-                    {user ? (
-                        <>
-                            <span className="text-sm font-semibold text-slate-600">
-                                {user.login} · {role}
-                            </span>
-                            <button onClick={onSignOut} className={buttonSecondary}>Sign out</button>
-                        </>
-                    ) : (
-                        <>
-                            <button onClick={() => onNavigate("login")} className={buttonSecondary}>
-                                Sign in
-                            </button>
-                            <button onClick={() => onNavigate("register")} className={buttonPrimary}>
-                                Create account
-                            </button>
-                        </>
-                    )}
+                    {user
+                        ? (
+                            <>
+                                <span className="text-sm font-semibold text-slate-600">
+                                    {user.login} · {role}
+                                </span>
+                                <button onClick={onSignOut} className={buttonSecondary}>
+                                    Sign out
+                                </button>
+                            </>
+                        )
+                        : (
+                            <>
+                                <button
+                                    onClick={() => onNavigate("login")}
+                                    className={buttonSecondary}
+                                >
+                                    Sign in
+                                </button>
+                                <button
+                                    onClick={() => onNavigate("register")}
+                                    className={buttonPrimary}
+                                >
+                                    Create account
+                                </button>
+                            </>
+                        )}
                 </div>
 
                 <button
@@ -108,7 +136,9 @@ export function AppHeader({
                     <div className="grid gap-4">
                         <MobileNav onClick={() => onNavigate("events")}>Events</MobileNav>
                         {isRegistered && (
-                            <MobileNav onClick={() => onNavigate("calendar")}>My Calendar</MobileNav>
+                            <MobileNav onClick={() => onNavigate("calendar")}>
+                                My Calendar
+                            </MobileNav>
                         )}
                         {isRegistered && (
                             <MobileNav onClick={() => onNavigate("my-events")}>My Events</MobileNav>
@@ -120,28 +150,40 @@ export function AppHeader({
                             <MobileNav onClick={() => onNavigate("suggest")}>Suggest</MobileNav>
                         )}
                         {canModerate && (
-                            <MobileNav onClick={() => onNavigate("moderation")}>Moderation</MobileNav>
+                            <MobileNav onClick={() => onNavigate("moderation")}>
+                                Moderation
+                            </MobileNav>
                         )}
                         {isAdmin && (
                             <MobileNav onClick={() => onNavigate("users")}>Users</MobileNav>
                         )}
-                        {user ? (
-                            <div className="flex items-center justify-between gap-3">
-                                <span className="text-sm font-semibold text-slate-600">
-                                    {user.login} · {role}
-                                </span>
-                                <button onClick={onSignOut} className={buttonSecondary}>Sign out</button>
-                            </div>
-                        ) : (
-                            <div className="grid grid-cols-2 gap-3">
-                                <button onClick={() => onNavigate("login")} className={buttonSecondary}>
-                                    Sign in
-                                </button>
-                                <button onClick={() => onNavigate("register")} className={buttonPrimary}>
-                                    Register
-                                </button>
-                            </div>
-                        )}
+                        {user
+                            ? (
+                                <div className="flex items-center justify-between gap-3">
+                                    <span className="text-sm font-semibold text-slate-600">
+                                        {user.login} · {role}
+                                    </span>
+                                    <button onClick={onSignOut} className={buttonSecondary}>
+                                        Sign out
+                                    </button>
+                                </div>
+                            )
+                            : (
+                                <div className="grid grid-cols-2 gap-3">
+                                    <button
+                                        onClick={() => onNavigate("login")}
+                                        className={buttonSecondary}
+                                    >
+                                        Sign in
+                                    </button>
+                                    <button
+                                        onClick={() => onNavigate("register")}
+                                        className={buttonPrimary}
+                                    >
+                                        Register
+                                    </button>
+                                </div>
+                            )}
                     </div>
                 </div>
             )}
@@ -190,7 +232,9 @@ export function RegistrationModal({
                     <h2 id="registration-title" className="text-xl font-black">
                         Register for {event.title}
                     </h2>
-                    <p className="mt-1 text-sm text-slate-500">Choose an admission type to continue.</p>
+                    <p className="mt-1 text-sm text-slate-500">
+                        Choose an admission type to continue.
+                    </p>
                 </div>
                 <Field label="Ticket category">
                     <select
@@ -211,15 +255,23 @@ export function RegistrationModal({
                         <input
                             type="checkbox"
                             checked={paymentConfirmed}
-                            onChange={(formEvent) => onPaymentConfirmedChange(formEvent.target.checked)}
+                            onChange={(formEvent) =>
+                                onPaymentConfirmedChange(formEvent.target.checked)}
                             className="mt-1"
                         />
-                        <span>I confirm that I have paid {selectedTicket?.price} for this ticket.</span>
+                        <span>
+                            I confirm that I have paid {selectedTicket?.price} for this ticket.
+                        </span>
                     </label>
                 )}
                 <div className="flex justify-end gap-3">
-                    <button type="button" onClick={onCancel} className={buttonSecondary}>Cancel</button>
-                    <button disabled={paymentRequired && !paymentConfirmed} className={buttonPrimary}>
+                    <button type="button" onClick={onCancel} className={buttonSecondary}>
+                        Cancel
+                    </button>
+                    <button
+                        disabled={paymentRequired && !paymentConfirmed}
+                        className={buttonPrimary}
+                    >
                         Confirm Registration
                     </button>
                 </div>

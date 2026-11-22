@@ -4,6 +4,7 @@ import type {
     BackendCategory,
     BackendCategoryRequest,
     BackendEvent,
+    BackendEventRegistration,
     BackendEventRequest,
     BackendRegistration,
     BackendVenue,
@@ -11,8 +12,7 @@ import type {
     Credentials,
     EventCreateData,
     UserRecord,
-    BackendEventRegistration,
-} from "../types";
+} from "../types.ts";
 
 const authTokenKey = "eventis-auth-token";
 

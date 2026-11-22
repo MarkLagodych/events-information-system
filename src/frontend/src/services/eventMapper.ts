@@ -1,4 +1,4 @@
-import type { BackendCategory, BackendEvent, BackendVenue, EventRecord } from "../types";
+import type { BackendCategory, BackendEvent, BackendVenue, EventRecord } from "../types.ts";
 
 export function toEventRecord(
     event: BackendEvent,
@@ -20,7 +20,7 @@ export function toEventRecord(
         id: String(event.id),
         title: event.title,
         category: parentCategory?.name ?? category?.name ?? "Uncategorized",
-        subcategory: category?.parentId == null ? "" : category.name,
+        subcategory: category?.parentId == null ? null : category.name,
         start: event.startsAt,
         end: event.endsAt,
         venue: venue?.name ?? "Unknown venue",

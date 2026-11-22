@@ -2,5 +2,10 @@
     "fmt": {
         "lineWidth": 100,
         "indentWidth": 4
+    },
+    "lint": {
+    "rules": {
+      "exclude": ["jsx-button-has-type", "no-window", "no-window-prefix"]
     }
+  }
 }

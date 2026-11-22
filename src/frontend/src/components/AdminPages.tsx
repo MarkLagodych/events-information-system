@@ -7,10 +7,10 @@ import type {
     Suggestion,
     UserRecord,
     VenueRecord,
-} from "../types";
-import { formatEventDate } from "../services/eventMapper";
-import { SectionHeading } from "./EventPages";
-import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./ui";
+} from "../types.ts";
+import { formatEventDate } from "../services/eventMapper.ts";
+import { SectionHeading } from "./EventPages.tsx";
+import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./ui.tsx";
 
 type ModerationPageProps = {
     events: EventRecord[];

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AuthPage } from "./components/AuthPage";
-import { ModerationPage, UsersPage } from "./components/AdminPages";
+import { AuthPage } from "./components/AuthPage.tsx";
+import { ModerationPage, UsersPage } from "./components/AdminPages.tsx";
 import {
     CalendarPage,
     CreateEventPage,
@@ -8,8 +8,8 @@ import {
     EventsPage,
     MyEventsPage,
     SuggestPage,
-} from "./components/EventPages";
-import { AppHeader, RegistrationModal } from "./components/AppChrome";
+} from "./components/EventPages.tsx";
+import { AppHeader, RegistrationModal } from "./components/AppChrome.tsx";
 import "./App.css";
 import {
     approveCategoryRequest,
@@ -40,8 +40,8 @@ import {
     submitEventComment,
     submitEventRating,
     updateVenue,
-} from "./services/api";
-import { toEventRecord } from "./services/eventMapper";
+} from "./services/api.ts";
+import { toEventRecord } from "./services/eventMapper.ts";
 
 import type {
     AuthenticatedUser,
@@ -53,7 +53,7 @@ import type {
     SuggestionDraft,
     UserRecord,
     VenueRecord,
-} from "./types";
+} from "./types.ts";
 
 interface NoticeBannerProps {
     notice: string;
@@ -64,7 +64,7 @@ function NoticeBanner({ notice }: NoticeBannerProps) {
 
     return (
         <div className="fixed left-1/2 top-5 z-50 w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 rounded-2xl bg-slate-900 px-5 py-3 text-sm font-medium text-white shadow-2xl">
-            ✓ {notice}
+            🔔 {notice}
         </div>
     );
 }
@@ -193,9 +193,7 @@ function CreateEventSection({
                 publicData.venues.map((item) => [item.id, item]),
             );
             onEventsUpdated(
-                publicData.events.map((event) =>
-                    toEventRecord(event, categoriesById, venuesById)
-                ),
+                publicData.events.map((event) => toEventRecord(event, categoriesById, venuesById)),
             );
             onFlash("Event created and submitted for approval.");
             onNavigate("events");
@@ -727,9 +725,10 @@ export function App() {
 
     const visibleEvents = useMemo(() => {
         return displayEvents.filter((event) => {
-            const text =
-                `${event.title} ${event.category} ${event.subcategory} ${event.venue} ${event.address} ${event.description}`
-                    .toLowerCase();
+            const text = `${event.title} ${event.category} ${
+                event.subcategory ?? ""
+            } ${event.venue} ${event.address} ${event.description}`
+                .toLowerCase();
             const matchesQuery = text.includes(query.toLowerCase());
             const matchesCategory = category === "All" || event.category === category;
             const allowedByStatus = event.status === "Approved" || canModerate;
@@ -965,7 +964,7 @@ export function App() {
             prev.map((event) => {
                 const count = counts.find(([eventId]) => eventId === event.id)?.[1];
                 return count == null ? event : { ...event, attendees: count };
-            }),
+            })
         );
     }
 
@@ -1018,7 +1017,9 @@ export function App() {
             )
         );
         void refreshEventAttendees([registrationEvent.id]).catch((error: Error) => {
-            flash(`Registration saved, but attendee count could not be refreshed: ${error.message}`);
+            flash(
+                `Registration saved, but attendee count could not be refreshed: ${error.message}`,
+            );
         });
         setRegistrationEventId(null);
         flash("Registration confirmed. The event was added to your calendar.");

@@ -37,7 +37,7 @@ export type EventRecord = {
     id: string;
     title: string;
     category: string;
-    subcategory: string;
+    subcategory: string | null;
     start: string;
     end: string;
     venue: string;

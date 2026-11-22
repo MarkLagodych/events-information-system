@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
-import { formatEventDate } from "../services/eventMapper";
+import { formatEventDate } from "../services/eventMapper.ts";
 import type {
     CategoryRecord,
     EventCreateData,
@@ -9,8 +9,8 @@ import type {
     SuggestionDraft,
     TicketType,
     VenueRecord,
-} from "../types";
-import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./ui";
+} from "../types.ts";
+import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./ui.tsx";
 
 export function NavButton(
     { active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode },
@@ -251,7 +251,7 @@ export function EventDetail(
                 onClick={onBack}
                 className="mb-5 font-semibold text-emerald-700 hover:underline"
             >
-                ← Back to events
+                ⬅️ Back to events
             </button>
             <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
                 <section className={`${cardClass} overflow-hidden`}>
@@ -260,9 +260,12 @@ export function EventDetail(
                             <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
                                 {event.category}
                             </span>
-                            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">
-                                {event.subcategory}
-                            </span>
+                            {event.subcategory &&
+                                (
+                                    <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">
+                                        {event.subcategory}
+                                    </span>
+                                )}
                             <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
                                 {event.status}
                             </span>
