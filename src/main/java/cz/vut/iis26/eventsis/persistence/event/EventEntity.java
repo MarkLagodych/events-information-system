@@ -84,6 +84,7 @@ public class EventEntity {
     )
     private UserEntity reviewedBy;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ApprovalStatus status;
 

@@ -19,6 +19,7 @@ public class CategoryEntity {
     @Column(nullable = false)
     private String name;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ApprovalStatus status;
 

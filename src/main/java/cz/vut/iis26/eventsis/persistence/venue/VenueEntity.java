@@ -25,6 +25,7 @@ public class VenueEntity {
 
     private String description;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ApprovalStatus status;
 
