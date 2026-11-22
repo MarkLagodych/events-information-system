@@ -1,3 +1,4 @@
+
 package cz.vut.iis26.eventsis.domain.category;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
@@ -14,7 +15,9 @@ import java.util.UUID;
     "name",
     "status",
     "parentId",
-    "proposedById"
+    "proposedById",
+    "rejectionReason",
+    "reviewedById"
 })
 public class CategoryModel {
 
@@ -23,4 +26,16 @@ public class CategoryModel {
     private final ApprovalStatus status;
     private final Long parentId; // FK
     private final UUID proposedById; // FK
+    private final String rejectionReason;
+    private final UUID reviewedById; // FK
+
+    public CategoryModel(
+        Long id,
+        String name,
+        ApprovalStatus status,
+        Long parentId,
+        UUID proposedById
+    ) {
+        this(id, name, status, parentId, proposedById, null, null);
+    }
 }

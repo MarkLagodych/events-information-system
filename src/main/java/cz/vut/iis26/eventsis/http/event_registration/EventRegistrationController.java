@@ -5,6 +5,7 @@ import cz.vut.iis26.eventsis.domain.event_registration.EventRegistrationService;
 import cz.vut.iis26.eventsis.http.event_registration.dto.request.CreateEventRegistrationRequestDto;
 import cz.vut.iis26.eventsis.http.event_registration.dto.response.ConfirmEventRegistrationResponseDto;
 import cz.vut.iis26.eventsis.http.event_registration.dto.response.CreatedEventRegistrationResponseDto;
+import cz.vut.iis26.eventsis.http.event_registration.dto.response.GetEventRegistrationCountResponseDto;
 import cz.vut.iis26.eventsis.http.event_registration.dto.response.GetEventRegistrationResponseDto;
 import cz.vut.iis26.eventsis.http.event_registration.mapper.EventRegistrationPresentationMapper;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalCreatedDto;
@@ -29,6 +30,21 @@ public class EventRegistrationController {
     ) {
         this.service = service;
         this.mapper = mapper;
+    }
+
+    @GetMapping("/events/{eventId}/registrations/count")
+    @ResponseStatus(HttpStatus.OK)
+    public GlobalOkDto getEventRegistrationCount(
+        @PathVariable("eventId") Long eventId,
+        HttpServletRequest request
+    ) {
+        return new GlobalOkDto(
+            "Event registration count retrieved successfully",
+            new GetEventRegistrationCountResponseDto(
+                service.getEventRegistrationCount(eventId)
+            ),
+            request.getRequestURI()
+        );
     }
 
     @PostMapping("/events/{eventId}/registrations")

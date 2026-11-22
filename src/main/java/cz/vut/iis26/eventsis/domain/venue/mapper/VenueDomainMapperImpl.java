@@ -14,8 +14,8 @@ public class VenueDomainMapperImpl implements VenueDomainMapper {
         CreateVenueArgs args
     ) {
         return new CreateVenueRepositoryArgs(
-            args.getAddress(),
             args.getName(),
+            args.getAddress(),
             args.getDescription(),
             proposedById
         );

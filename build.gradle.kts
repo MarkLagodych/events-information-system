@@ -25,7 +25,7 @@ repositories {
 }
 
 dependencies {
-	implementation("org.springframework.boot:spring-boot-starter-webmvc")
+    implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.springframework.security:spring-security-config")
     implementation("org.springframework.security:spring-security-oauth2-resource-server")
     implementation("org.springframework.security:spring-security-oauth2-jose")
@@ -40,8 +40,11 @@ dependencies {
 
     annotationProcessor("org.projectlombok:lombok")
 
-	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
-	testRuntimeOnly ("org.junit.platform:junit-platform-launcher")
+    testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testImplementation("org.mockito:mockito-core")
+    testImplementation("org.springframework:spring-test")
+    testRuntimeOnly ("org.junit.platform:junit-platform-launcher")
     testAnnotationProcessor ("org.projectlombok:lombok")
 }
 
@@ -49,8 +52,18 @@ tasks.withType<Test> {
 	useJUnitPlatform()
 }
 
+// Fast backend-only suite; excludes the original @SpringBootTest smoke test
+// because that test requires a configured PostgreSQL database and secrets.
+tasks.register<Test>("backendUnitTest") {
+    group = "verification"
+    description = "Run backend unit tests without starting the app, PostgreSQL or frontend"
+    testClassesDirs = sourceSets["test"].output.classesDirs
+    classpath = sourceSets["test"].runtimeClasspath
+    useJUnitPlatform()
+    exclude("**/EventsIsApplicationTests.class")
+}
 
-val installFrontend by tasks.registering(Exec::class) {
+val installFrontend = tasks.register<Exec>("installFrontend") {
     group = "build"
     description = "Installs frontend dependencies using Deno in src/frontend"
 
@@ -63,7 +76,7 @@ val installFrontend by tasks.registering(Exec::class) {
     }
 }
 
-val buildFrontend by tasks.registering(Exec::class) {
+val buildFrontend = tasks.register<Exec>("buildFrontend") {
     dependsOn(installFrontend)
     group = "build"
     description = "Builds the frontend using Deno in src/frontend"

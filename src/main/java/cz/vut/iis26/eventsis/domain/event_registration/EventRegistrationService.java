@@ -38,6 +38,17 @@ public class EventRegistrationService {
         this.eventRepository = eventRepository;
     }
 
+    @Transactional(readOnly = true)
+    public long getEventRegistrationCount(Long eventId) {
+        eventRepository.findApprovedById(eventId).orElseThrow(
+            () -> new ResourceNotFoundException(
+                "Approved event with id: '" + eventId + "' was not found."
+            )
+        );
+
+        return repository.countByEventId(eventId);
+    }
+
     @Transactional
     @PreAuthorize("isAuthenticated()")
     public CreatedEventRegistrationModel saveEventRegistration(
@@ -147,7 +158,10 @@ public class EventRegistrationService {
         boolean isOrganizer =
             currentUser.getId().equals(event.getOrganizerId());
 
-        if (!isOrganizer && !currentUser.hasAnyRole(UserRole.ADMIN)) {
+        if (!isOrganizer && !currentUser.hasAnyRole(
+            UserRole.MODERATOR,
+            UserRole.ADMIN
+        )) {
             throw new UnauthorizedException(
                 "Only the organizer or admin" +
                     " can view all event registrations."
