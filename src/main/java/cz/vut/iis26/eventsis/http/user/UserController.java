@@ -8,6 +8,7 @@ import cz.vut.iis26.eventsis.http.user.dto.request.ChangeUserRoleRequestDto;
 import cz.vut.iis26.eventsis.http.user.dto.request.CreateUserRequestDto;
 import cz.vut.iis26.eventsis.http.user.dto.request.PatchUserActiveRequestDto;
 import cz.vut.iis26.eventsis.http.user.dto.request.UpdateUserProfileRequestDto;
+import cz.vut.iis26.eventsis.http.user.dto.response.PublicUserResponseDto;
 import cz.vut.iis26.eventsis.http.user.mapper.UserPresentationMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -40,6 +41,24 @@ public class UserController {
         return new GlobalOkDto(
             "User profile data retrieved successfully",
             service.getMe(),
+            request.getRequestURI()
+        );
+    }
+
+    @GetMapping("/{userId}/public")
+    @ResponseStatus(HttpStatus.OK)
+    public GlobalOkDto getPublicUserProfile(
+        @PathVariable UUID userId,
+        HttpServletRequest request
+    ) {
+        UserModel user = service.getPublicProfile(userId);
+
+        return new GlobalOkDto(
+            "Public user profile retrieved successfully",
+            new PublicUserResponseDto(
+                user.getId(),
+                user.getLogin()
+            ),
             request.getRequestURI()
         );
     }

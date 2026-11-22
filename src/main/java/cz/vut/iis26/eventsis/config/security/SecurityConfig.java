@@ -55,6 +55,7 @@ public class SecurityConfig {
                     "/api/auth/login"
                 ).permitAll()
                 .requestMatchers(HttpMethod.GET,
+                    "/api/users/{userId}/public",
                     "/api/categories",
                     "/api/events",
                     "/api/events/{eventId:[0-9]+}",
