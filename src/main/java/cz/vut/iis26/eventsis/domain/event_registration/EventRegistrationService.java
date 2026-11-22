@@ -147,7 +147,10 @@ public class EventRegistrationService {
         boolean isOrganizer =
             currentUser.getId().equals(event.getOrganizerId());
 
-        if (!isOrganizer && !currentUser.hasAnyRole(UserRole.ADMIN)) {
+        if (!isOrganizer && !currentUser.hasAnyRole(
+            UserRole.MODERATOR,
+            UserRole.ADMIN
+        )) {
             throw new UnauthorizedException(
                 "Only the organizer or admin" +
                     " can view all event registrations."
