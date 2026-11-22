@@ -6,12 +6,10 @@ import {
     CreateEventPage,
     EventDetail,
     EventsPage,
-    MobileNav,
     MyEventsPage,
-    NavButton,
     SuggestPage,
 } from "./components/EventPages";
-import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./components/ui";
+import { AppHeader, RegistrationModal } from "./components/AppChrome";
 import "./App.css";
 import {
     approveCategoryRequest,
@@ -861,237 +859,30 @@ export function App() {
                 </div>
             )}
 
-            <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
-                <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-                    <button
-                        onClick={() => navigate("events")}
-                        className="flex items-center gap-2 text-xl font-black tracking-tight text-slate-900"
-                    >
-                        <span className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-600 text-white">
-                            E
-                        </span>
-                        Eventis
-                    </button>
-                    <nav className="hidden items-center gap-1 lg:flex">
-                        <NavButton active={page === "events"} onClick={() => navigate("events")}>
-                            Events
-                        </NavButton>
-                        {isRegistered && (
-                            <NavButton
-                                active={page === "calendar"}
-                                onClick={() => navigate("calendar")}
-                            >
-                                My Calendar
-                            </NavButton>
-                        )}
-                        {isRegistered && (
-                            <NavButton
-                                active={page === "suggest"}
-                                onClick={() => navigate("suggest")}
-                            >
-                                Suggest
-                            </NavButton>
-                        )}
-                        {isRegistered && (
-                            <NavButton
-                                active={page === "my-events"}
-                                onClick={() => navigate("my-events")}
-                            >
-                                My Events
-                            </NavButton>
-                        )}
-                        {isRegistered && (
-                            <NavButton
-                                active={page === "create"}
-                                onClick={() => navigate("create")}
-                            >
-                                Create Event
-                            </NavButton>
-                        )}
-                        {canModerate && (
-                            <NavButton
-                                active={page === "moderation"}
-                                onClick={() => navigate("moderation")}
-                            >
-                                Moderation
-                            </NavButton>
-                        )}
-                        {isAdmin && (
-                            <NavButton
-                                active={page === "users"}
-                                onClick={() => navigate("users")}
-                            >
-                                Users
-                            </NavButton>
-                        )}
-                    </nav>
+            <AppHeader
+                page={page}
+                user={user}
+                role={role}
+                isRegistered={isRegistered}
+                canModerate={canModerate}
+                isAdmin={isAdmin}
+                mobileMenu={mobileMenu}
+                onNavigate={navigate}
+                onToggleMobileMenu={() => setMobileMenu((value) => !value)}
+                onSignOut={signOut}
+            />
 
-                    <div className="hidden items-center gap-2 md:flex">
-                        {user
-                            ? (
-                                <>
-                                    <span className="text-sm font-semibold text-slate-600">
-                                        {user.login} · {role}
-                                    </span>
-                                    <button onClick={signOut} className={buttonSecondary}>
-                                        Sign out
-                                    </button>
-                                </>
-                            )
-                            : (
-                                <>
-                                    <button
-                                        onClick={() => navigate("login")}
-                                        className={buttonSecondary}
-                                    >
-                                        Sign in
-                                    </button>
-                                    <button
-                                        onClick={() => navigate("register")}
-                                        className={buttonPrimary}
-                                    >
-                                        Create account
-                                    </button>
-                                </>
-                            )}
-                    </div>
-
-                    <button
-                        onClick={() => setMobileMenu((v) => !v)}
-                        className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold lg:hidden"
-                    >
-                        Menu
-                    </button>
-                </div>
-
-                {mobileMenu && (
-                    <div className="border-t border-slate-200 bg-white px-4 py-6 lg:hidden">
-                        <div className="grid gap-4">
-                            <MobileNav onClick={() => navigate("events")}>Events</MobileNav>
-                            {isRegistered && (
-                                <MobileNav onClick={() => navigate("calendar")}>
-                                    My Calendar
-                                </MobileNav>
-                            )}
-                            {isRegistered && (
-                                <MobileNav onClick={() => navigate("my-events")}>
-                                    My Events
-                                </MobileNav>
-                            )}
-                            {isRegistered && (
-                                <MobileNav onClick={() => navigate("create")}>
-                                    Create Event
-                                </MobileNav>
-                            )}
-                            {isRegistered && (
-                                <MobileNav onClick={() => navigate("suggest")}>Suggest</MobileNav>
-                            )}
-                            {canModerate && (
-                                <MobileNav onClick={() => navigate("moderation")}>
-                                    Moderation
-                                </MobileNav>
-                            )}
-                            {isAdmin && (
-                                <MobileNav onClick={() => navigate("users")}>Users</MobileNav>
-                            )}
-                            {user
-                                ? (
-                                    <div className="flex items-center justify-between gap-3">
-                                        <span className="text-sm font-semibold text-slate-600">
-                                            {user.login} · {role}
-                                        </span>
-                                        <button onClick={signOut} className={buttonSecondary}>
-                                            Sign out
-                                        </button>
-                                    </div>
-                                )
-                                : (
-                                    <div className="grid grid-cols-2 gap-3">
-                                        <button
-                                            onClick={() => navigate("login")}
-                                            className={buttonSecondary}
-                                        >
-                                            Sign in
-                                        </button>
-                                        <button
-                                            onClick={() => navigate("register")}
-                                            className={buttonPrimary}
-                                        >
-                                            Register
-                                        </button>
-                                    </div>
-                                )}
-                        </div>
-                    </div>
-                )}
-            </header>
-
-            {registrationEvent && (
-                <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/50 p-4">
-                    <form
-                        role="dialog"
-                        aria-modal="true"
-                        aria-labelledby="registration-title"
-                        onSubmit={(event) => {
-                            event.preventDefault();
-                            confirmRegistration();
-                        }}
-                        className={`${cardClass} w-full max-w-md space-y-4 p-6 shadow-2xl`}
-                    >
-                        <div>
-                            <h2 id="registration-title" className="text-xl font-black">
-                                Register for {registrationEvent.title}
-                            </h2>
-                            <p className="mt-1 text-sm text-slate-500">
-                                Choose an admission type to continue.
-                            </p>
-                        </div>
-                        <Field label="Ticket category">
-                            <select
-                                required
-                                value={selectedTicketType}
-                                onChange={(event) => setSelectedTicketType(event.target.value)}
-                                className={inputClass}
-                            >
-                                {registrationEvent.ticketTypes.map((ticket) => (
-                                    <option key={ticket.name} value={ticket.name}>
-                                        {ticket.name} · {ticket.price}
-                                    </option>
-                                ))}
-                            </select>
-                        </Field>
-                        {paymentRequired && (
-                            <label className="flex items-start gap-3 text-sm text-slate-700">
-                                <input
-                                    type="checkbox"
-                                    checked={paymentConfirmed}
-                                    onChange={(event) => setPaymentConfirmed(event.target.checked)}
-                                    className="mt-1"
-                                />
-                                <span>
-                                    I confirm that I have paid {selectedTicket?.price}{" "}
-                                    for this ticket.
-                                </span>
-                            </label>
-                        )}
-                        <div className="flex justify-end gap-3">
-                            <button
-                                type="button"
-                                onClick={() => setRegistrationEventId(null)}
-                                className={buttonSecondary}
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                disabled={paymentRequired && !paymentConfirmed}
-                                className={buttonPrimary}
-                            >
-                                Confirm Registration
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            )}
+            <RegistrationModal
+                event={registrationEvent ?? null}
+                ticketType={selectedTicketType}
+                paymentConfirmed={paymentConfirmed}
+                paymentRequired={paymentRequired}
+                selectedTicket={selectedTicket}
+                onTicketTypeChange={setSelectedTicketType}
+                onPaymentConfirmedChange={setPaymentConfirmed}
+                onCancel={() => setRegistrationEventId(null)}
+                onConfirm={confirmRegistration}
+            />
 
             <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">{renderPage()}</main>
 
