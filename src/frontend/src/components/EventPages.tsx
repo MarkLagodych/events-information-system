@@ -195,7 +195,7 @@ export function EventsPage(
                 ))}
             </div>
 
-            {events.length === 0 && requests.length === 0 && (
+            {events.length === 0 && (
                 <div className={`mt-6 p-10 text-center ${cardClass}`}>
                     <p className="text-lg font-bold">
                         {loading
