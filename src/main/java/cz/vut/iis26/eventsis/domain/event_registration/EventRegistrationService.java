@@ -38,6 +38,17 @@ public class EventRegistrationService {
         this.eventRepository = eventRepository;
     }
 
+    @Transactional(readOnly = true)
+    public long getEventRegistrationCount(Long eventId) {
+        eventRepository.findApprovedById(eventId).orElseThrow(
+            () -> new ResourceNotFoundException(
+                "Approved event with id: '" + eventId + "' was not found."
+            )
+        );
+
+        return repository.countByEventId(eventId);
+    }
+
     @Transactional
     @PreAuthorize("isAuthenticated()")
     public CreatedEventRegistrationModel saveEventRegistration(
