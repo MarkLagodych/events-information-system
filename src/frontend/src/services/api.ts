@@ -105,9 +105,7 @@ export async function getMyRegistrations(token: string) {
         "/api/event-registrations?mine=true",
         { headers: { Authorization: `Bearer ${token}` } },
     );
-    return (response.data?.details ?? []).map((registration) =>
-        String(registration.eventId)
-    );
+    return (response.data?.details ?? []).map((registration) => String(registration.eventId));
 }
 
 export async function registerForEvent(eventId: string, eventFeeId: number) {

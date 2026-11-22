@@ -1,6 +1,13 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import type { CategoryEditor, CategoryRecord, EventRecord, Suggestion, UserRecord, VenueRecord } from "../types";
+import type {
+    CategoryEditor,
+    CategoryRecord,
+    EventRecord,
+    Suggestion,
+    UserRecord,
+    VenueRecord,
+} from "../types";
 import { formatEventDate } from "../services/eventMapper";
 import { SectionHeading } from "./EventPages";
 import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./ui";
@@ -12,7 +19,10 @@ type ModerationPageProps = {
     onReviewSuggestion: (suggestion: Suggestion, approved: boolean) => void;
     onApproveEvent: (id: string) => void;
     onRejectEvent: (id: string) => void;
-    onUpdateVenue: (venue: VenueRecord, changes: Pick<VenueRecord, "name" | "address" | "description">) => void;
+    onUpdateVenue: (
+        venue: VenueRecord,
+        changes: Pick<VenueRecord, "name" | "address" | "description">,
+    ) => void;
 };
 
 export function ModerationPage({
@@ -66,17 +76,27 @@ export function ModerationPage({
                                     </p>
                                 </div>
                                 <div className="mt-4 flex gap-2">
-                                    <button onClick={() => onApproveEvent(event.id)} className={buttonPrimary}>
+                                    <button
+                                        onClick={() =>
+                                            onApproveEvent(event.id)}
+                                        className={buttonPrimary}
+                                    >
                                         Approve
                                     </button>
-                                    <button onClick={() => onRejectEvent(event.id)} className={buttonSecondary}>
+                                    <button
+                                        onClick={() =>
+                                            onRejectEvent(event.id)}
+                                        className={buttonSecondary}
+                                    >
                                         Reject
                                     </button>
                                 </div>
                             </div>
                         ))}
                         {events.length === 0 && (
-                            <p className="mt-4 text-sm text-slate-500">No events are waiting for approval.</p>
+                            <p className="mt-4 text-sm text-slate-500">
+                                No events are waiting for approval.
+                            </p>
                         )}
                     </div>
                 </section>
@@ -88,13 +108,19 @@ export function ModerationPage({
                             <div key={venue.id} className="rounded-2xl bg-slate-50 p-4">
                                 <h3 className="font-black">{venue.name}</h3>
                                 <p className="mt-1 text-sm text-slate-500">{venue.address}</p>
-                                <button onClick={() => editVenue(venue)} className={`${buttonSecondary} mt-4`}>
+                                <button
+                                    onClick={() =>
+                                        editVenue(venue)}
+                                    className={`${buttonSecondary} mt-4`}
+                                >
                                     Edit Venue
                                 </button>
                             </div>
                         ))}
                         {venues.length === 0 && (
-                            <p className="mt-4 text-sm text-slate-500">No approved venues are available.</p>
+                            <p className="mt-4 text-sm text-slate-500">
+                                No approved venues are available.
+                            </p>
                         )}
                     </div>
                 </section>
@@ -107,24 +133,30 @@ export function ModerationPage({
                                 <p className="text-xs font-bold uppercase text-emerald-700">
                                     {suggestion.kind === "venue"
                                         ? "Venue"
-                                        : suggestion.kind === "subcategory" ? "Subcategory" : "Category"}
+                                        : suggestion.kind === "subcategory"
+                                        ? "Subcategory"
+                                        : "Category"}
                                 </p>
                                 <h3 className="mt-1 font-black">{suggestion.name}</h3>
                                 {suggestion.parent && (
-                                    <p className="text-sm text-slate-600">Under {suggestion.parent}</p>
+                                    <p className="text-sm text-slate-600">
+                                        Under {suggestion.parent}
+                                    </p>
                                 )}
                                 {suggestion.address && (
                                     <p className="text-sm text-slate-600">{suggestion.address}</p>
                                 )}
                                 <div className="mt-4 flex gap-2">
                                     <button
-                                        onClick={() => onReviewSuggestion(suggestion, true)}
+                                        onClick={() =>
+                                            onReviewSuggestion(suggestion, true)}
                                         className={buttonPrimary}
                                     >
                                         Approve
                                     </button>
                                     <button
-                                        onClick={() => onReviewSuggestion(suggestion, false)}
+                                        onClick={() =>
+                                            onReviewSuggestion(suggestion, false)}
                                         className={buttonSecondary}
                                     >
                                         Reject
@@ -133,7 +165,9 @@ export function ModerationPage({
                             </div>
                         ))}
                         {suggestions.length === 0 && (
-                            <p className="text-sm text-slate-500">No requests are waiting for review.</p>
+                            <p className="text-sm text-slate-500">
+                                No requests are waiting for review.
+                            </p>
                         )}
                     </div>
                 </section>
@@ -152,7 +186,11 @@ export function ModerationPage({
                             <input
                                 required
                                 value={venueDraft.name}
-                                onChange={(event) => setVenueDraft((prev) => ({ ...prev, name: event.target.value }))}
+                                onChange={(event) =>
+                                    setVenueDraft((prev) => ({
+                                        ...prev,
+                                        name: event.target.value,
+                                    }))}
                                 className={inputClass}
                             />
                         </Field>
@@ -160,19 +198,31 @@ export function ModerationPage({
                             <input
                                 required
                                 value={venueDraft.address}
-                                onChange={(event) => setVenueDraft((prev) => ({ ...prev, address: event.target.value }))}
+                                onChange={(event) =>
+                                    setVenueDraft((prev) => ({
+                                        ...prev,
+                                        address: event.target.value,
+                                    }))}
                                 className={inputClass}
                             />
                         </Field>
                         <Field label="Description">
                             <textarea
                                 value={venueDraft.description}
-                                onChange={(event) => setVenueDraft((prev) => ({ ...prev, description: event.target.value }))}
+                                onChange={(event) =>
+                                    setVenueDraft((prev) => ({
+                                        ...prev,
+                                        description: event.target.value,
+                                    }))}
                                 className={`${inputClass} min-h-24`}
                             />
                         </Field>
                         <div className="flex justify-end gap-3">
-                            <button type="button" onClick={() => setEditingVenue(null)} className={buttonSecondary}>
+                            <button
+                                type="button"
+                                onClick={() => setEditingVenue(null)}
+                                className={buttonSecondary}
+                            >
                                 Cancel
                             </button>
                             <button className={buttonPrimary}>Save Venue</button>
@@ -229,27 +279,38 @@ export function CategoriesPage({ categories, categoryIds, onCreateCategory }: Ca
                 {categories.map((category) => (
                     <section key={category.name} className={`${cardClass} overflow-hidden`}>
                         <button
-                            onClick={() => setOpenCategory((prev) => prev === category.name ? null : category.name)}
+                            onClick={() =>
+                                setOpenCategory((prev) =>
+                                    prev === category.name ? null : category.name
+                                )}
                             aria-expanded={openCategory === category.name}
                             className="flex w-full items-center justify-between px-6 py-5 text-left font-black"
                         >
                             {category.name}
-                            <span aria-hidden="true">{openCategory === category.name ? "−" : "+"}</span>
+                            <span aria-hidden="true">
+                                {openCategory === category.name ? "−" : "+"}
+                            </span>
                         </button>
                         {openCategory === category.name && (
                             <div className="border-t border-slate-200 px-6 py-5">
                                 <div className="flex flex-wrap gap-2">
                                     {category.children.map((child) => (
-                                        <span key={child} className="rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-semibold text-slate-700">
+                                        <span
+                                            key={child}
+                                            className="rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-semibold text-slate-700"
+                                        >
                                             {child}
                                         </span>
                                     ))}
                                     {category.children.length === 0 && (
-                                        <p className="text-sm text-slate-500">No subcategories yet.</p>
+                                        <p className="text-sm text-slate-500">
+                                            No subcategories yet.
+                                        </p>
                                     )}
                                 </div>
                                 <button
-                                    onClick={() => openEditor("add-subcategory", category.name)}
+                                    onClick={() =>
+                                        openEditor("add-subcategory", category.name)}
                                     className={`${buttonSecondary} mt-5`}
                                 >
                                     Add Subcategory
@@ -272,9 +333,15 @@ export function CategoriesPage({ categories, categoryIds, onCreateCategory }: Ca
                             {editor.mode === "add-category" ? "Add Category" : "Add Subcategory"}
                         </h2>
                         {editor.mode === "add-subcategory" && (
-                            <p className="text-sm text-slate-600">Parent category: {editor.parent}</p>
+                            <p className="text-sm text-slate-600">
+                                Parent category: {editor.parent}
+                            </p>
                         )}
-                        <Field label={editor.mode === "add-subcategory" ? "Subcategory Name" : "Category Name"}>
+                        <Field
+                            label={editor.mode === "add-subcategory"
+                                ? "Subcategory Name"
+                                : "Category Name"}
+                        >
                             <input
                                 autoFocus
                                 required
@@ -284,7 +351,13 @@ export function CategoriesPage({ categories, categoryIds, onCreateCategory }: Ca
                             />
                         </Field>
                         <div className="flex justify-end gap-3">
-                            <button type="button" onClick={() => setEditor(null)} className={buttonSecondary}>Cancel</button>
+                            <button
+                                type="button"
+                                onClick={() => setEditor(null)}
+                                className={buttonSecondary}
+                            >
+                                Cancel
+                            </button>
                             <button className={buttonPrimary}>Submit for Approval</button>
                         </div>
                     </form>
@@ -296,7 +369,9 @@ export function CategoriesPage({ categories, categoryIds, onCreateCategory }: Ca
 
 type UsersPageProps = {
     users: UserRecord[];
-    onCreateUser: (user: { login: string; email: string; password: string; role: "USER" | "MODERATOR" }) => void;
+    onCreateUser: (
+        user: { login: string; email: string; password: string; role: "USER" | "MODERATOR" },
+    ) => void;
     onUpdateRole: (user: UserRecord, role: "USER" | "MODERATOR") => void;
     onToggleActive: (user: UserRecord) => void;
 };
@@ -328,7 +403,11 @@ export function UsersPage({ users, onCreateUser, onUpdateRole, onToggleActive }:
                 eyebrow="Administrator"
                 title="User Management"
                 text="Manage user access and account status. The Administrator role cannot be assigned here."
-                action={<button onClick={() => setShowNewUserForm(true)} className={buttonPrimary}>+ Add User</button>}
+                action={
+                    <button onClick={() => setShowNewUserForm(true)} className={buttonPrimary}>
+                        + Add User
+                    </button>
+                }
             />
             {showNewUserForm && (
                 <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/50 p-4">
@@ -341,18 +420,46 @@ export function UsersPage({ users, onCreateUser, onUpdateRole, onToggleActive }:
                     >
                         <h2 id="new-user-title" className="text-xl font-black">Add User</h2>
                         <Field label="Login">
-                            <input required value={newUser.login} onChange={(event) => setNewUser((prev) => ({ ...prev, login: event.target.value }))} className={inputClass} />
+                            <input
+                                required
+                                value={newUser.login}
+                                onChange={(event) =>
+                                    setNewUser((prev) => ({ ...prev, login: event.target.value }))}
+                                className={inputClass}
+                            />
                         </Field>
                         <Field label="Email">
-                            <input required type="email" value={newUser.email} onChange={(event) => setNewUser((prev) => ({ ...prev, email: event.target.value }))} className={inputClass} />
+                            <input
+                                required
+                                type="email"
+                                value={newUser.email}
+                                onChange={(event) =>
+                                    setNewUser((prev) => ({ ...prev, email: event.target.value }))}
+                                className={inputClass}
+                            />
                         </Field>
                         <Field label="Temporary Password">
-                            <input required type="password" minLength={8} value={newUser.password} onChange={(event) => setNewUser((prev) => ({ ...prev, password: event.target.value }))} className={inputClass} />
+                            <input
+                                required
+                                type="password"
+                                minLength={8}
+                                value={newUser.password}
+                                onChange={(event) =>
+                                    setNewUser((prev) => ({
+                                        ...prev,
+                                        password: event.target.value,
+                                    }))}
+                                className={inputClass}
+                            />
                         </Field>
                         <Field label="Role">
                             <select
                                 value={newUser.role}
-                                onChange={(event) => setNewUser((prev) => ({ ...prev, role: event.target.value as "USER" | "MODERATOR" }))}
+                                onChange={(event) =>
+                                    setNewUser((prev) => ({
+                                        ...prev,
+                                        role: event.target.value as "USER" | "MODERATOR",
+                                    }))}
                                 className={inputClass}
                             >
                                 <option value="USER">Registered User</option>
@@ -360,7 +467,13 @@ export function UsersPage({ users, onCreateUser, onUpdateRole, onToggleActive }:
                             </select>
                         </Field>
                         <div className="flex justify-end gap-3">
-                            <button type="button" onClick={() => setShowNewUserForm(false)} className={buttonSecondary}>Cancel</button>
+                            <button
+                                type="button"
+                                onClick={() => setShowNewUserForm(false)}
+                                className={buttonSecondary}
+                            >
+                                Cancel
+                            </button>
                             <button className={buttonPrimary}>Create User</button>
                         </div>
                     </form>
@@ -385,11 +498,21 @@ export function UsersPage({ users, onCreateUser, onUpdateRole, onToggleActive }:
                                     <td className="px-5 py-4 text-slate-500">{user.email}</td>
                                     <td className="px-5 py-4">
                                         {user.role === "ADMIN"
-                                            ? <span className="font-semibold">Administrator (protected)</span>
+                                            ? (
+                                                <span className="font-semibold">
+                                                    Administrator (protected)
+                                                </span>
+                                            )
                                             : (
                                                 <select
                                                     value={user.role}
-                                                    onChange={(event) => onUpdateRole(user, event.target.value as "USER" | "MODERATOR")}
+                                                    onChange={(event) =>
+                                                        onUpdateRole(
+                                                            user,
+                                                            event.target.value as
+                                                                | "USER"
+                                                                | "MODERATOR",
+                                                        )}
                                                     className="rounded-lg border border-slate-300 px-2 py-1.5"
                                                 >
                                                     <option value="USER">Registered User</option>
@@ -398,13 +521,22 @@ export function UsersPage({ users, onCreateUser, onUpdateRole, onToggleActive }:
                                             )}
                                     </td>
                                     <td className="px-5 py-4">
-                                        <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${user.active ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}`}>
+                                        <span
+                                            className={`rounded-full px-2.5 py-1 text-xs font-bold ${
+                                                user.active
+                                                    ? "bg-emerald-100 text-emerald-700"
+                                                    : "bg-rose-100 text-rose-700"
+                                            }`}
+                                        >
                                             {user.active ? "Active" : "Blocked"}
                                         </span>
                                     </td>
                                     <td className="px-5 py-4">
                                         {user.role !== "ADMIN" && (
-                                            <button onClick={() => onToggleActive(user)} className={buttonSecondary}>
+                                            <button
+                                                onClick={() => onToggleActive(user)}
+                                                className={buttonSecondary}
+                                            >
                                                 {user.active ? "Block" : "Activate"}
                                             </button>
                                         )}
@@ -412,7 +544,14 @@ export function UsersPage({ users, onCreateUser, onUpdateRole, onToggleActive }:
                                 </tr>
                             ))}
                             {users.length === 0 && (
-                                <tr><td colSpan={5} className="px-5 py-8 text-center text-slate-500">No users found.</td></tr>
+                                <tr>
+                                    <td
+                                        colSpan={5}
+                                        className="px-5 py-8 text-center text-slate-500"
+                                    >
+                                        No users found.
+                                    </td>
+                                </tr>
                             )}
                         </tbody>
                     </table>

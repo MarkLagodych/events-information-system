@@ -378,7 +378,9 @@ export function EventDetail(
                                         )}
                                     </div>
                                     {review.comment && (
-                                        <p className="mt-2 text-sm text-slate-700">{review.comment}</p>
+                                        <p className="mt-2 text-sm text-slate-700">
+                                            {review.comment}
+                                        </p>
                                     )}
                                     {(canModerate || review.authorId === currentUserId) &&
                                         review.commentId != null && (
@@ -636,7 +638,9 @@ export function CreateEventPage(
                                 className={inputClass}
                             >
                                 <option value="">Select a category</option>
-                                {categories.map((item) => <option key={item.name}>{item.name}</option>)}
+                                {categories.map((item) => (
+                                    <option key={item.name}>{item.name}</option>
+                                ))}
                             </select>
                         </Field>
                         <button
@@ -811,7 +815,8 @@ export function CreateEventPage(
                                 <input
                                     type="checkbox"
                                     checked={suggestSubcategory}
-                                    onChange={(event) => setSuggestSubcategory(event.target.checked)}
+                                    onChange={(event) =>
+                                        setSuggestSubcategory(event.target.checked)}
                                 />
                                 Add this as a subcategory
                             </label>
@@ -835,7 +840,9 @@ export function CreateEventPage(
                         <Field
                             label={suggestionType === "venue"
                                 ? "Venue Name"
-                                : suggestSubcategory ? "Subcategory Name" : "Category Name"}
+                                : suggestSubcategory
+                                ? "Subcategory Name"
+                                : "Category Name"}
                         >
                             <input
                                 required
@@ -912,13 +919,20 @@ export function SuggestPage({
         event.preventDefault();
         const normalizedName = name.trim();
         if (!normalizedName) return;
-        onSubmit(kind === "venue"
-            ? { kind, name: normalizedName, address: address.trim(), description: description.trim() }
-            : {
-                kind: subcategory ? "subcategory" : "category",
-                name: normalizedName,
-                ...(subcategory ? { parent } : {}),
-            });
+        onSubmit(
+            kind === "venue"
+                ? {
+                    kind,
+                    name: normalizedName,
+                    address: address.trim(),
+                    description: description.trim(),
+                }
+                : {
+                    kind: subcategory ? "subcategory" : "category",
+                    name: normalizedName,
+                    ...(subcategory ? { parent } : {}),
+                },
+        );
         setName("");
         setAddress("");
         setDescription("");
@@ -937,7 +951,8 @@ export function SuggestPage({
                     <Field label="What would you like to suggest?">
                         <select
                             value={kind}
-                            onChange={(event) => setKind(event.target.value as "venue" | "category")}
+                            onChange={(event) =>
+                                setKind(event.target.value as "venue" | "category")}
                             className={inputClass}
                         >
                             <option value="venue">Venue</option>
@@ -970,7 +985,13 @@ export function SuggestPage({
                             )}
                         </>
                     )}
-                    <Field label={kind === "venue" ? "Venue Name" : subcategory ? "Subcategory Name" : "Category Name"}>
+                    <Field
+                        label={kind === "venue"
+                            ? "Venue Name"
+                            : subcategory
+                            ? "Subcategory Name"
+                            : "Category Name"}
+                    >
                         <input
                             required
                             value={name}
@@ -1015,7 +1036,9 @@ export function SuggestPage({
                                         <p className="text-xs font-bold uppercase text-emerald-700">
                                             {request.kind === "subcategory"
                                                 ? "Subcategory"
-                                                : request.kind === "venue" ? "Venue" : "Category"}
+                                                : request.kind === "venue"
+                                                ? "Venue"
+                                                : "Category"}
                                         </p>
                                         <h3 className="mt-1 font-black">{request.name}</h3>
                                     </div>
