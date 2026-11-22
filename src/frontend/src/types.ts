@@ -144,4 +144,7 @@ export type BackendEventRegistration = {
     userId: string;
     userLogin: string;
 };
+export type BackendEventRegistrationCount = {
+    count: number;
+};
 export type Credentials = { email: string; login: string; password: string };

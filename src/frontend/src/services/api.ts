@@ -5,6 +5,7 @@ import type {
     BackendCategoryRequest,
     BackendEvent,
     BackendEventRegistration,
+    BackendEventRegistrationCount,
     BackendEventRequest,
     BackendRegistration,
     BackendVenue,
@@ -114,6 +115,13 @@ export async function getEventRegistrations(eventId: string) {
         `/api/events/${eventId}/registrations`,
     );
     return response.data?.details ?? [];
+}
+
+export async function getEventRegistrationCount(eventId: string) {
+    const response = await apiRequest<BackendEventRegistrationCount>(
+        `/api/events/${eventId}/registrations/count`,
+    );
+    return response.data?.details?.count ?? 0;
 }
 
 export async function registerForEvent(eventId: string, eventFeeId: number) {

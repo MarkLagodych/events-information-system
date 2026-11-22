@@ -24,7 +24,7 @@ import {
     deleteComment,
     getCurrentUser,
     getEventFeedback,
-    getEventRegistrations,
+    getEventRegistrationCount,
     getMyEventRequests,
     getMyRegistrations,
     getMySuggestionRequests,
@@ -460,8 +460,8 @@ function useCatalogData({
         const counts = await Promise.all(
             eventIds.map(async (eventId) => {
                 try {
-                    const registrations = await getEventRegistrations(eventId);
-                    return [eventId, registrations.length] as const;
+                    const count = await getEventRegistrationCount(eventId);
+                    return [eventId, count] as const;
                 } catch {
                     return [eventId, null] as const;
                 }
@@ -476,7 +476,7 @@ function useCatalogData({
     }, []);
 
     useEffect(() => {
-        if (!isRegistered || events.length === 0) return;
+        if (events.length === 0) return;
         void refreshEventAttendees(events.map((event) => event.id)).catch((error: Error) => {
             flash(`Could not load attendee counts: ${error.message}`);
         });
