@@ -1,9 +1,12 @@
 package cz.vut.iis26.eventsis.domain.auth;
 
+import cz.vut.iis26.eventsis.domain.auth.args.LoginUserArgs;
+import cz.vut.iis26.eventsis.domain.auth.args.RegisterUserArgs;
+import cz.vut.iis26.eventsis.domain.auth.args.RegisterUserRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.auth.mapper.AuthDomainMapper;
 import cz.vut.iis26.eventsis.domain.shared.enums.UserRole;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.IllegalFieldValueException;
-import cz.vut.iis26.eventsis.domain.shared.exceptions.UnauthorizedException;
-import jakarta.persistence.EntityNotFoundException;
+import cz.vut.iis26.eventsis.domain.shared.exceptions.UnauthenticatedException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,15 +34,11 @@ public class AuthService {
     @Transactional
     public String register(RegisterUserArgs args) {
         if (repository.existsByLogin(args.getLogin())) {
-            throw new IllegalFieldValueException(
-                "User with given login already exists."
-            );
+            throw new IllegalFieldValueException("Login already exists.");
         }
 
         if (repository.existsByEmail(args.getEmail())) {
-            throw new IllegalFieldValueException(
-                "User with given email already exists."
-            );
+            throw new IllegalFieldValueException("Email already exists.");
         }
 
         String passwordHash = passwordEncoder.encode(args.getPassword());
@@ -55,62 +54,34 @@ public class AuthService {
         return tokenGenerator.generate(user);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public String login(LoginUserArgs args) {
-        if (args.getPassword().isBlank()) {
+        if (args.getPassword() == null || args.getPassword().isBlank()) {
+            throw new UnauthenticatedException("Invalid credentials.");
+        }
+
+        if ((args.getEmail() == null) == (args.getLogin() == null)) {
             throw new IllegalFieldValueException(
-                "Invalid credentials."
+                "Exactly one of email or login must be provided."
             );
         }
 
-        if (args.getEmail() != null) {
-            AuthenticatedUserModel user = repository
-                .findByEmail(args.getEmail())
-                .orElseThrow(
-                    () -> new UnauthorizedException(
-                        "Invalid credentials."
-                    )
-                );
-
-            boolean passwordMatches = passwordEncoder.matches(
-                args.getPassword(),
-                user.getHashedPassword()
+        AuthenticatedUserModel user = (args.getEmail() != null
+            ? repository.findByEmail(args.getEmail())
+            : repository.findByLogin(args.getLogin()))
+            .orElseThrow(
+                () -> new UnauthenticatedException("Invalid credentials.")
             );
 
-            if (!passwordMatches || !user.isActive()) {
-                throw new UnauthorizedException(
-                    "Invalid email or password."
-                );
-            }
-
-            return tokenGenerator.generate(user);
-        } else if (args.getLogin() != null) {
-            AuthenticatedUserModel user = repository
-                .findByLogin(args.getLogin())
-                .orElseThrow(
-                    () -> new EntityNotFoundException(
-                        "User with login: '"
-                            + args.getLogin()
-                            + "' was not found."
-                    )
-                );
-
-            boolean passwordMatches = passwordEncoder.matches(
-                args.getPassword(),
-                user.getHashedPassword()
-            );
-
-            if (!passwordMatches || !user.isActive()) {
-                throw new UnauthorizedException(
-                    "Invalid login or password."
-                );
-            }
-
-            return tokenGenerator.generate(user);
-        }
-
-        throw new IllegalFieldValueException(
-            "Incorrect credentials. Either email or login needs to be present."
+        boolean passwordMatches = passwordEncoder.matches(
+            args.getPassword(),
+            user.getHashedPassword()
         );
+
+        if (!passwordMatches || !user.isActive()) {
+            throw new UnauthenticatedException("Invalid credentials.");
+        }
+
+        return tokenGenerator.generate(user);
     }
 }

@@ -4,6 +4,7 @@ import cz.vut.iis26.eventsis.domain.shared.enums.UserRole;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.util.Objects;
 import java.util.UUID;
@@ -30,6 +31,7 @@ public class UserEntity {
     @Enumerated(EnumType.STRING)
     private UserRole role;
 
+    @Setter
     @Column(nullable = false)
     private boolean active = true;
 
@@ -67,9 +69,5 @@ public class UserEntity {
     public void changeRole(UserRole role) {
         this.role = Objects.requireNonNull(role,
             "'role' cannot be null.");
-    }
-
-    public void changeActive() {
-        this.active = false;
     }
 }

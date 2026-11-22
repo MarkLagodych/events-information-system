@@ -1,5 +1,7 @@
 package cz.vut.iis26.eventsis.domain.auth;
 
+import cz.vut.iis26.eventsis.domain.auth.args.AdminBootstrapArgs;
+import cz.vut.iis26.eventsis.domain.auth.args.RegisterUserRepositoryArgs;
 import cz.vut.iis26.eventsis.domain.shared.enums.UserRole;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;

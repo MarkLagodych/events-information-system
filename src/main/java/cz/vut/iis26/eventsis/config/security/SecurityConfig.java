@@ -1,16 +1,22 @@
 package cz.vut.iis26.eventsis.config.security;
 
+import cz.vut.iis26.eventsis.domain.auth.SessionService;
+import cz.vut.iis26.eventsis.domain.user.UserRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
-import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
+
+import java.util.List;
+import java.util.UUID;
 
 @Configuration
 @EnableWebSecurity
@@ -35,51 +41,36 @@ public class SecurityConfig {
                 )
             )
 
-            .authorizeHttpRequests(
-                auth -> auth
-                    // Actuator
-                    .requestMatchers(
-                        HttpMethod.GET,
-                        "/actuator/health"
-                    ).permitAll()
-                    .requestMatchers(
-                        HttpMethod.GET,
-                        "/actuator/health/**"
-                    ).permitAll()
-                    // Authentication
-                    .requestMatchers(
-                        HttpMethod.POST,
-                        "/api/auth/register"
-                    ).permitAll()
-                    .requestMatchers(
-                        HttpMethod.POST,
-                        "/api/auth/login"
-                    ).permitAll()
-                    // Users
-                    .requestMatchers(
-                        HttpMethod.POST,
-                        "/api/users"
-                    ).hasRole("ADMIN")
-                    .requestMatchers(
-                        HttpMethod.PATCH,
-                        "/api/users/*/role"
-                    ).hasRole("ADMIN")
-                    // Categories
-                    .requestMatchers(
-                        HttpMethod.GET,
-                        "/api/categories"
-                    ).permitAll()
-                    // Venues
-                    .requestMatchers(
-                        HttpMethod.GET,
-                        "/api/venues"
-                    ).permitAll()
-                    .requestMatchers(
-                        HttpMethod.GET,
-                        "/api/venues/*"
-                    ).permitAll()
-                    // Rest
-                    .anyRequest().authenticated()
+            .authorizeHttpRequests(auth -> auth
+                // Frontend
+                .requestMatchers(HttpMethod.GET,
+                    "/",
+                    "/index.html",
+                    "/assets/**"
+                ).permitAll()
+
+                // Backend
+                .requestMatchers(HttpMethod.POST,
+                    "/api/auth/register",
+                    "/api/auth/login"
+                ).permitAll()
+                .requestMatchers(HttpMethod.GET,
+                    "/api/categories",
+                    "/api/events",
+                    "/api/events/{eventId:[0-9]+}",
+                    "/api/events/{eventId:[0-9]+}/comments",
+                    "/api/events/{eventId:[0-9]+}/reviews",
+                    "/api/venues",
+                    "/api/venues/{venueId:[0-9]+}"
+                ).permitAll()
+
+                .requestMatchers(HttpMethod.POST, "/api/users").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/users").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/api/users/*").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/api/users/*/role").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/api/users/*/active").hasRole("ADMIN")
+
+                .anyRequest().authenticated()
             )
 
             .oauth2ResourceServer(
@@ -93,13 +84,52 @@ public class SecurityConfig {
     }
 
     @Bean
-    public JwtAuthenticationConverter jwtAuthenticationConverter() {
-        JwtGrantedAuthoritiesConverter authoritiesConverter = new JwtGrantedAuthoritiesConverter();
-        authoritiesConverter.setAuthoritiesClaimName("role");
-        authoritiesConverter.setAuthorityPrefix("ROLE_");
+    public JwtAuthenticationConverter jwtAuthenticationConverter(
+        UserRepository repository,
+        SessionService sessionService
+    ) {
+        JwtAuthenticationConverter converter =
+            new JwtAuthenticationConverter();
 
-        JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
-        converter.setJwtGrantedAuthoritiesConverter(authoritiesConverter);
+        converter.setJwtGrantedAuthoritiesConverter(jwt -> {
+            String subject = jwt.getSubject();
+
+            if (subject == null) {
+                throw new BadCredentialsException(
+                    "Missing JWT subject."
+                );
+            }
+
+            UUID userId;
+
+            try {
+                userId = UUID.fromString(jwt.getSubject());
+            } catch (RuntimeException e) {
+                throw new BadCredentialsException(
+                    "Invalid JWT subject.", e
+                );
+            }
+
+            var user = repository
+                .findById(userId)
+                .orElseThrow(() -> new BadCredentialsException(
+                    "Authenticated user no longer exists."
+                ));
+
+            if (!user.isActive()) {
+                throw new BadCredentialsException(
+                    "User account is inactive."
+                );
+            }
+
+            sessionService.recordActivity(jwt.getId(), userId);
+
+            return List.of(
+                new SimpleGrantedAuthority(
+                    "ROLE_" + user.getRole().name()
+                )
+            );
+        });
 
         return converter;
     }

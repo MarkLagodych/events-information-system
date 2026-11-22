@@ -1,0 +1,206 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html><head>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projekt IIS</title>
+    <style type="text/css">
+    	table { border-collapse: collapse; }
+    	td, th { border: 1px solid black; padding: 0.3em 0.5em; text-align: left; }
+    	dt { font-weight: bold; margin-top: 0.5em; }
+    </style>
+</head>
+<body>
+
+<h1>Akce a události </h1>
+
+<dl>
+	<dt>Autoři</dt>
+	<dd>Patrik Bajzík
+	    <a href="mailto:xbajzip00@stud.fit.vutbr.cz">xbajzip00@stud.fit.vutbr.cz</a> -
+		Backend (HTTP API, doménová logika), návrh implementace, testování, <u>vedoucí</u>
+	</dd>
+	<dd>Frederik Karl Heck
+	    <a href="mailto:xheckfr00@stud.fit.vutbr.cz">xheckfr00@stud.fit.vutbr.cz</a> -
+		Frontend, testování
+	</dd>
+  <dd>Mark Lagodych
+	    <a href="mailto:xlagodm00@stud.fit.vutbr.cz">xlagodm00@stud.fit.vutbr.cz</a> -
+		Backend (databázová vrstva), DevOps
+	</dd>
+	<dt>URL aplikace</dt>
+	<dd><a href="http://www.stud.fit.vutbr.cz/~xbajzip00/IIS">http://www.stud.fit.vutbr.cz/~xbajzip00/IIS</a></dd>
+	<dd>Pozor: tento odkaz přesměrovává na:</dd>
+	<dd><a href="https://147.251.245.154/index.html">https://147.251.245.154/index.html</a></dd>
+</dl>
+
+
+
+
+<h2>Uživatelé systému pro testování</h2>
+
+<table style="border-collapse: collapse; text-align: left;">
+    <thead>
+        <tr> <th>Login</th> <th>Heslo</th> <th>Role</th> </tr>
+    </thead>
+    <tbody>
+        <tr> <td>admin</td> <td>admin</td> <td>Administrátor</td> </tr>
+        <tr> <td>demo_moderator</td> <td>DemoPass2026!</td> <td>Moderátor</td> </tr>
+        <tr> <td>demo_organizer</td> <td>DemoPass2026!</td> <td>Organizátor (uživatel)</td> </tr>
+        <tr> <td>demo_attendee</td> <td>DemoPass2026!</td> <td>Účastník (uživatel)</td> </tr>
+        <tr> <td>demo_attendee2</td> <td>DemoPass2026!</td> <td>Účastník (uživatel)</td> </tr>
+    </tbody>
+</table>
+
+
+
+
+<h3>Video</h3>
+
+<span style="color: red;"><b>TODO</b></span>
+<p>Přiložte odkaz na komentované video demostrující použití informačního systému. Zaměřte se na případy použití definované zadáním (např. registrace uživatele, správa uživatelů a činnosti jednotlivých rolí). Video nahrajte například na VUT Google Drive, kde ho bude možné přímo spustit z odkazu.</p>
+
+
+
+
+
+
+
+<h2>Implementace</h2>
+
+<p>
+Backend je udělán v jazyce Java pomocí frameworku Spring a využívá DDD (Domain-Driven Design) v kombinaci s hexagonální architekturou (ports &amp; adapters). I když je tento přístup vhodný spíše pro větší systémy, zvolili jsme jej, abychom si jej prakticky vyzkoušeli.
+</p>
+
+<p>
+Aplikace je rozdělena na klientskou SPA část v <code>src/frontend/</code> (React, TypeScript, Tailwind CSS, sestavovanou pomocí Deno a Vite) a serverový REST API backend v <code>src/main/java/cz/vut/iis26/eventsis/</code> napojený na databázi PostgreSQL. Backend je vertikálně členěn podle doménových modulů (<code>auth</code>, <code>user</code>, <code>event</code>, <code>venue</code>, <code>category</code>, <code>event_registration</code>, <code>comment</code>, <code>review</code>) a horizontálně rozdělen do následujících vrstev:
+</p>
+
+<ul>
+    <li>
+        <code>domain/</code>: jádro aplikace (doménová vrstva v DDD), které je zcela nezávislé na frameworku, HTTP i databázi; zapouzdřuje business logiku a definuje výstupní porty (rozhraní repozitářů).
+        <ul>
+            <li><code>auth/</code>, <code>category/</code>, <code>comment/</code>, <code>event/</code>, <code>event_registration/</code>, <code>review/</code>, <code>user/</code>, <code>venue/</code> (např. <code>EventService</code>, <code>EventRegistrationService</code>, <code>GetEventModel</code>, <code>VenueModel</code>, <code>EventRepository</code>): doménové moduly obsahující servisní třídy s business pravidly (schvalování, kontrola kapacity, oprávnění rolí), doménové modely a rozhraní repozitářů.</li>
+            <li><code>*/args/</code>: vstupní objekty (argumenty) oddělující kontrakty servisních tříd a repozitářů od HTTP DTO a databázových entit.</li>
+            <li><code>*/mapper/</code>: mapery (MapStruct) pro převod mezi vstupními argumenty a doménovými modely.</li>
+            <li><code>shared/</code> (např. <code>DomainException</code>, <code>ApprovalTransitions</code>, <code>UserRole</code>): sdílené doménové výjimky, výčtové typy a stavové přechody schvalovacího procesu.</li>
+        </ul>
+    </li>
+    <li>
+        <code>http/</code>: vstupní adaptér (primary adapter / prezentační REST API vrstva) v hexagonální architektuře, který zpřístupňuje doménové případy použití přes HTTP endpointy a validuje vstupy.
+        <ul>
+            <li><code>auth/</code>, <code>category/</code>, <code>comment/</code>, <code>event/</code>, <code>event_registration/</code>, <code>review/</code>, <code>user/</code>, <code>venue/</code> (např. <code>EventController</code>, <code>VenueController</code>, <code>EventRegistrationController</code>): doménové moduly obsahující REST controllery, které mapují HTTP požadavky na volání doménových služeb.</li>
+            <li><code>*/dto/request/</code>, <code>*/dto/response/</code>: datové přenosové objekty (DTO) definující strukturu JSON požadavků a odpovědí včetně validačních anotací.</li>
+            <li><code>*/mapper/</code>: mapery převádějící request DTO na doménové argumenty a doménové modely na response DTO.</li>
+            <li><code>security/</code> (např. <code>SpringSecurityCurrentUser</code>): adaptér propojující Spring Security kontext s doménovým rozhraním <code>CurrentUser</code>.</li>
+            <li><code>shared/</code> (např. <code>CustomResponseEntityExceptionHandler</code>, <code>GlobalErrorDto</code>, <code>AtLeastOneFieldNotNull</code>): globální mapování doménových a validačních výjimek na jednotné HTTP chybové odpovědi a vlastní validační anotace.</li>
+        </ul>
+    </li>
+    <li>
+        <code>persistence/</code>: výstupní adaptér (secondary adapter / databázová vrstva), který implementuje doménová rozhraní repozitářů pomocí Spring Data JPA.
+        <ul>
+            <li><code>auth/</code>, <code>category/</code>, <code>comment/</code>, <code>event/</code>, <code>event_registration/</code>, <code>review/</code>, <code>user/</code>, <code>venue/</code> (např. <code>EventEntity</code>, <code>EventFeeEntity</code>, <code>VenueEntity</code>, <code>JpaEventRepository</code>, <code>PersistentEventRepository</code>): moduly obsahující JPA entity, Spring Data JPA repozitáře, adaptéry implementující doménové porty repozitářů a mapery mezi entitami a doménovými modely.</li>
+        </ul>
+    </li>
+    <li>
+        <code>config/</code>: infrastrukturní konfigurace Springu a inicializace aplikace.
+        <ul>
+            <li><code>security/</code> (např. <code>SecurityConfig</code>, <code>JwtConfig</code>, <code>PasswordConfig</code>): konfigurace bezstavové JWT autentizace, hashování hesel a autorizace endpointů podle uživatelských rolí.</li>
+            <li><code>initialization/</code> (např. <code>AdminInitializer</code>, <code>DemoDataInitializer</code>): inicializace výchozího účtu administrátora a ukázkových dat při startu aplikace.</li>
+        </ul>
+    </li>
+    <li>
+        <code>src/frontend/src/</code>: klientská část (Single Page Application) komunikující s backendem přes REST API.
+        <ul>
+            <li><code>components/</code> (např. <code>EventPages</code>, <code>AdminPages</code>, <code>AuthPage</code>): React komponenty pro prohlížení a správu událostí, registrací, kalendáře i moderační/administrační rozhraní.</li>
+            <li><code>services/</code> (např. <code>api</code>, <code>eventMapper</code>): HTTP klient pro volání backendových endpointů a transformace dat pro uživatelské rozhraní.</li>
+        </ul>
+    </li>
+</ul>
+
+
+
+
+<h3>Databáze</h3>
+
+<img src="docs/uml-diagram-v4.png" alt="Schéma databáze">
+
+
+
+<h2>Instalace</h2>
+
+<h3>Pomocí Docker Compose</h3>
+
+<ol>
+    <li id="nastaveni-konfiguraci">
+        <b>Nastavte konfiguraci:</b>
+        <p>
+            Vytvořte konfigurační soubory z přiložených šablon:
+            <pre>
+cp config/template-application.properties config/application.properties
+cp config/template-postgres.env config/postgres.env
+</pre>
+        </p>
+        <p>Ve výsledných souborech:</p>
+        <p>
+            Zakomentujte řádek označený jako
+            <code>Comment this line if you want to run this with Docker Compose!!!</code>.
+        </p>
+        <p>
+            Změňte <code>__INSERT_PASSWORD_HERE__</code> na reálná hesla, např.:
+            <pre>
+SPRING_DATASOURCE_PASSWORD=eventsis_password
+POSTGRES_PASSWORD=eventsis_password
+ADMIN_PASSWORD=admin
+</pre>
+        </p>
+        <p>
+            <code>JWT_SECRET</code> si vygenerujte např. pomocí
+            <a href="https://jwtsecrets.com/">jwtsecrets.com</a>.
+        </p>
+        <p>
+            Ve výchozím nastavení aplikace naplňuje databázi výchozími daty při prvním spuštění.
+            Řídí se to nastavením <code>SEED_DATA</code> v
+            <code>application.properties</code>.
+        </p>
+    </li>
+    <li>
+        <b>Sestavte a spusťte kontejnery:</b>
+        <pre>docker compose up -d --build</pre>
+    </li>
+</ol>
+
+<h3>Manuálně</h3>
+
+<p><b>Požadavky:</b> Java 25, Deno 2, PostgreSQL</p>
+
+<ol>
+    <li>
+        <b>Nastavte konfiguraci:</b>
+        Viz <a href="#nastaveni-konfiguraci">Nastavení konfiguraci</a>.
+    </li>
+    <li>
+        <b>Vytvořte databázi:</b>
+        <pre>
+sudo -u postgres psql
+
+CREATE DATABASE eventsis_db;
+CREATE USER eventsis_user WITH PASSWORD 'eventsis_password';
+GRANT ALL PRIVILEGES ON DATABASE eventsis_db TO eventsis_user;
+\c eventsis_db
+GRANT ALL ON SCHEMA public TO eventsis_user;
+\q
+</pre>
+    </li>
+    <li>
+        <b>Sestavte aplikaci:</b>
+        <pre>./gradlew bootJar</pre>
+        <p>(Na Windows: <code>gradlew.bat bootJar</code>)</p>
+    </li>
+    <li>
+        <b>Spusťte aplikaci:</b>
+        <pre>java -jar build/libs/eventsis-0.0.1.jar</pre>
+    </li>
+</ol>
+
+
+</body></html>

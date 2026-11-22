@@ -54,17 +54,38 @@ tasks.withType<Test> {
 }
 
 
+val installFrontend by tasks.registering(Exec::class) {
+    group = "build"
+    description = "Installs frontend dependencies using Deno in src/frontend"
+
+    workingDir = file("src/frontend")
+
+    if (org.gradle.internal.os.OperatingSystem.current().isWindows) {
+        commandLine("cmd", "/c", "deno", "install")
+    } else {
+        commandLine("deno", "install")
+    }
+}
+
 val buildFrontend by tasks.registering(Exec::class) {
+    dependsOn(installFrontend)
     group = "build"
     description = "Builds the frontend using Deno in src/frontend"
 
     workingDir = file("src/frontend")
+    inputs.dir("src/frontend/src")
+    inputs.files("src/frontend/deno.json", "src/frontend/vite.config.ts")
+    outputs.dir(layout.buildDirectory.dir("resources/main/public"))
 
     if (org.gradle.internal.os.OperatingSystem.current().isWindows) {
         commandLine("cmd", "/c", "deno", "run", "build")
     } else {
         commandLine("deno", "run", "build")
     }
+}
+
+tasks.named("processResources") {
+    mustRunAfter(buildFrontend)
 }
 
 tasks.bootJar {

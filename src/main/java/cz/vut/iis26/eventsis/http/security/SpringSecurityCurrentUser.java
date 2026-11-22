@@ -2,7 +2,7 @@ package cz.vut.iis26.eventsis.http.security;
 
 import cz.vut.iis26.eventsis.domain.auth.CurrentUser;
 import cz.vut.iis26.eventsis.domain.shared.enums.UserRole;
-import cz.vut.iis26.eventsis.domain.shared.exceptions.UnauthorizedException;
+import cz.vut.iis26.eventsis.domain.shared.exceptions.UnauthenticatedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -26,6 +26,21 @@ public class SpringSecurityCurrentUser implements CurrentUser {
                 "'token' cannot be null."
             )
         );
+    }
+
+    @Override
+    public UUID getSessionId() {
+        String tokenId = getAuthenticated().getToken().getId();
+
+        if (tokenId == null) {
+            throw new UnauthenticatedException("Missing JWT ID.");
+        }
+
+        try {
+            return UUID.fromString(tokenId);
+        } catch (IllegalArgumentException ex) {
+            throw new UnauthenticatedException("Invalid JWT ID.");
+        }
     }
 
     @Override
@@ -54,7 +69,7 @@ public class SpringSecurityCurrentUser implements CurrentUser {
             !(authentication instanceof JwtAuthenticationToken jwtAuthenticationToken)
                 || !authentication.isAuthenticated()
         ) {
-            throw new UnauthorizedException(
+            throw new UnauthenticatedException(
                 "Authentication is required."
             );
         }

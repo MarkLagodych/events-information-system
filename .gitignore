@@ -1,3 +1,15 @@
+.env
+*.zip
+*.tar
+*.gz
+*.xz
+*.tgz
+*.pem
+*.crt
+*.key
+config/*
+!config/template*
+
 build/
 
 /junk/
@@ -44,9 +56,13 @@ out/
 ### NetBeans ###
 /nbproject/private/
 /nbbuild/
-/dist/
 /nbdist/
 /.nb-gradle/
 
 ### VS Code ###
 .vscode/
+
+# Environment configuration
+.env
+.env.*
+!.env.example

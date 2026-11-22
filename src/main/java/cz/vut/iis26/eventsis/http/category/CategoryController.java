@@ -2,7 +2,12 @@ package cz.vut.iis26.eventsis.http.category;
 
 import cz.vut.iis26.eventsis.domain.category.CategoryModel;
 import cz.vut.iis26.eventsis.domain.category.CategoryService;
+import cz.vut.iis26.eventsis.domain.category.args.GetUserOrAllCategoriesArgs;
 import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
+import cz.vut.iis26.eventsis.http.category.dto.request.CreateCategoryRequestDto;
+import cz.vut.iis26.eventsis.http.category.dto.request.RejectCategoryRequestDto;
+import cz.vut.iis26.eventsis.http.category.dto.request.UpdateCategoryRequestDto;
+import cz.vut.iis26.eventsis.http.category.mapper.CategoryPresentationMapper;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalCreatedDto;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalOkDto;
 import jakarta.servlet.http.HttpServletRequest;
@@ -42,7 +47,7 @@ public class CategoryController {
     @PostMapping("/category-requests")
     @ResponseStatus(HttpStatus.CREATED)
     public GlobalCreatedDto createCategoryTicket(
-        @Valid @RequestBody CreateCategoryDto dto,
+        @Valid @RequestBody CreateCategoryRequestDto dto,
         HttpServletRequest request
     ) {
         CategoryModel model = service.createCategory(mapper.toCreateArgs(dto));
@@ -56,32 +61,18 @@ public class CategoryController {
 
     @GetMapping("/category-requests")
     @ResponseStatus(HttpStatus.OK)
-    public GlobalOkDto getMyCategories(
+    public GlobalOkDto getUserOrAllCategories(
         @RequestParam(value = "mine", defaultValue = "true") boolean mine,
+        @RequestParam(name = "status", required = false) ApprovalStatus status,
         HttpServletRequest request
     ) {
-        List<CategoryModel> categories = service.getCategoriesByNominator(mine);
-
-        return new GlobalOkDto(
-            mine
-                ? "Users categories retrieved successfully"
-                : "All existing categories retrieved successfully",
-            categories,
-            request.getRequestURI()
+        List<CategoryModel> categories = service.getUserOrAll(
+            new GetUserOrAllCategoriesArgs(mine, status)
         );
-    }
 
-    @GetMapping("/category-requests")
-    @ResponseStatus(HttpStatus.OK)
-    public GlobalOkDto getCategoryByStatus(
-        @RequestParam(name = "status", value = "PENDING") ApprovalStatus status,
-        HttpServletRequest request
-    ) {
         return new GlobalOkDto(
-            "Categories with status: '"
-                + status
-                + "' retrieved successfully.",
-            service.getCategoriesByStatus(status),
+            "Category details retrieved successfully",
+            categories,
             request.getRequestURI()
         );
     }
@@ -119,9 +110,31 @@ public class CategoryController {
     @PostMapping("/category-requests/{requestId}/reject")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void rejectCategoryTicket(
-        @Valid @RequestBody RejectCategoryDto dto,
+        @Valid @RequestBody RejectCategoryRequestDto dto,
         @PathVariable("requestId") Long requestId
     ) {
         service.rejectCategory(mapper.toRejectArgs(requestId, dto));
+    }
+
+    @PatchMapping("/categories/{categoryId}")
+    @ResponseStatus(HttpStatus.OK)
+    public GlobalOkDto updateCategory(
+        @PathVariable("categoryId") Long categoryId,
+        @Valid @RequestBody UpdateCategoryRequestDto dto,
+        HttpServletRequest request
+    ) {
+        return new GlobalOkDto(
+            "Category updated successfully",
+            service.updateCategory(mapper.toUpdateArgs(categoryId, dto)),
+            request.getRequestURI()
+        );
+    }
+
+    @DeleteMapping("/categories/{categoryId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteCategory(
+        @PathVariable("categoryId") Long categoryId
+    ) {
+        service.deleteCategory(categoryId);
     }
 }

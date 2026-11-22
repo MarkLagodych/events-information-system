@@ -1,5 +1,7 @@
 package cz.vut.iis26.eventsis.domain.auth;
 
+import cz.vut.iis26.eventsis.domain.auth.args.RegisterUserRepositoryArgs;
+
 import java.util.Optional;
 
 public interface AuthRepository {

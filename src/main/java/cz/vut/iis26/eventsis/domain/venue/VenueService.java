@@ -1,11 +1,16 @@
 package cz.vut.iis26.eventsis.domain.venue;
 
 import cz.vut.iis26.eventsis.domain.auth.CurrentUser;
+import cz.vut.iis26.eventsis.domain.event.EventRepository;
+import cz.vut.iis26.eventsis.domain.shared.ApprovalTransitions;
 import cz.vut.iis26.eventsis.domain.shared.enums.UserRole;
-import jakarta.persistence.EntityNotFoundException;
-import org.springframework.security.access.AccessDeniedException;
+import cz.vut.iis26.eventsis.domain.shared.exceptions.IllegalFieldValueException;
+import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceConflictException;
+import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
+import cz.vut.iis26.eventsis.domain.shared.exceptions.UnauthorizedException;
+import cz.vut.iis26.eventsis.domain.venue.args.*;
+import cz.vut.iis26.eventsis.domain.venue.mapper.VenueDomainMapper;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,15 +22,18 @@ public class VenueService {
     private final VenueRepository repository;
     private final VenueDomainMapper mapper;
     private final CurrentUser currentUser;
+    private final EventRepository eventRepository;
 
     public VenueService(
         VenueRepository repository,
         VenueDomainMapper mapper,
-        CurrentUser currentUser
+        CurrentUser currentUser,
+        EventRepository eventRepository
     ) {
         this.repository = repository;
         this.mapper = mapper;
         this.currentUser = currentUser;
+        this.eventRepository = eventRepository;
     }
 
     @Transactional(readOnly = true)
@@ -38,14 +46,14 @@ public class VenueService {
         return repository
             .findApprovedById(id)
             .orElseThrow(
-                () -> new EntityNotFoundException(
+                () -> new ResourceNotFoundException(
                     "Venue with id: '" + id + "' was not found."
                 )
             );
     }
 
     @Transactional
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("isAuthenticated()")
     public CreatedVenueModel createVenueTicket(CreateVenueArgs args) {
         return repository.save(
             mapper.toCreateRepositoryArgs(
@@ -70,7 +78,7 @@ public class VenueService {
         }
 
         if (!currentUser.hasAnyRole(UserRole.MODERATOR, UserRole.ADMIN)) {
-            throw new AuthorizationDeniedException(
+            throw new UnauthorizedException(
                 "Only moderators and administrators can view all venue requests."
             );
         }
@@ -88,7 +96,7 @@ public class VenueService {
         VenueModel model = repository
             .findById(id)
             .orElseThrow(
-                () -> new EntityNotFoundException(
+                () -> new ResourceNotFoundException(
                     "Venue with id: '" + id + "' was not found."
                 )
             );
@@ -98,7 +106,7 @@ public class VenueService {
         }
 
         if (!currentUser.getId().equals(model.getProposedById())) {
-            throw new AccessDeniedException(
+            throw new UnauthorizedException(
                 "User cannot access another user's data."
             );
         }
@@ -109,25 +117,70 @@ public class VenueService {
     @Transactional
     @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
     public ApprovedVenueModel approveVenue(Long id) {
+        VenueModel venue = repository.findByIdForUpdate(id)
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Venue with id: '" + id + "' was not found."
+            ));
+
+        ApprovalTransitions.requirePending(
+            venue.getStatus(), "Venue", id
+        );
+
         return repository.approve(
-            new ApproveVenueRepositoryArgs(id, currentUser.getId()));
+            new ApproveVenueRepositoryArgs(id, currentUser.getId())
+        );
     }
 
     @Transactional
     @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
     public void rejectVenue(RejectVenueArgs args) {
-        repository.reject(mapper.toRejectRepositoryArgs(args, currentUser.getId()));
+        ApprovalTransitions.requireRejectionReason(
+            args.getRejectionReason()
+        );
+
+        VenueModel venue = repository.findByIdForUpdate(args.getId())
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Venue with id: '" + args.getId() + "' was not found."
+            ));
+
+        ApprovalTransitions.requirePending(
+            venue.getStatus(), "Venue", args.getId()
+        );
+
+        repository.reject(
+            mapper.toRejectRepositoryArgs(args, currentUser.getId())
+        );
     }
 
     @Transactional
     @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
     public PatchedVenueModel patchVenue(PatchVenueArgs args) {
-        return repository.patch(mapper.toPatchRepositoryArgs(args));
+        if (args.getStatus() != null ||
+            args.getRejectionReason() != null) {
+            throw new IllegalFieldValueException(
+                "Use the venue approval or rejection endpoint."
+            );
+        }
+
+        return repository.patch(
+            mapper.toPatchRepositoryArgs(args)
+        );
     }
 
     @Transactional
     @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
     public void deleteVenue(Long id) {
+        repository.findByIdForUpdate(id)
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Venue with id: '" + id + "' was not found."
+            ));
+
+        if (eventRepository.existsByVenueId(id)) {
+            throw new ResourceConflictException(
+                "Cannot delete a venue used by an event."
+            );
+        }
+
         repository.removeById(id);
     }
 }
