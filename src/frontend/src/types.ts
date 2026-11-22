@@ -135,4 +135,10 @@ export type BackendEventRequest = BackendEvent & {
 };
 export type BackendUser = UserRecord;
 export type BackendRegistration = { eventId: number };
+export type BackendEventRegistration = {
+    id: number;
+    eventId: number;
+    userId: string;
+    userLogin: string;
+};
 export type Credentials = { email: string; login: string; password: string };

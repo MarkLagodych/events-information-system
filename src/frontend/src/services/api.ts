@@ -11,6 +11,7 @@ import type {
     Credentials,
     EventCreateData,
     UserRecord,
+    BackendEventRegistration,
 } from "../types";
 
 const authTokenKey = "eventis-auth-token";
@@ -106,6 +107,13 @@ export async function getMyRegistrations(token: string) {
         { headers: { Authorization: `Bearer ${token}` } },
     );
     return (response.data?.details ?? []).map((registration) => String(registration.eventId));
+}
+
+export async function getEventRegistrations(eventId: string) {
+    const response = await apiRequest<BackendEventRegistration[]>(
+        `/api/events/${eventId}/registrations`,
+    );
+    return response.data?.details ?? [];
 }
 
 export async function registerForEvent(eventId: string, eventFeeId: number) {

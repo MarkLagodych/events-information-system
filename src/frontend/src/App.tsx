@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AuthPage } from "./components/AuthPage";
-import { CategoriesPage, ModerationPage, UsersPage } from "./components/AdminPages";
+import { ModerationPage, UsersPage } from "./components/AdminPages";
 import {
     CalendarPage,
     CreateEventPage,
@@ -29,6 +29,7 @@ import {
     getEventFeedback,
     getMyRegistrations,
     getMySuggestionRequests,
+    getEventRegistrations,
     getSavedToken,
     getUsers,
     loadModerationQueue,
@@ -340,7 +341,7 @@ export function App() {
     }, [user?.id, user?.login, users]);
 
     useEffect(() => {
-        if (canModerate && (page === "moderation" || page === "categories")) {
+        if (canModerate && page === "moderation") {
             refreshModerationData().catch((error: Error) => {
                 flash(`Could not load moderation requests: ${error.message}`);
             });
@@ -348,12 +349,12 @@ export function App() {
     }, [page, canModerate, refreshModerationData]);
 
     useEffect(() => {
-        if (isUser && page === "suggest") {
+        if (isRegistered && page === "suggest") {
             refreshMySuggestions().catch((error: Error) => {
                 flash(`Could not load your pending suggestions: ${error.message}`);
             });
         }
-    }, [page, isUser, refreshMySuggestions]);
+    }, [page, isRegistered, refreshMySuggestions]);
 
     useEffect(() => {
         if (isAdmin && page === "users") {
@@ -362,6 +363,13 @@ export function App() {
                 .catch((error: Error) => flash(`Could not load users: ${error.message}`));
         }
     }, [page, isAdmin]);
+
+    useEffect(() => {
+        if (!isRegistered || events.length === 0) return;
+        void refreshEventAttendees(events.map((event) => event.id)).catch((error: Error) => {
+            flash(`Could not load attendee counts: ${error.message}`);
+        });
+    }, [isRegistered, events.length]);
 
     useEffect(() => {
         if (!isRegistered) return;
@@ -420,6 +428,25 @@ export function App() {
         setCalendarIds(ids);
     }
 
+    async function refreshEventAttendees(eventIds: string[]) {
+        const counts = await Promise.all(
+            eventIds.map(async (eventId) => {
+                try {
+                    const registrations = await getEventRegistrations(eventId);
+                    return [eventId, registrations.length] as const;
+                } catch {
+                    return [eventId, null] as const;
+                }
+            }),
+        );
+        setEvents((prev) =>
+            prev.map((event) => {
+                const count = counts.find(([eventId]) => eventId === event.id)?.[1];
+                return count == null ? event : { ...event, attendees: count };
+            }),
+        );
+    }
+
     function registerForEvent(event: EventRecord) {
         if (!isRegistered) {
             return flash("Sign in to register for an event.");
@@ -468,6 +495,9 @@ export function App() {
                     : event
             )
         );
+        void refreshEventAttendees([registrationEvent.id]).catch((error: Error) => {
+            flash(`Registration saved, but attendee count could not be refreshed: ${error.message}`);
+        });
         setRegistrationEventId(null);
         flash("Registration confirmed. The event was added to your calendar.");
     }
@@ -654,20 +684,6 @@ export function App() {
         }
     }
 
-    async function createCategory(name: string, parentId: number | null) {
-        try {
-            await createCategoryRequest(name, parentId);
-            await refreshModerationData();
-            flash("Category request submitted for approval.");
-        } catch (error) {
-            flash(
-                `Could not submit category: ${
-                    error instanceof Error ? error.message : "Request failed."
-                }`,
-            );
-        }
-    }
-
     async function createAdminUser(details: {
         login: string;
         email: string;
@@ -769,7 +785,7 @@ export function App() {
             );
         }
 
-        if (page === "suggest" && isUser) {
+        if (page === "suggest" && isRegistered) {
             return (
                 <SuggestPage
                     categories={categories}
@@ -833,15 +849,6 @@ export function App() {
                 />
             );
         }
-        if (page === "categories") {
-            return (
-                <CategoriesPage
-                    categories={categories}
-                    categoryIds={categoryIds}
-                    onCreateCategory={createCategory}
-                />
-            );
-        }
         if (page === "users") {
             return (
                 <UsersPage
@@ -901,7 +908,7 @@ export function App() {
                                 My Calendar
                             </NavButton>
                         )}
-                        {isUser && (
+                        {isRegistered && (
                             <NavButton
                                 active={page === "suggest"}
                                 onClick={() => navigate("suggest")}
@@ -939,14 +946,6 @@ export function App() {
                                 onClick={() => navigate("moderation")}
                             >
                                 Moderation
-                            </NavButton>
-                        )}
-                        {canModerate && (
-                            <NavButton
-                                active={page === "categories"}
-                                onClick={() => navigate("categories")}
-                            >
-                                Categories
                             </NavButton>
                         )}
                         {isAdmin && (
@@ -1019,7 +1018,7 @@ export function App() {
                                     Create Event
                                 </MobileNav>
                             )}
-                            {isUser && (
+                            {isRegistered && (
                                 <MobileNav onClick={() => navigate("suggest")}>Suggest</MobileNav>
                             )}
                             {isRegistered && (
@@ -1028,11 +1027,6 @@ export function App() {
                             {canModerate && (
                                 <MobileNav onClick={() => navigate("moderation")}>
                                     Moderation
-                                </MobileNav>
-                            )}
-                            {canModerate && (
-                                <MobileNav onClick={() => navigate("categories")}>
-                                    Categories
                                 </MobileNav>
                             )}
                             {isAdmin && (
