@@ -1,10 +1,10 @@
+/build/
+/config/
+/docs/
+**/node_modules
+.env
+.env.*
 .git
 .gradle
 .idea
-build
-!build/libs
-.env
-.env.*
-src/frontend
-docs
-misc
+.vscode
