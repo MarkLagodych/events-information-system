@@ -185,7 +185,10 @@ public class EventRegistrationService {
         boolean isOwner =
             currentUser.getId().equals(registration.getUserId());
 
-        if (isOwner || currentUser.hasAnyRole(UserRole.ADMIN)) {
+        if (isOwner || currentUser.hasAnyRole(
+            UserRole.MODERATOR,
+            UserRole.ADMIN
+        )) {
             return registration;
         }
 
@@ -199,7 +202,7 @@ public class EventRegistrationService {
             );
         if (!currentUser.getId().equals(event.getOrganizerId())) {
             throw new UnauthorizedException(
-                "Only the registration owner, event organizer or an " +
+                "Only the registration owner, event organizer, moderator or an " +
                     "administrator can view this registration."
             );
         }
