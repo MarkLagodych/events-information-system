@@ -195,7 +195,7 @@ export function EventsPage(
                 ))}
             </div>
 
-            {events.length === 0 && (
+            {events.length === 0 && requests.length === 0 && (
                 <div className={`mt-6 p-10 text-center ${cardClass}`}>
                     <p className="text-lg font-bold">
                         {loading
@@ -456,7 +456,15 @@ export function CalendarPage(
 }
 
 export function MyEventsPage(
-    { events, onOpen }: { events: EventRecord[]; onOpen: (id: string) => void },
+    {
+        events,
+        requests = [],
+        onOpen,
+    }: {
+        events: EventRecord[];
+        requests?: EventRecord[];
+        onOpen: (id: string) => void;
+    },
 ) {
     return (
         <>
@@ -467,6 +475,39 @@ export function MyEventsPage(
                 action={null}
             />
             <div className="grid gap-4">
+                {requests.map((request) => (
+                    <article
+                        key={`request-${request.id}`}
+                        className={`${cardClass} p-5`}
+                    >
+                        <div className="flex flex-wrap items-center gap-3">
+                            <h2 className="min-w-0 flex-1 font-black">{request.title}</h2>
+                            <span
+                                className={`rounded-full px-2.5 py-1 text-xs font-bold ${
+                                    request.status === "Approved"
+                                        ? "bg-emerald-100 text-emerald-700"
+                                        : request.status === "Rejected"
+                                        ? "bg-rose-100 text-rose-700"
+                                        : "bg-amber-100 text-amber-700"
+                                }`}
+                            >
+                                {request.status}
+                            </span>
+                        </div>
+                        <p className="mt-1 text-sm text-slate-500">
+                            {formatEventDate(request.start)}
+                        </p>
+                        {request.status === "Rejected" && (
+                            <div className="mt-3 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm">
+                                <p className="font-bold text-rose-700">Rejected</p>
+                                <p className="mt-1 text-rose-700">
+                                    {request.rejectionReason?.trim() ||
+                                        "The moderator did not provide a rejection reason."}
+                                </p>
+                            </div>
+                        )}
+                    </article>
+                ))}
                 {events.map((event) => (
                     <article
                         key={event.id}

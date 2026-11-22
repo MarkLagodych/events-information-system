@@ -27,6 +27,7 @@ import {
     getEventRegistrations,
     getMyRegistrations,
     getMySuggestionRequests,
+    getMyEventRequests,
     getSavedToken,
     getUsers,
     loadModerationQueue,
@@ -691,6 +692,7 @@ function useModerationAndSuggestions({
     const [mySuggestions, setMySuggestions] = useState<PendingSuggestion[]>([]);
     const [mySuggestionsLoading, setMySuggestionsLoading] = useState(false);
     const [mySuggestionsError, setMySuggestionsError] = useState("");
+    const [myEventRequests, setMyEventRequests] = useState<EventRecord[]>([]);
 
     const refreshModerationData = useCallback(async () => {
         const [queue, publicData] = await Promise.all([loadModerationQueue(), loadPublicData()]);
@@ -719,6 +721,25 @@ function useModerationAndSuggestions({
         }
     }, [categoryIds]);
 
+    const refreshMyEventRequests = useCallback(async () => {
+        const [requests, publicData] = await Promise.all([
+            getMyEventRequests(),
+            loadPublicData(),
+        ]);
+        const categoriesById = new Map(
+            publicData.categories.map((item) => [item.id, item]),
+        );
+        const venuesById = new Map(
+            publicData.venues.map((item) => [item.id, item]),
+        );
+        setMyEventRequests(
+            requests.map((request) => ({
+                ...toEventRecord(request, categoriesById, venuesById),
+                rejectionReason: request.rejectionReason,
+            })),
+        );
+    }, []);
+
     useEffect(() => {
         if (canModerate && page === "moderation") {
             refreshModerationData().catch((error: Error) => {
@@ -734,6 +755,14 @@ function useModerationAndSuggestions({
             });
         }
     }, [page, isRegistered, refreshMySuggestions, flash]);
+
+    useEffect(() => {
+        if (isRegistered && page === "my-events") {
+            refreshMyEventRequests().catch((error: Error) => {
+                flash(`Could not load your event requests: ${error.message}`);
+            });
+        }
+    }, [page, isRegistered, refreshMyEventRequests, flash]);
 
     async function submitSuggestion(suggestion: SuggestionDraft) {
         try {
@@ -1242,6 +1271,7 @@ function AppContent({
         return (
             <MyEventsPage
                 events={events.filter((event) => event.owner === user?.id)}
+                requests={myEventRequests}
                 onOpen={onSelectEvent}
             />
         );

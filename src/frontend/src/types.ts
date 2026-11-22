@@ -52,6 +52,7 @@ export type EventRecord = {
     rating: number | null;
     reviews: EventReview[];
     owner?: string;
+    rejectionReason?: string | null;
 };
 
 export type EventCreateData = {

@@ -175,6 +175,13 @@ export async function getMySuggestionRequests() {
     };
 }
 
+export async function getMyEventRequests() {
+    const response = await apiRequest<BackendEventRequest[]>(
+        "/api/event-requests?mine=true",
+    );
+    return response.data?.details ?? [];
+}
+
 export async function approveEventRequest(id: string) {
     await apiRequest(`/api/event-requests/${id}/approve`, { method: "POST" });
 }
