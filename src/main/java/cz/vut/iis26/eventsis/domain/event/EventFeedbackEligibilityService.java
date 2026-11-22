@@ -36,4 +36,11 @@ public class EventFeedbackEligibilityService {
             );
         }
     }
+
+    public void assertApprovedEventExists(Long eventId) {
+        eventRepository.findApprovedById(eventId)
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Approved event with id: '" + eventId + "' was not found."
+            ));
+    }
 }

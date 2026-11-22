@@ -36,6 +36,8 @@ public class ReviewService {
 
     @Transactional(readOnly = true)
     public List<GetReviewModel> getAllReviews(Long eventId) {
+        feedbackEligibility.assertApprovedEventExists(eventId);
+
         return repository.findByEventId(eventId);
     }
 

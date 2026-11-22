@@ -124,9 +124,9 @@ public class EventRegistrationService {
             return repository.findAllByUserId(currentUser.getId());
         }
 
-        if (!currentUser.hasAnyRole(UserRole.MODERATOR, UserRole.ADMIN)) {
+        if (!currentUser.hasAnyRole(UserRole.ADMIN)) {
             throw new UnauthorizedException(
-                "Only moderators and administrators can view all event registrations."
+                "Only administrators can view all event registrations."
             );
         }
 

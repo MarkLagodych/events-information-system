@@ -36,6 +36,8 @@ public class CommentService {
 
     @Transactional(readOnly = true)
     public List<GetCommentModel> getComments(Long eventId) {
+        feedbackEligibility.assertApprovedEventExists(eventId);
+
         return repository.findAllByEventId(eventId);
     }
 

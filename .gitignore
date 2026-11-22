@@ -47,9 +47,13 @@ out/
 ### NetBeans ###
 /nbproject/private/
 /nbbuild/
-/dist/
 /nbdist/
 /.nb-gradle/
 
 ### VS Code ###
 .vscode/
+
+# Environment configuration
+.env
+.env.*
+!.env.example

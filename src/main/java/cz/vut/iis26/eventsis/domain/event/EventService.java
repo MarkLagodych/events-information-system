@@ -324,11 +324,14 @@ public class EventService {
         }
 
         boolean eventChanged = hasEventChanged(args, current);
-        long registeredCount = registrationRepository.countByEventId(args.getId());
 
-        if (eventChanged && registeredCount > 0) {
+        if (eventChanged && (
+            registrationRepository.countByEventId(args.getId()) > 0 ||
+                commentRepository.existsByEventId(args.getId()) ||
+                reviewRepository.existsByEventId(args.getId())
+        )) {
             throw new ResourceConflictException(
-                "Cannot modify an event with existing registrations."
+                "Cannot modify an event with existing registrations, comments or reviews."
             );
         }
 
