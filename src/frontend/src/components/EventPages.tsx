@@ -448,9 +448,6 @@ export function CalendarPage(
                     </div>
                 )}
             </div>
-            <div className="mt-6 rounded-2xl border border-dashed border-emerald-300 bg-emerald-50 p-5 text-sm text-emerald-800">
-                <strong>Coming later:</strong> export or sync with Google Calendar.
-            </div>
         </>
     );
 }
