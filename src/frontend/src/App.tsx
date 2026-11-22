@@ -9,6 +9,7 @@ import {
     MobileNav,
     MyEventsPage,
     NavButton,
+    ProfilePage,
     SuggestPage,
 } from "./components/EventPages";
 import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./components/ui";
@@ -40,6 +41,7 @@ import {
     setUserRole,
     submitEventComment,
     submitEventRating,
+    updateUserProfile,
     updateVenue,
 } from "./services/api";
 import { toEventRecord } from "./services/eventMapper";
@@ -73,6 +75,7 @@ export function App() {
     const [mySuggestions, setMySuggestions] = useState<PendingSuggestion[]>([]);
     const [mySuggestionsLoading, setMySuggestionsLoading] = useState(false);
     const [mySuggestionsError, setMySuggestionsError] = useState("");
+    const [profileBusy, setProfileBusy] = useState(false);
     const [query, setQuery] = useState("");
     const [category, setCategory] = useState("All");
     const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
@@ -175,10 +178,14 @@ export function App() {
     const isAdmin = role === "ADMIN";
     const displayEvents = useMemo(
         () =>
-            events.map((event) =>
-                user && event.owner === user.id ? { ...event, organizer: user.login } : event
-            ),
-        [events, user],
+            events.map((event) => {
+                if (user && event.owner === user.id) {
+                    return { ...event, organizer: user.login };
+                }
+                const organizer = users.find((item) => item.id === event.owner)?.login;
+                return organizer ? { ...event, organizer } : event;
+            }),
+        [events, user, users],
     );
     const selectedEvent = displayEvents.find((event) => event.id === selectedEventId);
     const registrationEvent = events.find((event) => event.id === registrationEventId);
@@ -293,11 +300,14 @@ export function App() {
 
     const refreshEventFeedback = useCallback(async (eventId: string) => {
         const { comments, reviews } = await getEventFeedback(eventId);
+        const userNameById = new Map(users.map((item) => [item.id, item.login]));
         const feedback = [
             ...reviews.map((review) => ({
                 id: `review-${review.id}`,
                 authorId: review.authorId,
-                author: review.authorId === user?.id ? user?.login ?? "You" : "Attendee",
+                author: review.authorId === user?.id
+                    ? user?.login ?? "You"
+                    : userNameById.get(review.authorId) ?? "Attendee",
                 rating: review.rating,
                 comment: "",
                 commentId: null,
@@ -305,7 +315,9 @@ export function App() {
             ...comments.map((comment) => ({
                 id: `comment-${comment.id}`,
                 authorId: comment.authorId,
-                author: comment.authorId === user?.id ? user?.login ?? "You" : "Attendee",
+                author: comment.authorId === user?.id
+                    ? user?.login ?? "You"
+                    : userNameById.get(comment.authorId) ?? "Attendee",
                 rating: null,
                 comment: comment.body,
                 commentId: comment.id,
@@ -325,7 +337,7 @@ export function App() {
                     : event
             )
         );
-    }, [user?.id, user?.login]);
+    }, [user?.id, user?.login, users]);
 
     useEffect(() => {
         if (canModerate && (page === "moderation" || page === "categories")) {
@@ -350,6 +362,15 @@ export function App() {
                 .catch((error: Error) => flash(`Could not load users: ${error.message}`));
         }
     }, [page, isAdmin]);
+
+    useEffect(() => {
+        if (!isRegistered) return;
+        getUsers()
+            .then(setUsers)
+            .catch(() => {
+                // Other-user names remain unavailable if the backend restricts /api/users.
+            });
+    }, [isRegistered]);
 
     useEffect(() => {
         if (!selectedEventId) return;
@@ -504,6 +525,26 @@ export function App() {
         setCalendarIds((prev) =>
             prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
         );
+    }
+
+    async function saveProfile(login: string, email: string) {
+        if (!user) return;
+        setProfileBusy(true);
+        try {
+            await updateUserProfile(user.id, { login, email });
+            const updatedUser = await getCurrentUser(getSavedToken() ?? "");
+            if (updatedUser) setUser(updatedUser);
+            setUsers((prev) =>
+                prev.map((item) =>
+                    item.id === user.id ? { ...item, login, email } : item
+                )
+            );
+            flash("Profile updated.");
+        } catch (error) {
+            flash(`Could not update profile: ${error instanceof Error ? error.message : "Request failed."}`);
+        } finally {
+            setProfileBusy(false);
+        }
     }
 
     async function decideEventRequest(id: string, approved: boolean) {
@@ -718,6 +759,16 @@ export function App() {
             );
         }
 
+        if (page === "profile" && user) {
+            return (
+                <ProfilePage
+                    user={user}
+                    busy={profileBusy}
+                    onSave={saveProfile}
+                />
+            );
+        }
+
         if (page === "suggest" && isUser) {
             return (
                 <SuggestPage
@@ -860,6 +911,14 @@ export function App() {
                         )}
                         {isRegistered && (
                             <NavButton
+                                active={page === "profile"}
+                                onClick={() => navigate("profile")}
+                            >
+                                Profile
+                            </NavButton>
+                        )}
+                        {isRegistered && (
+                            <NavButton
                                 active={page === "my-events"}
                                 onClick={() => navigate("my-events")}
                             >
@@ -904,9 +963,12 @@ export function App() {
                         {user
                             ? (
                                 <>
-                                    <span className="text-sm font-semibold text-slate-600">
+                                    <button
+                                        onClick={() => navigate("profile")}
+                                        className="text-sm font-semibold text-slate-600 hover:text-emerald-700"
+                                    >
                                         {user.login} · {role}
-                                    </span>
+                                    </button>
                                     <button onClick={signOut} className={buttonSecondary}>
                                         Sign out
                                     </button>
@@ -959,6 +1021,9 @@ export function App() {
                             )}
                             {isUser && (
                                 <MobileNav onClick={() => navigate("suggest")}>Suggest</MobileNav>
+                            )}
+                            {isRegistered && (
+                                <MobileNav onClick={() => navigate("profile")}>Profile</MobileNav>
                             )}
                             {canModerate && (
                                 <MobileNav onClick={() => navigate("moderation")}>
