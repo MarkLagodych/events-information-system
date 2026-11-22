@@ -425,8 +425,12 @@ export function App() {
     async function refreshEventAttendees(eventIds: string[]) {
         const counts = await Promise.all(
             eventIds.map(async (eventId) => {
-                const registrations = await getEventRegistrations(eventId);
-                return [eventId, registrations.length] as const;
+                try {
+                    const registrations = await getEventRegistrations(eventId);
+                    return [eventId, registrations.length] as const;
+                } catch {
+                    return [eventId, null] as const;
+                }
             }),
         );
         setEvents((prev) =>
@@ -782,6 +786,18 @@ export function App() {
                         }
                         try {
                             await createEventRequest(data, categoryId, venue.id);
+                            const publicData = await loadPublicData();
+                            const categoriesById = new Map(
+                                publicData.categories.map((item) => [item.id, item]),
+                            );
+                            const venuesById = new Map(
+                                publicData.venues.map((item) => [item.id, item]),
+                            );
+                            setEvents(
+                                publicData.events.map((event) =>
+                                    toEventRecord(event, categoriesById, venuesById)
+                                ),
+                            );
                             flash("Event created and submitted for approval.");
                             navigate("events");
                         } catch (error) {
