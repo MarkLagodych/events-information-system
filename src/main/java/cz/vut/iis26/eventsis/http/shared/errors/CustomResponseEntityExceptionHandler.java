@@ -19,7 +19,6 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 
 import java.time.Instant;
 import java.util.List;
-import java.util.Map;
 
 @ControllerAdvice
 public class CustomResponseEntityExceptionHandler
@@ -76,7 +75,7 @@ public class CustomResponseEntityExceptionHandler
             new GlobalErrorDto.ErrorInfo(
                 HttpErrorResponseStatusCode.FORBIDDEN,
                 ex.getMessage(),
-                ex.getLocalizedMessage(),
+                null,
                 getPath(request),
                 Instant.now()
             )
@@ -107,7 +106,6 @@ public class CustomResponseEntityExceptionHandler
 
     @ExceptionHandler(Exception.class)
     protected ResponseEntity<Object> handleAll(
-        Exception ex,
         WebRequest request
     ) {
         GlobalErrorDto error = new GlobalErrorDto(
@@ -115,12 +113,7 @@ public class CustomResponseEntityExceptionHandler
             new GlobalErrorDto.ErrorInfo(
                 HttpErrorResponseStatusCode.INTERNAL_SERVER_ERROR,
                 "Internal server error",
-                Map.of(
-                    "localizedMessage",
-                    ex.getLocalizedMessage() == null
-                        ? "Unknown localized description."
-                        : ex.getLocalizedMessage()
-                ),
+                null,
                 getPath(request),
                 Instant.now()
             )

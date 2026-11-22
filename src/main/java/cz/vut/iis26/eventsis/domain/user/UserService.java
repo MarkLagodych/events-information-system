@@ -48,6 +48,14 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
+    public UserModel getPublicProfile(UUID userId) {
+        return repository.findById(userId)
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "User with id: '" + userId + "' was not found."
+            ));
+    }
+
+    @Transactional(readOnly = true)
     @PreAuthorize("hasRole('ADMIN')")
     public List<UserModel> getAll() {
         return repository.findAll();
