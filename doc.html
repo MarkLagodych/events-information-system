@@ -25,7 +25,7 @@
 	</dd>
   <dd>Mark Lagodych
 	    <a href="mailto:xlagodm00@stud.fit.vutbr.cz">xlagodm00@stud.fit.vutbr.cz</a> -
-		Backend (databázová vrstva), DevOps
+		Backend (databázová vrstva), DevOps, frontend
 	</dd>
 	<dt>URL aplikace</dt>
 	<dd><a href="http://www.stud.fit.vutbr.cz/~xbajzip00/IIS">http://www.stud.fit.vutbr.cz/~xbajzip00/IIS</a></dd>
@@ -201,6 +201,20 @@ GRANT ALL ON SCHEMA public TO eventsis_user;
         <pre>java -jar build/libs/eventsis-0.0.1.jar</pre>
     </li>
 </ol>
+
+
+
+<h2>Známé problémy</h2>
+
+<ul>
+    <li>
+        Nepoužíváme client-side routing v naším SPA frontendu, a proto nefunguje navigace "zpět"
+    </li>
+    <li>
+        Poměrně velká část dat se získávají z backendu jen při načtení stránky, a proto
+        se nemění, dokud uživatel neobnoví stránku.
+    </li>
+</ul>
 
 
 </body></html>
