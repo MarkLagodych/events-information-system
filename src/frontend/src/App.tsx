@@ -150,6 +150,7 @@ function mapMySuggestions(
             name: venue.name,
             address: venue.address,
             status: formatStatus(venue.status),
+            rejectionReason: venue.rejectionReason?.trim() || null,
         })),
         ...requests.categories.map((item) => ({
             id: `category-${item.id}`,
@@ -159,6 +160,7 @@ function mapMySuggestions(
                 ? undefined
                 : categoryNameById.get(item.parentId) ?? "Parent category",
             status: formatStatus(item.status),
+            rejectionReason: item.rejectionReason?.trim() || null,
         })),
     ];
 }

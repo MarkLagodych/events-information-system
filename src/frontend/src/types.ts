@@ -18,6 +18,7 @@ export type PendingSuggestion = {
     address?: string;
     parent?: string;
     status: string;
+    rejectionReason?: string | null;
 };
 export type CategoryEditor = {
     mode: "add-category" | "add-subcategory";
@@ -129,6 +130,7 @@ export type BackendCategoryRequest = {
     status: "PENDING" | "APPROVED" | "REJECTED";
     parentId: number | null;
     proposedById: string;
+    rejectionReason: string | null;
 };
 export type BackendEventRequest = BackendEvent & {
     rejectionReason: string | null;

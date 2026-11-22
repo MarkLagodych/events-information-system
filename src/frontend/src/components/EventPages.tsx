@@ -1118,15 +1118,15 @@ export function SuggestPage({
                                 {request.address && (
                                     <p className="mt-1 text-sm text-slate-600">{request.address}</p>
                                 )}
-                                                {request.status === "Rejected" && (
-                                                    <div className="mt-3 rounded-lg border border-rose-200 bg-white/70 p-3 text-sm">
-                                                        <p className="font-bold text-rose-700">Rejected</p>
-                                                        <p className="mt-1 text-rose-700">
-                                                            {request.rejectionReason?.trim() ||
-                                                                "The moderator did not provide a rejection reason."}
-                                                        </p>
-                                                    </div>
-                                                )}
+                                {request.status === "Rejected" && (
+                                    <div className="mt-3 rounded-lg border border-rose-200 bg-white/70 p-3 text-sm">
+                                        <p className="font-bold text-rose-700">Rejected</p>
+                                        <p className="mt-1 text-rose-700">
+                                            {request.rejectionReason?.trim() ||
+                                                "The moderator did not provide a rejection reason."}
+                                        </p>
+                                    </div>
+                                )}
                             </article>
                         ))}
                         {!loading && requests.length === 0 && !error && (
