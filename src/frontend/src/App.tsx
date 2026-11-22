@@ -9,7 +9,6 @@ import {
     MobileNav,
     MyEventsPage,
     NavButton,
-    ProfilePage,
     SuggestPage,
 } from "./components/EventPages";
 import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./components/ui";
@@ -42,7 +41,6 @@ import {
     setUserRole,
     submitEventComment,
     submitEventRating,
-    updateUserProfile,
     updateVenue,
 } from "./services/api";
 import { toEventRecord } from "./services/eventMapper";
@@ -76,7 +74,6 @@ export function App() {
     const [mySuggestions, setMySuggestions] = useState<PendingSuggestion[]>([]);
     const [mySuggestionsLoading, setMySuggestionsLoading] = useState(false);
     const [mySuggestionsError, setMySuggestionsError] = useState("");
-    const [profileBusy, setProfileBusy] = useState(false);
     const [query, setQuery] = useState("");
     const [category, setCategory] = useState("All");
     const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
@@ -557,26 +554,6 @@ export function App() {
         );
     }
 
-    async function saveProfile(login: string, email: string) {
-        if (!user) return;
-        setProfileBusy(true);
-        try {
-            await updateUserProfile(user.id, { login, email });
-            const updatedUser = await getCurrentUser(getSavedToken() ?? "");
-            if (updatedUser) setUser(updatedUser);
-            setUsers((prev) =>
-                prev.map((item) =>
-                    item.id === user.id ? { ...item, login, email } : item
-                )
-            );
-            flash("Profile updated.");
-        } catch (error) {
-            flash(`Could not update profile: ${error instanceof Error ? error.message : "Request failed."}`);
-        } finally {
-            setProfileBusy(false);
-        }
-    }
-
     async function decideEventRequest(id: string, approved: boolean) {
         let rejectionReason = "";
         if (!approved) {
@@ -775,16 +752,6 @@ export function App() {
             );
         }
 
-        if (page === "profile" && user) {
-            return (
-                <ProfilePage
-                    user={user}
-                    busy={profileBusy}
-                    onSave={saveProfile}
-                />
-            );
-        }
-
         if (page === "suggest" && isRegistered) {
             return (
                 <SuggestPage
@@ -918,14 +885,6 @@ export function App() {
                         )}
                         {isRegistered && (
                             <NavButton
-                                active={page === "profile"}
-                                onClick={() => navigate("profile")}
-                            >
-                                Profile
-                            </NavButton>
-                        )}
-                        {isRegistered && (
-                            <NavButton
                                 active={page === "my-events"}
                                 onClick={() => navigate("my-events")}
                             >
@@ -962,12 +921,9 @@ export function App() {
                         {user
                             ? (
                                 <>
-                                    <button
-                                        onClick={() => navigate("profile")}
-                                        className="text-sm font-semibold text-slate-600 hover:text-emerald-700"
-                                    >
+                                    <span className="text-sm font-semibold text-slate-600">
                                         {user.login} · {role}
-                                    </button>
+                                    </span>
                                     <button onClick={signOut} className={buttonSecondary}>
                                         Sign out
                                     </button>
@@ -1020,9 +976,6 @@ export function App() {
                             )}
                             {isRegistered && (
                                 <MobileNav onClick={() => navigate("suggest")}>Suggest</MobileNav>
-                            )}
-                            {isRegistered && (
-                                <MobileNav onClick={() => navigate("profile")}>Profile</MobileNav>
                             )}
                             {canModerate && (
                                 <MobileNav onClick={() => navigate("moderation")}>

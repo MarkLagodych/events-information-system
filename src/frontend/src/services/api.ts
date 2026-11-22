@@ -241,13 +241,6 @@ export async function getUsers() {
     return response.data?.details ?? [];
 }
 
-export async function updateUserProfile(id: string, profile: { login: string; email: string }) {
-    await apiRequest(`/api/users/${id}`, {
-        method: "PATCH",
-        body: JSON.stringify(profile),
-    });
-}
-
 export async function createUser(user: {
     email: string;
     login: string;
