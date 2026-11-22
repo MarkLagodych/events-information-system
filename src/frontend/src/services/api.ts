@@ -165,8 +165,8 @@ export async function loadModerationQueue() {
 
 export async function getMySuggestionRequests() {
     const [venues, categories] = await Promise.all([
-        apiRequest<BackendVenueRequest[]>("/api/venue-requests?mine=true&status=PENDING"),
-        apiRequest<BackendCategoryRequest[]>("/api/category-requests?mine=true&status=PENDING"),
+        apiRequest<BackendVenueRequest[]>("/api/venue-requests?mine=true"),
+        apiRequest<BackendCategoryRequest[]>("/api/category-requests?mine=true"),
     ]);
 
     return {
