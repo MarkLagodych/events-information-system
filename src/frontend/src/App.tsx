@@ -55,6 +55,731 @@ import type {
     VenueRecord,
 } from "./types.ts";
 
+type PublicDataResponse = Awaited<ReturnType<typeof loadPublicData>>;
+type ModerationQueueResponse = Awaited<ReturnType<typeof loadModerationQueue>>;
+type MySuggestionRequestsResponse = Awaited<ReturnType<typeof getMySuggestionRequests>>;
+type EventFeedbackResponse = Awaited<ReturnType<typeof getEventFeedback>>;
+
+function formatStatus(status: string): string {
+    return status.charAt(0) + status.slice(1).toLowerCase();
+}
+
+function mapCatalogData(publicData: PublicDataResponse) {
+    const categoriesById = new Map(
+        publicData.categories.map((item) => [item.id, item]),
+    );
+    const venuesById = new Map(
+        publicData.venues.map((item) => [item.id, item]),
+    );
+    const categoryNames = new Map(
+        publicData.categories.map((item) => [item.id, item.name]),
+    );
+
+    const categoryIds = Object.fromEntries(
+        publicData.categories.map((item) => [item.name, item.id]),
+    );
+
+    const categories: CategoryRecord[] = publicData.categories
+        .filter((item) => item.parentId == null)
+        .map((parent) => ({
+            name: parent.name,
+            children: publicData.categories
+                .filter((child) => child.parentId === parent.id)
+                .map((child) => child.name),
+        }));
+
+    const venues: VenueRecord[] = publicData.venues.map((venue) => ({
+        ...venue,
+        status: formatStatus(venue.status),
+    }));
+
+    const events: EventRecord[] = publicData.events.map((event) =>
+        toEventRecord(event, categoriesById, venuesById)
+    );
+
+    return {
+        categoriesById,
+        venuesById,
+        categoryNames,
+        categoryIds,
+        categories,
+        venues,
+        events,
+    };
+}
+
+function mapModerationSuggestions(
+    queue: ModerationQueueResponse,
+    categoryNames: Map<number, string>,
+): Suggestion[] {
+    return [
+        ...queue.venues.map((venue) => ({
+            id: `venue-${venue.id}`,
+            requestId: venue.id,
+            requestType: "venue" as const,
+            kind: "venue" as const,
+            name: venue.name,
+            address: venue.address,
+            description: venue.description,
+        })),
+        ...queue.categories.map((item) => ({
+            id: `category-${item.id}`,
+            requestId: item.id,
+            requestType: "category" as const,
+            kind: item.parentId == null ? ("category" as const) : ("subcategory" as const),
+            name: item.name,
+            parent: item.parentId == null ? undefined : categoryNames.get(item.parentId),
+        })),
+    ];
+}
+
+function mapMySuggestions(
+    requests: MySuggestionRequestsResponse,
+    categoryIds: Record<string, number>,
+): PendingSuggestion[] {
+    const categoryNameById = new Map<number, string>();
+    Object.entries(categoryIds).forEach(([name, id]) => {
+        categoryNameById.set(id, name);
+    });
+
+    return [
+        ...requests.venues.map((venue) => ({
+            id: `venue-${venue.id}`,
+            kind: "venue" as const,
+            name: venue.name,
+            address: venue.address,
+            status: formatStatus(venue.status),
+        })),
+        ...requests.categories.map((item) => ({
+            id: `category-${item.id}`,
+            kind: item.parentId == null ? ("category" as const) : ("subcategory" as const),
+            name: item.name,
+            parent: item.parentId == null
+                ? undefined
+                : categoryNameById.get(item.parentId) ?? "Parent category",
+            status: formatStatus(item.status),
+        })),
+    ];
+}
+
+function mapEventFeedback(
+    { comments, reviews }: EventFeedbackResponse,
+    user: AuthenticatedUser | null,
+    users: UserRecord[],
+) {
+    const userNameById = new Map(users.map((item) => [item.id, item.login]));
+    const resolveAuthor = (authorId: string) =>
+        authorId === user?.id ? user?.login ?? "You" : userNameById.get(authorId) ?? "Attendee";
+
+    const feedback = [
+        ...reviews.map((review) => ({
+            id: `review-${review.id}`,
+            authorId: review.authorId,
+            author: resolveAuthor(review.authorId),
+            rating: review.rating,
+            comment: "",
+            commentId: null,
+        })),
+        ...comments.map((comment) => ({
+            id: `comment-${comment.id}`,
+            authorId: comment.authorId,
+            author: resolveAuthor(comment.authorId),
+            rating: null,
+            comment: comment.body,
+            commentId: comment.id,
+        })),
+    ];
+
+    const ratings = feedback.flatMap((item) => (item.rating == null ? [] : [item.rating]));
+    const rating = ratings.length
+        ? ratings.reduce((total, value) => total + value, 0) / ratings.length
+        : null;
+
+    return { feedback, rating };
+}
+
+function resolveDisplayEvents(
+    events: EventRecord[],
+    user: AuthenticatedUser | null,
+    users: UserRecord[],
+): EventRecord[] {
+    return events.map((event) => {
+        if (user && event.owner === user.id) {
+            return { ...event, organizer: user.login };
+        }
+        const organizer = users.find((item) => item.id === event.owner)?.login;
+        return organizer ? { ...event, organizer } : event;
+    });
+}
+
+function filterVisibleEvents(
+    displayEvents: EventRecord[],
+    query: string,
+    category: string,
+    canModerate: boolean,
+): EventRecord[] {
+    const normalizedQuery = query.toLowerCase();
+    return displayEvents.filter((event) => {
+        const text = `${event.title} ${event.category} ${
+            event.subcategory ?? ""
+        } ${event.venue} ${event.address} ${event.description}`.toLowerCase();
+        const matchesQuery = text.includes(normalizedQuery);
+        const matchesCategory = category === "All" || event.category === category;
+        const allowedByStatus = event.status === "Approved" || canModerate;
+        return matchesQuery && matchesCategory && allowedByStatus;
+    });
+}
+
+function useNotice() {
+    const [notice, setNotice] = useState("");
+
+    const flash = useCallback((message: string) => {
+        setNotice(message);
+        window.setTimeout(() => setNotice(""), 2600);
+    }, []);
+
+    return { notice, flash };
+}
+
+function useCurrentTime() {
+    const [currentTime, setCurrentTime] = useState(0);
+
+    useEffect(() => {
+        const updateTime = () => setCurrentTime(Date.now());
+        updateTime();
+        const interval = window.setInterval(updateTime, 60_000);
+        return () => window.clearInterval(interval);
+    }, []);
+
+    return currentTime;
+}
+
+function useAuthSession(
+    flash: (message: string) => void,
+    onNavigate: (nextPage: string) => void,
+) {
+    const [user, setUser] = useState<AuthenticatedUser | null>(null);
+    const [authBusy, setAuthBusy] = useState(false);
+    const [authError, setAuthError] = useState("");
+    const [registeredIds, setRegisteredIds] = useState<string[]>([]);
+    const [calendarIds, setCalendarIds] = useState<string[]>([]);
+
+    const loadMyRegistrations = useCallback(async (token: string) => {
+        const ids = await getMyRegistrations(token);
+        setRegisteredIds(ids);
+        setCalendarIds(ids);
+    }, []);
+
+    useEffect(() => {
+        let mounted = true;
+        const savedToken = getSavedToken();
+        if (savedToken) {
+            getCurrentUser(savedToken)
+                .then((currentUser) => {
+                    if (mounted && currentUser) {
+                        setUser(currentUser);
+                        void loadMyRegistrations(savedToken).catch((error: Error) => {
+                            if (mounted) {
+                                flash(`Could not load your registrations: ${error.message}`);
+                            }
+                        });
+                    }
+                })
+                .catch((error: Error) => {
+                    clearSavedToken();
+                    if (mounted) {
+                        flash(`Your saved session could not be restored: ${error.message}`);
+                    }
+                });
+        }
+
+        return () => {
+            mounted = false;
+        };
+    }, [flash, loadMyRegistrations]);
+
+    const role = user?.role ?? "Unregistered";
+    const isRegistered = role !== "Unregistered";
+    const isUser = role === "USER";
+    const canModerate = role === "MODERATOR" || role === "ADMIN";
+    const isAdmin = role === "ADMIN";
+
+    async function authenticate(
+        mode: "login" | "register",
+        credentials: { email: string; login: string; password: string },
+    ) {
+        setAuthBusy(true);
+        setAuthError("");
+        try {
+            const session = await authenticateWithApi(mode, credentials);
+            setUser(session.user);
+            void loadMyRegistrations(session.token).catch((error: Error) => {
+                flash(`Could not load your registrations: ${error.message}`);
+            });
+            onNavigate("events");
+            flash(mode === "login" ? "Signed in successfully." : "Account created successfully.");
+        } catch (error) {
+            setAuthError(error instanceof Error ? error.message : "Authentication failed.");
+        } finally {
+            setAuthBusy(false);
+        }
+    }
+
+    function signOut() {
+        clearSavedToken();
+        setUser(null);
+        onNavigate("events");
+        flash("Signed out.");
+    }
+
+    function toggleCalendar(id: string) {
+        if (!isRegistered) {
+            return flash("Your personal calendar is available to registered users.");
+        }
+        setCalendarIds((prev) =>
+            prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+        );
+    }
+
+    return {
+        user,
+        role,
+        isRegistered,
+        isUser,
+        canModerate,
+        isAdmin,
+        authBusy,
+        authError,
+        setAuthError,
+        registeredIds,
+        setRegisteredIds,
+        calendarIds,
+        setCalendarIds,
+        authenticate,
+        signOut,
+        toggleCalendar,
+    };
+}
+
+function useAdminUsers(isAdmin: boolean, page: string, flash: (message: string) => void) {
+    const [users, setUsers] = useState<UserRecord[]>([]);
+
+    useEffect(() => {
+        if (isAdmin && page === "users") {
+            getUsers()
+                .then(setUsers)
+                .catch((error: Error) => flash(`Could not load users: ${error.message}`));
+        }
+    }, [page, isAdmin, flash]);
+
+    return { users, setUsers };
+}
+
+interface UseCatalogDataParams {
+    flash: (message: string) => void;
+    isRegistered: boolean;
+    canModerate: boolean;
+    page: string;
+    selectedEventId: string | null;
+    user: AuthenticatedUser | null;
+    users: UserRecord[];
+    registeredIds: string[];
+    currentTime: number;
+}
+
+function useCatalogData({
+    flash,
+    isRegistered,
+    canModerate,
+    page,
+    selectedEventId,
+    user,
+    users,
+    registeredIds,
+    currentTime,
+}: UseCatalogDataParams) {
+    const [events, setEvents] = useState<EventRecord[]>([]);
+    const [eventsLoading, setEventsLoading] = useState(true);
+    const [eventsError, setEventsError] = useState("");
+    const [venues, setVenues] = useState<VenueRecord[]>([]);
+    const [categories, setCategories] = useState<CategoryRecord[]>([]);
+    const [categoryIds, setCategoryIds] = useState<Record<string, number>>({});
+
+    const applyPublicCatalog = useCallback(
+        (publicData: PublicDataResponse, preserveAttendees = false) => {
+            const mapped = mapCatalogData(publicData);
+            setCategoryIds(mapped.categoryIds);
+            setCategories(mapped.categories);
+            setVenues(mapped.venues);
+
+            if (preserveAttendees) {
+                setEvents((previousEvents) => {
+                    const attendeesById = new Map(
+                        previousEvents.map((event) => [event.id, event.attendees]),
+                    );
+                    return mapped.events.map((event) => ({
+                        ...event,
+                        attendees: attendeesById.get(event.id) ?? 0,
+                    }));
+                });
+            } else {
+                setEvents(mapped.events);
+            }
+
+            return mapped;
+        },
+        [],
+    );
+
+    useEffect(() => {
+        let mounted = true;
+        loadPublicData()
+            .then((publicData) => {
+                if (!mounted) return;
+                applyPublicCatalog(publicData);
+            })
+            .catch((error: Error) => {
+                if (mounted) {
+                    setEventsError(error.message);
+                    flash(`Could not load events and event data: ${error.message}`);
+                }
+            })
+            .finally(() => {
+                if (mounted) setEventsLoading(false);
+            });
+
+        return () => {
+            mounted = false;
+        };
+    }, [flash, applyPublicCatalog]);
+
+    const refreshEventAttendees = useCallback(async (eventIds: string[]) => {
+        const counts = await Promise.all(
+            eventIds.map(async (eventId) => {
+                try {
+                    const registrations = await getEventRegistrations(eventId);
+                    return [eventId, registrations.length] as const;
+                } catch {
+                    return [eventId, null] as const;
+                }
+            }),
+        );
+        setEvents((prev) =>
+            prev.map((event) => {
+                const count = counts.find(([eventId]) => eventId === event.id)?.[1];
+                return count == null ? event : { ...event, attendees: count };
+            })
+        );
+    }, []);
+
+    useEffect(() => {
+        if (!isRegistered || events.length === 0) return;
+        void refreshEventAttendees(events.map((event) => event.id)).catch((error: Error) => {
+            flash(`Could not load attendee counts: ${error.message}`);
+        });
+    }, [isRegistered, canModerate, events.length, page]);
+
+    const refreshEventFeedback = useCallback(
+        async (eventId: string) => {
+            const response = await getEventFeedback(eventId);
+            const { feedback, rating } = mapEventFeedback(response, user, users);
+            setEvents((prev) =>
+                prev.map((event) =>
+                    event.id === eventId ? { ...event, reviews: feedback, rating } : event
+                )
+            );
+        },
+        [user, users],
+    );
+
+    useEffect(() => {
+        if (!selectedEventId) return;
+        refreshEventFeedback(selectedEventId).catch((error: Error) => {
+            flash(`Could not load event feedback: ${error.message}`);
+        });
+    }, [selectedEventId, refreshEventFeedback, flash]);
+
+    async function submitEventReview(eventId: string, rating: number, comment: string) {
+        if (!registeredIds.includes(eventId)) return;
+        const event = events.find((item) => item.id === eventId);
+        if (!event || new Date(event.end).getTime() >= currentTime) return;
+        try {
+            await Promise.all([
+                submitEventComment(eventId, comment),
+                submitEventRating(eventId, rating),
+            ]);
+            await refreshEventFeedback(eventId);
+            flash("Your rating and comment have been posted.");
+        } catch (error) {
+            try {
+                await refreshEventFeedback(eventId);
+            } catch (refreshError) {
+                flash(
+                    `Could not save your review or refresh feedback: ${
+                        refreshError instanceof Error ? refreshError.message : "Request failed."
+                    }`,
+                );
+                return;
+            }
+            flash(
+                `Could not save your review: ${
+                    error instanceof Error ? error.message : "Request failed."
+                }`,
+            );
+        }
+    }
+
+    async function removeEventReview(eventId: string, reviewId: string) {
+        const commentId = events
+            .find((item) => item.id === eventId)
+            ?.reviews.find((review) => review.id === reviewId)?.commentId;
+        if (commentId == null) return;
+        try {
+            await deleteComment(commentId);
+            await refreshEventFeedback(eventId);
+            flash("Comment removed.");
+        } catch (error) {
+            flash(
+                `Could not remove comment: ${
+                    error instanceof Error ? error.message : "Request failed."
+                }`,
+            );
+        }
+    }
+
+    return {
+        events,
+        setEvents,
+        eventsLoading,
+        eventsError,
+        venues,
+        categories,
+        categoryIds,
+        applyPublicCatalog,
+        refreshEventAttendees,
+        submitEventReview,
+        removeEventReview,
+    };
+}
+
+interface UseEventRegistrationParams {
+    events: EventRecord[];
+    isRegistered: boolean;
+    registeredIds: string[];
+    setRegisteredIds: React.Dispatch<React.SetStateAction<string[]>>;
+    setCalendarIds: React.Dispatch<React.SetStateAction<string[]>>;
+    setEvents: React.Dispatch<React.SetStateAction<EventRecord[]>>;
+    refreshEventAttendees: (eventIds: string[]) => Promise<void>;
+    flash: (message: string) => void;
+}
+
+function useEventRegistration({
+    events,
+    isRegistered,
+    registeredIds,
+    setRegisteredIds,
+    setCalendarIds,
+    setEvents,
+    refreshEventAttendees,
+    flash,
+}: UseEventRegistrationParams) {
+    const [registrationEventId, setRegistrationEventId] = useState<string | null>(null);
+    const [selectedTicketType, setSelectedTicketType] = useState("");
+    const [paymentConfirmed, setPaymentConfirmed] = useState(false);
+
+    const registrationEvent = events.find((event) => event.id === registrationEventId);
+    const selectedTicket = registrationEvent?.ticketTypes.find(
+        (ticket) => ticket.name === selectedTicketType,
+    );
+    const paymentRequired = selectedTicket != null && selectedTicket.price.toLowerCase() !== "free";
+
+    function registerForEvent(event: EventRecord) {
+        if (!isRegistered) {
+            return flash("Sign in to register for an event.");
+        }
+        if (registeredIds.includes(event.id)) return;
+        if (event.capacity != null && event.attendees >= event.capacity) {
+            return flash("This event has reached its capacity.");
+        }
+        setRegistrationEventId(event.id);
+        setSelectedTicketType(event.ticketTypes[0]?.name || "");
+        setPaymentConfirmed(false);
+    }
+
+    async function confirmRegistration() {
+        if (!registrationEvent || (paymentRequired && !paymentConfirmed)) return;
+        if (!selectedTicket?.id) {
+            flash("This event has no selectable ticket type.");
+            return;
+        }
+        if (
+            registrationEvent.capacity != null &&
+            registrationEvent.attendees >= registrationEvent.capacity
+        ) {
+            setRegistrationEventId(null);
+            flash("This event has reached its capacity.");
+            return;
+        }
+        try {
+            await sendEventRegistration(registrationEvent.id, selectedTicket.id);
+        } catch (error) {
+            flash(
+                `Could not register for event: ${
+                    error instanceof Error ? error.message : "Request failed."
+                }`,
+            );
+            return;
+        }
+        setRegisteredIds((prev) => [...prev, registrationEvent.id]);
+        setCalendarIds((prev) =>
+            prev.includes(registrationEvent.id) ? prev : [...prev, registrationEvent.id]
+        );
+        setEvents((prev) =>
+            prev.map((event) =>
+                event.id === registrationEvent.id
+                    ? { ...event, attendees: event.attendees + 1 }
+                    : event
+            )
+        );
+        void refreshEventAttendees([registrationEvent.id]).catch((error: Error) => {
+            flash(
+                `Registration saved, but attendee count could not be refreshed: ${error.message}`,
+            );
+        });
+        setRegistrationEventId(null);
+        flash("Registration confirmed. The event was added to your calendar.");
+    }
+
+    return {
+        registrationEvent,
+        selectedTicketType,
+        setSelectedTicketType,
+        paymentConfirmed,
+        setPaymentConfirmed,
+        paymentRequired,
+        selectedTicket,
+        registerForEvent,
+        confirmRegistration,
+        cancelRegistration: () => setRegistrationEventId(null),
+    };
+}
+
+interface UseModerationAndSuggestionsParams {
+    canModerate: boolean;
+    isRegistered: boolean;
+    isUser: boolean;
+    page: string;
+    categoryIds: Record<string, number>;
+    applyPublicCatalog: (
+        publicData: PublicDataResponse,
+        preserveAttendees?: boolean,
+    ) => ReturnType<typeof mapCatalogData>;
+    flash: (message: string) => void;
+}
+
+function useModerationAndSuggestions({
+    canModerate,
+    isRegistered,
+    isUser,
+    page,
+    categoryIds,
+    applyPublicCatalog,
+    flash,
+}: UseModerationAndSuggestionsParams) {
+    const [pendingEvents, setPendingEvents] = useState<EventRecord[]>([]);
+    const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+    const [mySuggestions, setMySuggestions] = useState<PendingSuggestion[]>([]);
+    const [mySuggestionsLoading, setMySuggestionsLoading] = useState(false);
+    const [mySuggestionsError, setMySuggestionsError] = useState("");
+
+    const refreshModerationData = useCallback(async () => {
+        const [queue, publicData] = await Promise.all([loadModerationQueue(), loadPublicData()]);
+        const { categoriesById, venuesById, categoryNames } = applyPublicCatalog(
+            publicData,
+            true,
+        );
+        setPendingEvents(
+            queue.events.map((event) => toEventRecord(event, categoriesById, venuesById)),
+        );
+        setSuggestions(mapModerationSuggestions(queue, categoryNames));
+    }, [applyPublicCatalog]);
+
+    const refreshMySuggestions = useCallback(async () => {
+        setMySuggestionsLoading(true);
+        setMySuggestionsError("");
+        try {
+            const requests = await getMySuggestionRequests();
+            setMySuggestions(mapMySuggestions(requests, categoryIds));
+        } catch (error) {
+            const message = error instanceof Error ? error.message : "Request failed.";
+            setMySuggestionsError(message);
+            throw error;
+        } finally {
+            setMySuggestionsLoading(false);
+        }
+    }, [categoryIds]);
+
+    useEffect(() => {
+        if (canModerate && page === "moderation") {
+            refreshModerationData().catch((error: Error) => {
+                flash(`Could not load moderation requests: ${error.message}`);
+            });
+        }
+    }, [page, canModerate, refreshModerationData, flash]);
+
+    useEffect(() => {
+        if (isRegistered && page === "suggest") {
+            refreshMySuggestions().catch((error: Error) => {
+                flash(`Could not load your pending suggestions: ${error.message}`);
+            });
+        }
+    }, [page, isRegistered, refreshMySuggestions, flash]);
+
+    async function submitSuggestion(suggestion: SuggestionDraft) {
+        try {
+            if (suggestion.kind === "venue") {
+                await createVenueRequest({
+                    name: suggestion.name.trim(),
+                    address: suggestion.address?.trim() ?? "",
+                    description: suggestion.description?.trim() ?? "",
+                });
+            } else {
+                const parentId = suggestion.kind === "subcategory"
+                    ? categoryIds[suggestion.parent ?? ""]
+                    : null;
+                if (suggestion.kind === "subcategory" && parentId == null) {
+                    throw new Error("Choose an existing parent category.");
+                }
+                await createCategoryRequest(suggestion.name.trim(), parentId ?? null);
+            }
+            flash("Request submitted for moderator review.");
+            if (isUser) {
+                void refreshMySuggestions().catch((error: Error) => {
+                    flash(
+                        `Request submitted, but your pending list could not be refreshed: ${error.message}`,
+                    );
+                });
+            }
+        } catch (error) {
+            flash(
+                `Could not submit request: ${
+                    error instanceof Error ? error.message : "Request failed."
+                }`,
+            );
+        }
+    }
+
+    return {
+        pendingEvents,
+        suggestions,
+        mySuggestions,
+        mySuggestionsLoading,
+        mySuggestionsError,
+        refreshModerationData,
+        submitSuggestion,
+    };
+}
+
 interface NoticeBannerProps {
     notice: string;
 }
@@ -186,15 +911,7 @@ function CreateEventSection({
         try {
             await createEventRequest(data, categoryId, venue.id);
             const publicData = await loadPublicData();
-            const categoriesById = new Map(
-                publicData.categories.map((item) => [item.id, item]),
-            );
-            const venuesById = new Map(
-                publicData.venues.map((item) => [item.id, item]),
-            );
-            onEventsUpdated(
-                publicData.events.map((event) => toEventRecord(event, categoriesById, venuesById)),
-            );
+            onEventsUpdated(mapCatalogData(publicData).events);
             onFlash("Event created and submitted for approval.");
             onNavigate("events");
         } catch (error) {
@@ -585,534 +1302,63 @@ function AppContent({
 
 export function App() {
     const [page, setPage] = useState("events");
-    const [user, setUser] = useState<AuthenticatedUser | null>(null);
-    const [authBusy, setAuthBusy] = useState(false);
-    const [authError, setAuthError] = useState("");
-    const [events, setEvents] = useState<EventRecord[]>([]);
-    const [eventsLoading, setEventsLoading] = useState(true);
-    const [eventsError, setEventsError] = useState("");
-    const [venues, setVenues] = useState<VenueRecord[]>([]);
-    const [users, setUsers] = useState<UserRecord[]>([]);
-    const [categories, setCategories] = useState<CategoryRecord[]>([]);
-    const [categoryIds, setCategoryIds] = useState<Record<string, number>>({});
-    const [pendingEvents, setPendingEvents] = useState<EventRecord[]>([]);
-    const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
-    const [mySuggestions, setMySuggestions] = useState<PendingSuggestion[]>([]);
-    const [mySuggestionsLoading, setMySuggestionsLoading] = useState(false);
-    const [mySuggestionsError, setMySuggestionsError] = useState("");
     const [query, setQuery] = useState("");
     const [category, setCategory] = useState("All");
     const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
-    const [registeredIds, setRegisteredIds] = useState<string[]>([]);
-    const [calendarIds, setCalendarIds] = useState<string[]>([]);
-    const [registrationEventId, setRegistrationEventId] = useState<string | null>(null);
-    const [selectedTicketType, setSelectedTicketType] = useState("");
-    const [paymentConfirmed, setPaymentConfirmed] = useState(false);
-    const [notice, setNotice] = useState("");
     const [mobileMenu, setMobileMenu] = useState(false);
-    const [currentTime, setCurrentTime] = useState(0);
 
-    const flash = useCallback((message: string) => {
-        setNotice(message);
-        window.setTimeout(() => setNotice(""), 2600);
-    }, []);
+    const { notice, flash } = useNotice();
+    const currentTime = useCurrentTime();
 
-    useEffect(() => {
-        const updateTime = () => setCurrentTime(Date.now());
-        updateTime();
-        const interval = window.setInterval(updateTime, 60_000);
-        return () => window.clearInterval(interval);
-    }, []);
-
-    useEffect(() => {
-        let mounted = true;
-        loadPublicData()
-            .then(
-                (
-                    { categories: backendCategories, venues: backendVenues, events: backendEvents },
-                ) => {
-                    if (!mounted) return;
-                    const categoriesById = new Map(
-                        backendCategories.map((item) => [item.id, item]),
-                    );
-                    const venuesById = new Map(
-                        backendVenues.map((item) => [item.id, item]),
-                    );
-                    setCategoryIds(
-                        Object.fromEntries(backendCategories.map((item) => [item.name, item.id])),
-                    );
-                    setCategories(
-                        backendCategories
-                            .filter((item) => item.parentId == null)
-                            .map((parent) => ({
-                                name: parent.name,
-                                children: backendCategories
-                                    .filter((child) => child.parentId === parent.id)
-                                    .map((child) => child.name),
-                            })),
-                    );
-                    setVenues(
-                        backendVenues.map((venue) => ({
-                            ...venue,
-                            status: venue.status.charAt(0) + venue.status.slice(1).toLowerCase(),
-                        })),
-                    );
-                    setEvents(
-                        backendEvents.map((event) =>
-                            toEventRecord(event, categoriesById, venuesById)
-                        ),
-                    );
-                },
-            )
-            .catch((error: Error) => {
-                if (mounted) {
-                    setEventsError(error.message);
-                    flash(`Could not load events and event data: ${error.message}`);
-                }
-            })
-            .finally(() => {
-                if (mounted) setEventsLoading(false);
-            });
-
-        const savedToken = getSavedToken();
-        if (savedToken) {
-            getCurrentUser(savedToken)
-                .then((currentUser) => {
-                    if (mounted && currentUser) {
-                        setUser(currentUser);
-                        void loadMyRegistrations(savedToken).catch((error: Error) => {
-                            if (mounted) {
-                                flash(`Could not load your registrations: ${error.message}`);
-                            }
-                        });
-                    }
-                })
-                .catch((error: Error) => {
-                    clearSavedToken();
-                    if (mounted) {
-                        flash(`Your saved session could not be restored: ${error.message}`);
-                    }
-                });
-        }
-
-        return () => {
-            mounted = false;
-        };
-    }, [flash]);
-
-    const role = user?.role ?? "Unregistered";
-    const isRegistered = role !== "Unregistered";
-    const isUser = role === "USER";
-    const canModerate = role === "MODERATOR" || role === "ADMIN";
-    const isAdmin = role === "ADMIN";
-    const displayEvents = useMemo(
-        () =>
-            events.map((event) => {
-                if (user && event.owner === user.id) {
-                    return { ...event, organizer: user.login };
-                }
-                const organizer = users.find((item) => item.id === event.owner)?.login;
-                return organizer ? { ...event, organizer } : event;
-            }),
-        [events, user, users],
-    );
-    const selectedEvent = displayEvents.find((event) => event.id === selectedEventId);
-    const registrationEvent = events.find((event) => event.id === registrationEventId);
-    const selectedTicket = registrationEvent?.ticketTypes.find((ticket) =>
-        ticket.name === selectedTicketType
-    );
-    const paymentRequired = selectedTicket != null && selectedTicket.price.toLowerCase() !== "free";
-
-    const visibleEvents = useMemo(() => {
-        return displayEvents.filter((event) => {
-            const text = `${event.title} ${event.category} ${
-                event.subcategory ?? ""
-            } ${event.venue} ${event.address} ${event.description}`
-                .toLowerCase();
-            const matchesQuery = text.includes(query.toLowerCase());
-            const matchesCategory = category === "All" || event.category === category;
-            const allowedByStatus = event.status === "Approved" || canModerate;
-            return matchesQuery && matchesCategory && allowedByStatus;
-        });
-    }, [displayEvents, query, category, canModerate]);
-
-    const refreshModerationData = useCallback(async () => {
-        const [queue, publicData] = await Promise.all([loadModerationQueue(), loadPublicData()]);
-        const categoriesById = new Map(
-            publicData.categories.map((item) => [item.id, item]),
-        );
-        const venuesById = new Map(publicData.venues.map((item) => [item.id, item]));
-        const categoryNames = new Map(publicData.categories.map((item) => [item.id, item.name]));
-        setCategoryIds(
-            Object.fromEntries(publicData.categories.map((item) => [item.name, item.id])),
-        );
-        setCategories(
-            publicData.categories
-                .filter((item) => item.parentId == null)
-                .map((parent) => ({
-                    name: parent.name,
-                    children: publicData.categories
-                        .filter((child) => child.parentId === parent.id)
-                        .map((child) => child.name),
-                })),
-        );
-        setVenues(publicData.venues.map((venue) => ({
-            ...venue,
-            status: venue.status.charAt(0) + venue.status.slice(1).toLowerCase(),
-        })));
-        setEvents((previousEvents) => {
-            const attendeesById = new Map(
-                previousEvents.map((event) => [event.id, event.attendees]),
-            );
-            return publicData.events.map((event) => ({
-                ...toEventRecord(event, categoriesById, venuesById),
-                attendees: attendeesById.get(String(event.id)) ?? 0,
-            }));
-        });
-        setPendingEvents(
-            queue.events.map((event) => toEventRecord(event, categoriesById, venuesById)),
-        );
-        setSuggestions([
-            ...queue.venues.map((venue) => ({
-                id: `venue-${venue.id}`,
-                requestId: venue.id,
-                requestType: "venue" as const,
-                kind: "venue" as const,
-                name: venue.name,
-                address: venue.address,
-                description: venue.description,
-            })),
-            ...queue.categories.map((item) => ({
-                id: `category-${item.id}`,
-                requestId: item.id,
-                requestType: "category" as const,
-                kind: item.parentId == null ? "category" as const : "subcategory" as const,
-                name: item.name,
-                parent: item.parentId == null ? undefined : categoryNames.get(item.parentId),
-            })),
-        ]);
-    }, []);
-
-    const refreshMySuggestions = useCallback(async () => {
-        setMySuggestionsLoading(true);
-        setMySuggestionsError("");
-        try {
-            const requests = await getMySuggestionRequests();
-            const categoryNameById = new Map<number, string>();
-            Object.entries(categoryIds).forEach(([name, id]) => {
-                categoryNameById.set(id, name);
-            });
-            setMySuggestions([
-                ...requests.venues.map((venue) => ({
-                    id: `venue-${venue.id}`,
-                    kind: "venue" as const,
-                    name: venue.name,
-                    address: venue.address,
-                    status: venue.status.charAt(0) + venue.status.slice(1).toLowerCase(),
-                })),
-                ...requests.categories.map((item) => ({
-                    id: `category-${item.id}`,
-                    kind: item.parentId == null ? "category" as const : "subcategory" as const,
-                    name: item.name,
-                    parent: item.parentId == null
-                        ? undefined
-                        : categoryNameById.get(item.parentId) ?? "Parent category",
-                    status: item.status.charAt(0) + item.status.slice(1).toLowerCase(),
-                })),
-            ]);
-        } catch (error) {
-            const message = error instanceof Error ? error.message : "Request failed.";
-            setMySuggestionsError(message);
-            throw error;
-        } finally {
-            setMySuggestionsLoading(false);
-        }
-    }, [categoryIds]);
-
-    const refreshEventFeedback = useCallback(async (eventId: string) => {
-        const { comments, reviews } = await getEventFeedback(eventId);
-        const userNameById = new Map(users.map((item) => [item.id, item.login]));
-        const feedback = [
-            ...reviews.map((review) => ({
-                id: `review-${review.id}`,
-                authorId: review.authorId,
-                author: review.authorId === user?.id
-                    ? user?.login ?? "You"
-                    : userNameById.get(review.authorId) ?? "Attendee",
-                rating: review.rating,
-                comment: "",
-                commentId: null,
-            })),
-            ...comments.map((comment) => ({
-                id: `comment-${comment.id}`,
-                authorId: comment.authorId,
-                author: comment.authorId === user?.id
-                    ? user?.login ?? "You"
-                    : userNameById.get(comment.authorId) ?? "Attendee",
-                rating: null,
-                comment: comment.body,
-                commentId: comment.id,
-            })),
-        ];
-        const ratings = feedback.flatMap((item) => item.rating == null ? [] : [item.rating]);
-        setEvents((prev) =>
-            prev.map((event) =>
-                event.id === eventId
-                    ? {
-                        ...event,
-                        reviews: feedback,
-                        rating: ratings.length
-                            ? ratings.reduce((total, rating) => total + rating, 0) / ratings.length
-                            : null,
-                    }
-                    : event
-            )
-        );
-    }, [user?.id, user?.login, users]);
-
-    useEffect(() => {
-        if (canModerate && page === "moderation") {
-            refreshModerationData().catch((error: Error) => {
-                flash(`Could not load moderation requests: ${error.message}`);
-            });
-        }
-    }, [page, canModerate, refreshModerationData, flash]);
-
-    useEffect(() => {
-        if (isRegistered && page === "suggest") {
-            refreshMySuggestions().catch((error: Error) => {
-                flash(`Could not load your pending suggestions: ${error.message}`);
-            });
-        }
-    }, [page, isRegistered, refreshMySuggestions, flash]);
-
-    useEffect(() => {
-        if (isAdmin && page === "users") {
-            getUsers()
-                .then(setUsers)
-                .catch((error: Error) => flash(`Could not load users: ${error.message}`));
-        }
-    }, [page, isAdmin, flash]);
-
-    useEffect(() => {
-        if (!isRegistered || events.length === 0) return;
-        void refreshEventAttendees(events.map((event) => event.id)).catch((error: Error) => {
-            flash(`Could not load attendee counts: ${error.message}`);
-        });
-    }, [isRegistered, canModerate, events.length, page]);
-
-    useEffect(() => {
-        if (!selectedEventId) return;
-        refreshEventFeedback(selectedEventId).catch((error: Error) => {
-            flash(`Could not load event feedback: ${error.message}`);
-        });
-    }, [selectedEventId, refreshEventFeedback, flash]);
-
-    function navigate(nextPage: string) {
+    const navigate = useCallback((nextPage: string) => {
         setPage(nextPage);
         setSelectedEventId(null);
         setMobileMenu(false);
         window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+    }, []);
 
-    async function authenticate(
-        mode: "login" | "register",
-        credentials: { email: string; login: string; password: string },
-    ) {
-        setAuthBusy(true);
-        setAuthError("");
-        try {
-            const session = await authenticateWithApi(mode, credentials);
-            setUser(session.user);
-            void loadMyRegistrations(session.token).catch((error: Error) => {
-                flash(`Could not load your registrations: ${error.message}`);
-            });
-            navigate("events");
-            flash(mode === "login" ? "Signed in successfully." : "Account created successfully.");
-        } catch (error) {
-            setAuthError(error instanceof Error ? error.message : "Authentication failed.");
-        } finally {
-            setAuthBusy(false);
-        }
-    }
+    const auth = useAuthSession(flash, navigate);
+    const { users, setUsers } = useAdminUsers(auth.isAdmin, page, flash);
+    const catalog = useCatalogData({
+        flash,
+        isRegistered: auth.isRegistered,
+        canModerate: auth.canModerate,
+        page,
+        selectedEventId,
+        user: auth.user,
+        users,
+        registeredIds: auth.registeredIds,
+        currentTime,
+    });
+    const registration = useEventRegistration({
+        events: catalog.events,
+        isRegistered: auth.isRegistered,
+        registeredIds: auth.registeredIds,
+        setRegisteredIds: auth.setRegisteredIds,
+        setCalendarIds: auth.setCalendarIds,
+        setEvents: catalog.setEvents,
+        refreshEventAttendees: catalog.refreshEventAttendees,
+        flash,
+    });
+    const moderation = useModerationAndSuggestions({
+        canModerate: auth.canModerate,
+        isRegistered: auth.isRegistered,
+        isUser: auth.isUser,
+        page,
+        categoryIds: catalog.categoryIds,
+        applyPublicCatalog: catalog.applyPublicCatalog,
+        flash,
+    });
 
-    function signOut() {
-        clearSavedToken();
-        setUser(null);
-        navigate("events");
-        flash("Signed out.");
-    }
-
-    async function loadMyRegistrations(token: string) {
-        const ids = await getMyRegistrations(token);
-        setRegisteredIds(ids);
-        setCalendarIds(ids);
-    }
-
-    async function refreshEventAttendees(eventIds: string[]) {
-        const counts = await Promise.all(
-            eventIds.map(async (eventId) => {
-                try {
-                    const registrations = await getEventRegistrations(eventId);
-                    return [eventId, registrations.length] as const;
-                } catch {
-                    return [eventId, null] as const;
-                }
-            }),
-        );
-        setEvents((prev) =>
-            prev.map((event) => {
-                const count = counts.find(([eventId]) => eventId === event.id)?.[1];
-                return count == null ? event : { ...event, attendees: count };
-            })
-        );
-    }
-
-    function registerForEvent(event: EventRecord) {
-        if (!isRegistered) {
-            return flash("Sign in to register for an event.");
-        }
-        if (registeredIds.includes(event.id)) return;
-        if (event.capacity != null && event.attendees >= event.capacity) {
-            return flash("This event has reached its capacity.");
-        }
-        setRegistrationEventId(event.id);
-        setSelectedTicketType(event.ticketTypes[0]?.name || "");
-        setPaymentConfirmed(false);
-    }
-
-    async function confirmRegistration() {
-        if (!registrationEvent || (paymentRequired && !paymentConfirmed)) return;
-        if (!selectedTicket?.id) {
-            flash("This event has no selectable ticket type.");
-            return;
-        }
-        if (
-            registrationEvent.capacity != null &&
-            registrationEvent.attendees >= registrationEvent.capacity
-        ) {
-            setRegistrationEventId(null);
-            flash("This event has reached its capacity.");
-            return;
-        }
-        try {
-            await sendEventRegistration(registrationEvent.id, selectedTicket.id);
-        } catch (error) {
-            flash(
-                `Could not register for event: ${
-                    error instanceof Error ? error.message : "Request failed."
-                }`,
-            );
-            return;
-        }
-        setRegisteredIds((prev) => [...prev, registrationEvent.id]);
-        setCalendarIds((prev) =>
-            prev.includes(registrationEvent.id) ? prev : [...prev, registrationEvent.id]
-        );
-        setEvents((prev) =>
-            prev.map((event) =>
-                event.id === registrationEvent.id
-                    ? { ...event, attendees: event.attendees + 1 }
-                    : event
-            )
-        );
-        void refreshEventAttendees([registrationEvent.id]).catch((error: Error) => {
-            flash(
-                `Registration saved, but attendee count could not be refreshed: ${error.message}`,
-            );
-        });
-        setRegistrationEventId(null);
-        flash("Registration confirmed. The event was added to your calendar.");
-    }
-
-    async function submitEventReview(eventId: string, rating: number, comment: string) {
-        if (!registeredIds.includes(eventId)) return;
-        const event = events.find((item) => item.id === eventId);
-        if (!event || new Date(event.end).getTime() >= currentTime) return;
-        try {
-            await Promise.all([
-                submitEventComment(eventId, comment),
-                submitEventRating(eventId, rating),
-            ]);
-            await refreshEventFeedback(eventId);
-            flash("Your rating and comment have been posted.");
-        } catch (error) {
-            try {
-                await refreshEventFeedback(eventId);
-            } catch (refreshError) {
-                flash(
-                    `Could not save your review or refresh feedback: ${
-                        refreshError instanceof Error ? refreshError.message : "Request failed."
-                    }`,
-                );
-                return;
-            }
-            flash(
-                `Could not save your review: ${
-                    error instanceof Error ? error.message : "Request failed."
-                }`,
-            );
-        }
-    }
-
-    async function removeEventReview(eventId: string, reviewId: string) {
-        const commentId = events
-            .find((item) => item.id === eventId)
-            ?.reviews.find((review) => review.id === reviewId)?.commentId;
-        if (commentId == null) return;
-        try {
-            await deleteComment(commentId);
-            await refreshEventFeedback(eventId);
-            flash("Comment removed.");
-        } catch (error) {
-            flash(
-                `Could not remove comment: ${
-                    error instanceof Error ? error.message : "Request failed."
-                }`,
-            );
-        }
-    }
-
-    function toggleCalendar(id: string) {
-        if (!isRegistered) return flash("Your personal calendar is available to registered users.");
-        setCalendarIds((prev) =>
-            prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-        );
-    }
-
-    async function submitSuggestion(suggestion: SuggestionDraft) {
-        try {
-            if (suggestion.kind === "venue") {
-                await createVenueRequest({
-                    name: suggestion.name.trim(),
-                    address: suggestion.address?.trim() ?? "",
-                    description: suggestion.description?.trim() ?? "",
-                });
-            } else {
-                const parentId = suggestion.kind === "subcategory"
-                    ? categoryIds[suggestion.parent ?? ""]
-                    : null;
-                if (suggestion.kind === "subcategory" && parentId == null) {
-                    throw new Error("Choose an existing parent category.");
-                }
-                await createCategoryRequest(suggestion.name.trim(), parentId ?? null);
-            }
-            flash("Request submitted for moderator review.");
-            if (isUser) {
-                void refreshMySuggestions().catch((error: Error) => {
-                    flash(
-                        `Request submitted, but your pending list could not be refreshed: ${error.message}`,
-                    );
-                });
-            }
-        } catch (error) {
-            flash(
-                `Could not submit request: ${
-                    error instanceof Error ? error.message : "Request failed."
-                }`,
-            );
-        }
-    }
+    const displayEvents = useMemo(
+        () => resolveDisplayEvents(catalog.events, auth.user, users),
+        [catalog.events, auth.user, users],
+    );
+    const selectedEvent = displayEvents.find((event) => event.id === selectedEventId);
+    const visibleEvents = useMemo(
+        () => filterVisibleEvents(displayEvents, query, category, auth.canModerate),
+        [displayEvents, query, category, auth.canModerate],
+    );
 
     return (
         <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -1120,67 +1366,67 @@ export function App() {
 
             <AppHeader
                 page={page}
-                user={user}
-                role={role}
-                isRegistered={isRegistered}
-                canModerate={canModerate}
-                isAdmin={isAdmin}
+                user={auth.user}
+                role={auth.role}
+                isRegistered={auth.isRegistered}
+                canModerate={auth.canModerate}
+                isAdmin={auth.isAdmin}
                 mobileMenu={mobileMenu}
                 onNavigate={navigate}
                 onToggleMobileMenu={() => setMobileMenu((value) => !value)}
-                onSignOut={signOut}
+                onSignOut={auth.signOut}
             />
 
             <RegistrationModal
-                event={registrationEvent ?? null}
-                ticketType={selectedTicketType}
-                paymentConfirmed={paymentConfirmed}
-                paymentRequired={paymentRequired}
-                selectedTicket={selectedTicket}
-                onTicketTypeChange={setSelectedTicketType}
-                onPaymentConfirmedChange={setPaymentConfirmed}
-                onCancel={() => setRegistrationEventId(null)}
-                onConfirm={confirmRegistration}
+                event={registration.registrationEvent ?? null}
+                ticketType={registration.selectedTicketType}
+                paymentConfirmed={registration.paymentConfirmed}
+                paymentRequired={registration.paymentRequired}
+                selectedTicket={registration.selectedTicket}
+                onTicketTypeChange={registration.setSelectedTicketType}
+                onPaymentConfirmedChange={registration.setPaymentConfirmed}
+                onCancel={registration.cancelRegistration}
+                onConfirm={registration.confirmRegistration}
             />
 
             <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
                 <AppContent
                     page={page}
-                    user={user}
-                    isRegistered={isRegistered}
-                    canModerate={canModerate}
-                    authBusy={authBusy}
-                    authError={authError}
-                    events={events}
+                    user={auth.user}
+                    isRegistered={auth.isRegistered}
+                    canModerate={auth.canModerate}
+                    authBusy={auth.authBusy}
+                    authError={auth.authError}
+                    events={catalog.events}
                     visibleEvents={visibleEvents}
                     selectedEvent={selectedEvent}
-                    eventsLoading={eventsLoading}
-                    eventsError={eventsError}
-                    venues={venues}
+                    eventsLoading={catalog.eventsLoading}
+                    eventsError={catalog.eventsError}
+                    venues={catalog.venues}
                     users={users}
-                    categories={categories}
-                    categoryIds={categoryIds}
-                    pendingEvents={pendingEvents}
-                    suggestions={suggestions}
-                    mySuggestions={mySuggestions}
-                    mySuggestionsLoading={mySuggestionsLoading}
-                    mySuggestionsError={mySuggestionsError}
+                    categories={catalog.categories}
+                    categoryIds={catalog.categoryIds}
+                    pendingEvents={moderation.pendingEvents}
+                    suggestions={moderation.suggestions}
+                    mySuggestions={moderation.mySuggestions}
+                    mySuggestionsLoading={moderation.mySuggestionsLoading}
+                    mySuggestionsError={moderation.mySuggestionsError}
                     query={query}
                     category={category}
-                    registeredIds={registeredIds}
-                    calendarIds={calendarIds}
+                    registeredIds={auth.registeredIds}
+                    calendarIds={auth.calendarIds}
                     currentTime={currentTime}
-                    onClearAuthError={() => setAuthError("")}
+                    onClearAuthError={() => auth.setAuthError("")}
                     onNavigate={navigate}
-                    onAuthenticate={authenticate}
+                    onAuthenticate={auth.authenticate}
                     onSelectEvent={setSelectedEventId}
-                    onRegisterForEvent={registerForEvent}
-                    onToggleCalendar={toggleCalendar}
-                    onSubmitReview={submitEventReview}
-                    onRemoveReview={removeEventReview}
-                    onSubmitSuggestion={submitSuggestion}
-                    onEventsUpdated={setEvents}
-                    onRefreshModerationData={refreshModerationData}
+                    onRegisterForEvent={registration.registerForEvent}
+                    onToggleCalendar={auth.toggleCalendar}
+                    onSubmitReview={catalog.submitEventReview}
+                    onRemoveReview={catalog.removeEventReview}
+                    onSubmitSuggestion={moderation.submitSuggestion}
+                    onEventsUpdated={catalog.setEvents}
+                    onRefreshModerationData={moderation.refreshModerationData}
                     onUsersUpdated={setUsers}
                     onQueryChange={setQuery}
                     onCategoryChange={setCategory}
