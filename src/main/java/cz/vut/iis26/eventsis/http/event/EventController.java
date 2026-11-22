@@ -1,9 +1,17 @@
 package cz.vut.iis26.eventsis.http.event;
 
 import cz.vut.iis26.eventsis.domain.event.EventService;
-import cz.vut.iis26.eventsis.domain.event.GetUserOrAllEventsArgs;
-import cz.vut.iis26.eventsis.domain.event.RejectEventArgs;
+import cz.vut.iis26.eventsis.domain.event.args.GetUserOrAllEventsArgs;
+import cz.vut.iis26.eventsis.domain.event.args.RejectEventArgs;
 import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
+import cz.vut.iis26.eventsis.http.event.dto.request.CreateEventRequestDto;
+import cz.vut.iis26.eventsis.http.event.dto.request.PatchEventRequestDto;
+import cz.vut.iis26.eventsis.http.event.dto.request.RejectEventRequestDto;
+import cz.vut.iis26.eventsis.http.event.dto.response.ApprovedEventResponseDto;
+import cz.vut.iis26.eventsis.http.event.dto.response.CreatedEventResponseDto;
+import cz.vut.iis26.eventsis.http.event.dto.response.GetEventResponseDto;
+import cz.vut.iis26.eventsis.http.event.dto.response.PatchedEventResponseDto;
+import cz.vut.iis26.eventsis.http.event.mapper.EventPresentationMapper;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalCreatedDto;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalOkDto;
 import jakarta.servlet.http.HttpServletRequest;

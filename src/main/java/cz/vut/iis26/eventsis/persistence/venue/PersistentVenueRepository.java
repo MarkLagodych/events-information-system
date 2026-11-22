@@ -3,6 +3,10 @@ package cz.vut.iis26.eventsis.persistence.venue;
 import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
 import cz.vut.iis26.eventsis.domain.venue.*;
+import cz.vut.iis26.eventsis.domain.venue.args.ApproveVenueRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.venue.args.CreateVenueRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.venue.args.PatchVenueRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.venue.args.RejectVenueRepositoryArgs;
 import org.springframework.stereotype.Component;
 
 import java.util.List;

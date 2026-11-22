@@ -1,5 +1,9 @@
 package cz.vut.iis26.eventsis.domain.auth;
 
+import cz.vut.iis26.eventsis.domain.auth.args.LoginUserArgs;
+import cz.vut.iis26.eventsis.domain.auth.args.RegisterUserArgs;
+import cz.vut.iis26.eventsis.domain.auth.args.RegisterUserRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.auth.mapper.AuthDomainMapper;
 import cz.vut.iis26.eventsis.domain.shared.enums.UserRole;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.IllegalFieldValueException;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.UnauthenticatedException;

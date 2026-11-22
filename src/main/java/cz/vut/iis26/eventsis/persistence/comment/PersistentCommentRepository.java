@@ -1,10 +1,10 @@
 package cz.vut.iis26.eventsis.persistence.comment;
 
 import cz.vut.iis26.eventsis.domain.comment.CommentRepository;
-import cz.vut.iis26.eventsis.domain.comment.CreateCommentRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.comment.args.CreateCommentRepositoryArgs;
 import cz.vut.iis26.eventsis.domain.comment.CreatedCommentModel;
 import cz.vut.iis26.eventsis.domain.comment.GetCommentModel;
-import cz.vut.iis26.eventsis.domain.comment.PatchCommentRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.comment.args.PatchCommentRepositoryArgs;
 import cz.vut.iis26.eventsis.domain.comment.PatchedCommentModel;
 import java.util.List;
 import java.util.Optional;

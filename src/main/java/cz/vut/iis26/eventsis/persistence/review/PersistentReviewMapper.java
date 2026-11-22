@@ -1,6 +1,6 @@
 package cz.vut.iis26.eventsis.persistence.review;
 
-import cz.vut.iis26.eventsis.domain.review.CreateReviewRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.review.args.CreateReviewRepositoryArgs;
 import cz.vut.iis26.eventsis.domain.review.CreatedReviewModel;
 import cz.vut.iis26.eventsis.domain.review.GetReviewModel;
 import cz.vut.iis26.eventsis.domain.review.PatchedReviewModel;

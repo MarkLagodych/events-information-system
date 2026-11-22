@@ -3,6 +3,8 @@ package cz.vut.iis26.eventsis.domain.event_registration;
 import cz.vut.iis26.eventsis.domain.auth.CurrentUser;
 import cz.vut.iis26.eventsis.domain.event.EventRepository;
 import cz.vut.iis26.eventsis.domain.event.GetEventModel;
+import cz.vut.iis26.eventsis.domain.event_registration.args.CreateEventRegistrationArgs;
+import cz.vut.iis26.eventsis.domain.event_registration.mapper.EventRegistrationDomainMapper;
 import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
 import cz.vut.iis26.eventsis.domain.shared.enums.UserRole;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.IllegalFieldValueException;

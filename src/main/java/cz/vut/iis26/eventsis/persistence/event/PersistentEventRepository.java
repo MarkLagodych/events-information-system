@@ -1,6 +1,10 @@
 package cz.vut.iis26.eventsis.persistence.event;
 
 import cz.vut.iis26.eventsis.domain.event.*;
+import cz.vut.iis26.eventsis.domain.event.args.ApproveEventRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.event.args.CreateEventRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.event.args.PatchEventRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.event.args.RejectEventRepositoryArgs;
 import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
 import org.springframework.stereotype.Component;

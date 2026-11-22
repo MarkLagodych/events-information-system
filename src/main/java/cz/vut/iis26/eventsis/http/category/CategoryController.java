@@ -2,8 +2,12 @@ package cz.vut.iis26.eventsis.http.category;
 
 import cz.vut.iis26.eventsis.domain.category.CategoryModel;
 import cz.vut.iis26.eventsis.domain.category.CategoryService;
-import cz.vut.iis26.eventsis.domain.category.GetUserOrAllCategoriesArgs;
+import cz.vut.iis26.eventsis.domain.category.args.GetUserOrAllCategoriesArgs;
 import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
+import cz.vut.iis26.eventsis.http.category.dto.request.CreateCategoryRequestDto;
+import cz.vut.iis26.eventsis.http.category.dto.request.RejectCategoryRequestDto;
+import cz.vut.iis26.eventsis.http.category.dto.request.UpdateCategoryRequestDto;
+import cz.vut.iis26.eventsis.http.category.mapper.CategoryPresentationMapper;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalCreatedDto;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalOkDto;
 import jakarta.servlet.http.HttpServletRequest;
@@ -43,7 +47,7 @@ public class CategoryController {
     @PostMapping("/category-requests")
     @ResponseStatus(HttpStatus.CREATED)
     public GlobalCreatedDto createCategoryTicket(
-        @Valid @RequestBody CreateCategoryDto dto,
+        @Valid @RequestBody CreateCategoryRequestDto dto,
         HttpServletRequest request
     ) {
         CategoryModel model = service.createCategory(mapper.toCreateArgs(dto));
@@ -106,7 +110,7 @@ public class CategoryController {
     @PostMapping("/category-requests/{requestId}/reject")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void rejectCategoryTicket(
-        @Valid @RequestBody RejectCategoryDto dto,
+        @Valid @RequestBody RejectCategoryRequestDto dto,
         @PathVariable("requestId") Long requestId
     ) {
         service.rejectCategory(mapper.toRejectArgs(requestId, dto));
@@ -116,7 +120,7 @@ public class CategoryController {
     @ResponseStatus(HttpStatus.OK)
     public GlobalOkDto updateCategory(
         @PathVariable("categoryId") Long categoryId,
-        @Valid @RequestBody UpdateCategoryDto dto,
+        @Valid @RequestBody UpdateCategoryRequestDto dto,
         HttpServletRequest request
     ) {
         return new GlobalOkDto(

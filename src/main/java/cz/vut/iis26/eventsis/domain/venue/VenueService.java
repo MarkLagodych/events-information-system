@@ -8,6 +8,8 @@ import cz.vut.iis26.eventsis.domain.shared.exceptions.IllegalFieldValueException
 import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceConflictException;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.UnauthorizedException;
+import cz.vut.iis26.eventsis.domain.venue.args.*;
+import cz.vut.iis26.eventsis.domain.venue.mapper.VenueDomainMapper;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

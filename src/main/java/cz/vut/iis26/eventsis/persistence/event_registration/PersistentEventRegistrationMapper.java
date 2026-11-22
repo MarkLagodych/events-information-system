@@ -1,6 +1,6 @@
 package cz.vut.iis26.eventsis.persistence.event_registration;
 
-import cz.vut.iis26.eventsis.domain.event_registration.CreateEventRegistrationRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.event_registration.args.CreateEventRegistrationRepositoryArgs;
 import cz.vut.iis26.eventsis.domain.event_registration.CreatedEventRegistrationModel;
 import cz.vut.iis26.eventsis.domain.event_registration.GetEventRegistrationModel;
 import java.time.Instant;

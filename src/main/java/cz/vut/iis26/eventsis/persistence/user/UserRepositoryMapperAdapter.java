@@ -2,6 +2,9 @@ package cz.vut.iis26.eventsis.persistence.user;
 
 import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
 import cz.vut.iis26.eventsis.domain.user.*;
+import cz.vut.iis26.eventsis.domain.user.args.CreateUserRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.user.args.PatchUserRoleRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.user.args.UpdateUserProfileRepositoryArgs;
 import org.springframework.stereotype.Component;
 
 import java.util.List;

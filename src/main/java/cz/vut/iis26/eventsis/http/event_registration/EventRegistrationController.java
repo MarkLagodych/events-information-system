@@ -1,7 +1,12 @@
 package cz.vut.iis26.eventsis.http.event_registration;
 
-import cz.vut.iis26.eventsis.domain.event_registration.CreateEventRegistrationArgs;
+import cz.vut.iis26.eventsis.domain.event_registration.args.CreateEventRegistrationArgs;
 import cz.vut.iis26.eventsis.domain.event_registration.EventRegistrationService;
+import cz.vut.iis26.eventsis.http.event_registration.dto.request.CreateEventRegistrationRequestDto;
+import cz.vut.iis26.eventsis.http.event_registration.dto.response.ConfirmEventRegistrationResponseDto;
+import cz.vut.iis26.eventsis.http.event_registration.dto.response.CreatedEventRegistrationResponseDto;
+import cz.vut.iis26.eventsis.http.event_registration.dto.response.GetEventRegistrationResponseDto;
+import cz.vut.iis26.eventsis.http.event_registration.mapper.EventRegistrationPresentationMapper;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalCreatedDto;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalOkDto;
 import jakarta.servlet.http.HttpServletRequest;

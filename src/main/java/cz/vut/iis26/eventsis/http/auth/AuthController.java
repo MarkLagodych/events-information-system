@@ -3,6 +3,9 @@ package cz.vut.iis26.eventsis.http.auth;
 import cz.vut.iis26.eventsis.domain.auth.AuthService;
 import cz.vut.iis26.eventsis.domain.auth.CurrentUser;
 import cz.vut.iis26.eventsis.domain.auth.SessionService;
+import cz.vut.iis26.eventsis.http.auth.dto.request.LoginUserRequestDto;
+import cz.vut.iis26.eventsis.http.auth.dto.request.RegisterUserRequestDto;
+import cz.vut.iis26.eventsis.http.auth.mapper.AuthDtoArgsMapper;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalCreatedDto;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalOkDto;
 import jakarta.servlet.http.HttpServletRequest;
@@ -34,7 +37,7 @@ public class AuthController {
     @PostMapping("/auth/register")
     @ResponseStatus(HttpStatus.CREATED)
     public GlobalCreatedDto register(
-        @Valid @RequestBody RegisterUserDto dto,
+        @Valid @RequestBody RegisterUserRequestDto dto,
         HttpServletRequest request
     ) {
         String token = service.register(mapper.toRegisterArgs(dto));
@@ -49,7 +52,7 @@ public class AuthController {
     @PostMapping("/auth/login")
     @ResponseStatus(HttpStatus.OK)
     public GlobalOkDto login(
-        @Valid @RequestBody LoginUserDto dto,
+        @Valid @RequestBody LoginUserRequestDto dto,
         HttpServletRequest request
     ) {
         String token = service.login(mapper.toLoginArgs(dto));

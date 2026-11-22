@@ -1,5 +1,8 @@
 package cz.vut.iis26.eventsis.domain.review;
 
+import cz.vut.iis26.eventsis.domain.review.args.CreateReviewRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.review.args.PatchReviewRepositoryArgs;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;

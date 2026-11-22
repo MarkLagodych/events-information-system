@@ -1,5 +1,9 @@
 package cz.vut.iis26.eventsis.domain.category;
 
+import cz.vut.iis26.eventsis.domain.category.args.CreateCategoryRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.category.args.PatchCategoryRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.category.args.RejectCategoryRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.category.args.UpdateCategoryRepositoryArgs;
 import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
 
 import java.util.List;

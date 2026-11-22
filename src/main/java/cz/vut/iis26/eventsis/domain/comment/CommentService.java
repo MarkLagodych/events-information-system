@@ -1,6 +1,9 @@
 package cz.vut.iis26.eventsis.domain.comment;
 
 import cz.vut.iis26.eventsis.domain.auth.CurrentUser;
+import cz.vut.iis26.eventsis.domain.comment.args.CreateCommentArgs;
+import cz.vut.iis26.eventsis.domain.comment.args.PatchCommentArgs;
+import cz.vut.iis26.eventsis.domain.comment.mapper.CommentDomainMapper;
 import cz.vut.iis26.eventsis.domain.event.EventFeedbackEligibilityService;
 import cz.vut.iis26.eventsis.domain.shared.enums.UserRole;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;

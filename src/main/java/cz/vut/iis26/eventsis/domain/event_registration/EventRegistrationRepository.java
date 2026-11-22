@@ -1,5 +1,7 @@
 package cz.vut.iis26.eventsis.domain.event_registration;
 
+import cz.vut.iis26.eventsis.domain.event_registration.args.CreateEventRegistrationRepositoryArgs;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;

@@ -3,6 +3,8 @@ package cz.vut.iis26.eventsis.domain.event;
 import cz.vut.iis26.eventsis.domain.auth.CurrentUser;
 import cz.vut.iis26.eventsis.domain.category.CategoryRepository;
 import cz.vut.iis26.eventsis.domain.comment.CommentRepository;
+import cz.vut.iis26.eventsis.domain.event.args.*;
+import cz.vut.iis26.eventsis.domain.event.mapper.EventDomainMapper;
 import cz.vut.iis26.eventsis.domain.event_registration.EventRegistrationRepository;
 import cz.vut.iis26.eventsis.domain.review.ReviewRepository;
 import cz.vut.iis26.eventsis.domain.shared.ApprovalTransitions;

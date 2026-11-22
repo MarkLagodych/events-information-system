@@ -1,0 +1,21 @@
+package cz.vut.iis26.eventsis.http.event.dto.response;
+
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
+import java.math.BigDecimal;
+
+@Getter
+@AllArgsConstructor
+@JsonPropertyOrder(value = {
+    "id",
+    "name",
+    "price"
+})
+public class CreatedEventFeeResponseDto {
+
+    private final Long id; // PK
+    private final String name;
+    private final BigDecimal price;
+}

@@ -1,6 +1,6 @@
 package cz.vut.iis26.eventsis.persistence.user;
 
-import cz.vut.iis26.eventsis.domain.user.CreateUserRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.user.args.CreateUserRepositoryArgs;
 import cz.vut.iis26.eventsis.domain.user.UserModel;
 import org.springframework.stereotype.Component;
 

@@ -1,6 +1,10 @@
 package cz.vut.iis26.eventsis.domain.category;
 
 import cz.vut.iis26.eventsis.domain.auth.CurrentUser;
+import cz.vut.iis26.eventsis.domain.category.args.GetUserOrAllCategoriesArgs;
+import cz.vut.iis26.eventsis.domain.category.args.RejectCategoryArgs;
+import cz.vut.iis26.eventsis.domain.category.args.UpdateCategoryArgs;
+import cz.vut.iis26.eventsis.domain.category.mapper.CategoryDomainMapper;
 import cz.vut.iis26.eventsis.domain.event.EventRepository;
 import cz.vut.iis26.eventsis.domain.shared.ApprovalTransitions;
 import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;

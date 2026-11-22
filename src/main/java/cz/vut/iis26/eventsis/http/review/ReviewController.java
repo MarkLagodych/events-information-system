@@ -1,8 +1,14 @@
 package cz.vut.iis26.eventsis.http.review;
 
-import cz.vut.iis26.eventsis.domain.review.CreateReviewArgs;
-import cz.vut.iis26.eventsis.domain.review.PatchReviewArgs;
+import cz.vut.iis26.eventsis.domain.review.args.CreateReviewArgs;
+import cz.vut.iis26.eventsis.domain.review.args.PatchReviewArgs;
 import cz.vut.iis26.eventsis.domain.review.ReviewService;
+import cz.vut.iis26.eventsis.http.review.dto.request.CreateReviewRequestDto;
+import cz.vut.iis26.eventsis.http.review.dto.request.PatchReviewRequestDto;
+import cz.vut.iis26.eventsis.http.review.dto.response.CreatedReviewResponseDto;
+import cz.vut.iis26.eventsis.http.review.dto.response.GetReviewResponseDto;
+import cz.vut.iis26.eventsis.http.review.dto.response.PatchedReviewResponseDto;
+import cz.vut.iis26.eventsis.http.review.mapper.ReviewPresentationMapper;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalCreatedDto;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalOkDto;
 import jakarta.servlet.http.HttpServletRequest;

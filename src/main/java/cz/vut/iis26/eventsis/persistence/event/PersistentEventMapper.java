@@ -1,6 +1,9 @@
 package cz.vut.iis26.eventsis.persistence.event;
 
 import cz.vut.iis26.eventsis.domain.event.*;
+import cz.vut.iis26.eventsis.domain.event.args.CreateEventFeeRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.event.args.CreateEventRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.event.args.PatchEventFeeRepositoryArgs;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;

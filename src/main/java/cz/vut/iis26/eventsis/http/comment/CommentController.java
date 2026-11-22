@@ -1,8 +1,14 @@
 package cz.vut.iis26.eventsis.http.comment;
 
 import cz.vut.iis26.eventsis.domain.comment.CommentService;
-import cz.vut.iis26.eventsis.domain.comment.CreateCommentArgs;
-import cz.vut.iis26.eventsis.domain.comment.PatchCommentArgs;
+import cz.vut.iis26.eventsis.domain.comment.args.CreateCommentArgs;
+import cz.vut.iis26.eventsis.domain.comment.args.PatchCommentArgs;
+import cz.vut.iis26.eventsis.http.comment.dto.request.CreateCommentRequestDto;
+import cz.vut.iis26.eventsis.http.comment.dto.request.PatchCommentRequestDto;
+import cz.vut.iis26.eventsis.http.comment.dto.request.PatchedCommentResponseDto;
+import cz.vut.iis26.eventsis.http.comment.dto.response.CreatedCommentResponseDto;
+import cz.vut.iis26.eventsis.http.comment.dto.response.GetCommentResponseDto;
+import cz.vut.iis26.eventsis.http.comment.mapper.CommentPresentationMapper;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalCreatedDto;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalOkDto;
 import jakarta.servlet.http.HttpServletRequest;
