@@ -71,6 +71,12 @@ public class EventService {
     @Transactional
     @PreAuthorize("isAuthenticated()")
     public CreatedEventModel createEventTicket(CreateEventArgs args) {
+        if (!args.getStartsAt().isAfter(Instant.now())) {
+            throw new IllegalFieldValueException(
+                "Event must start in the future."
+            );
+        }
+
         if (args.getStartsAt().compareTo(args.getEndsAt()) >= 0) {
             throw new IllegalFieldValueException(
                 "Event has to start before it ends."
@@ -217,6 +223,13 @@ public class EventService {
         Instant startsAt = current.getStartsAt();
         Instant endsAt = current.getEndsAt();
 
+        if (args.getStartsAt() != null &&
+            !args.getStartsAt().isAfter(Instant.now())) {
+            throw new IllegalFieldValueException(
+                "Event must start in the future."
+            );
+        }
+
         if (args.getStartsAt() != null) {
             startsAt = args.getStartsAt();
         }
@@ -254,6 +267,13 @@ public class EventService {
             );
         }
 
+        if (Boolean.TRUE.equals(args.getRemoveCapacity())
+            && args.getCapacity() != null) {
+            throw new IllegalFieldValueException(
+                "Cannot set capacity and removeCapacity at the same time."
+            );
+        }
+
         boolean eventChanged = hasEventChanged(args, current);
         long registeredCount = registrationRepository.countByEventId(args.getId());
 
@@ -280,12 +300,25 @@ public class EventService {
     }
 
     @Transactional
-    @PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")
+    @PreAuthorize("isAuthenticated()")
     public void deleteEvent(Long id) {
-        repository.findByIdForUpdate(id)
+        GetEventModel event = repository.findByIdForUpdate(id)
             .orElseThrow(() -> new ResourceNotFoundException(
                 "Event with id: '" + id + "' was not found."
             ));
+
+        boolean moderator = currentUser.hasAnyRole(
+            UserRole.MODERATOR, UserRole.ADMIN
+        );
+        boolean organizer = currentUser.getId().equals(
+            event.getOrganizerId()
+        );
+
+        if (!moderator && !organizer) {
+            throw new UnauthorizedException(
+                "Only the event organizer, moderator or administrator can delete this event."
+            );
+        }
 
         if (registrationRepository.countByEventId(id) > 0 ||
             commentRepository.existsByEventId(id) ||
@@ -354,6 +387,11 @@ public class EventService {
 
         if (args.getEndsAt() != null &&
             !args.getEndsAt().equals(current.getEndsAt())) {
+            return true;
+        }
+
+        if (Boolean.TRUE.equals(args.getRemoveCapacity())
+            && current.getCapacity() != null) {
             return true;
         }
 

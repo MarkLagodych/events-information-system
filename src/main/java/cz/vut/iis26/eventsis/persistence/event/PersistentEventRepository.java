@@ -123,6 +123,7 @@ public class PersistentEventRepository implements EventRepository {
             args.getStartsAt(),
             args.getEndsAt(),
             args.getCapacity(),
+            args.isRemoveCapacity(),
             args.getAdvancePaymentRequired(),
             args.getStatus(),
             args.getRejectionReason(),

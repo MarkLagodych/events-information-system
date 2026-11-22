@@ -17,6 +17,7 @@ public class PatchEventRepositoryArgs {
     private final Instant startsAt;
     private final Instant endsAt;
     private final Integer capacity;
+    private final boolean removeCapacity;
     private final Boolean advancePaymentRequired;
     private final ApprovalStatus status;
     private final String rejectionReason;

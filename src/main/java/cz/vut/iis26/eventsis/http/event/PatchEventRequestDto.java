@@ -18,6 +18,7 @@ import java.util.List;
     "startsAt",
     "endsAt",
     "capacity",
+    "removeCapacity",
     "advancePaymentRequired",
     "status",
     "rejectionReason",
@@ -42,6 +43,9 @@ public class PatchEventRequestDto {
 
     @Positive
     private final Integer capacity;
+
+    @AssertTrue(message = "removeCapacity must be true when provided.")
+    private final Boolean removeCapacity;
 
     private final Boolean advancePaymentRequired;
 

@@ -214,6 +214,7 @@ public class EventPresentationMapperImpl implements EventPresentationMapper {
             dto.getStartsAt(),
             dto.getEndsAt(),
             dto.getCapacity(),
+            dto.getRemoveCapacity(),
             dto.getAdvancePaymentRequired(),
             dto.getStatus(),
             dto.getRejectionReason(),

@@ -180,6 +180,7 @@ public class EventEntity {
         Instant startsAt,
         Instant endsAt,
         Integer capacity,
+        boolean removeCapacity,
         Boolean advancePaymentRequired,
         ApprovalStatus status,
         String rejectionReason,
@@ -203,7 +204,9 @@ public class EventEntity {
             this.endsAt = endsAt;
         }
 
-        if (capacity != null) {
+        if (removeCapacity) {
+            this.capacity = null;
+        } else if (capacity != null) {
             this.capacity = capacity;
         }
 

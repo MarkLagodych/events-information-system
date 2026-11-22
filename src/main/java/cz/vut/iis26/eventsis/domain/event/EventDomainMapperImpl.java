@@ -86,6 +86,7 @@ public class EventDomainMapperImpl implements EventDomainMapper {
             args.getStartsAt(),
             args.getEndsAt(),
             args.getCapacity(),
+            Boolean.TRUE.equals(args.getRemoveCapacity()),
             args.getAdvancePaymentRequired(),
             args.getStatus(),
             args.getRejectionReason(),
