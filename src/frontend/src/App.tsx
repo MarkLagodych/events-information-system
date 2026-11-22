@@ -25,9 +25,9 @@ import {
     getCurrentUser,
     getEventFeedback,
     getEventRegistrations,
+    getMyEventRequests,
     getMyRegistrations,
     getMySuggestionRequests,
-    getMyEventRequests,
     getSavedToken,
     getUsers,
     loadModerationQueue,
@@ -804,6 +804,7 @@ function useModerationAndSuggestions({
         mySuggestions,
         mySuggestionsLoading,
         mySuggestionsError,
+        myEventRequests,
         refreshModerationData,
         submitSuggestion,
     };
@@ -1148,6 +1149,7 @@ interface AppContentProps {
     mySuggestions: PendingSuggestion[];
     mySuggestionsLoading: boolean;
     mySuggestionsError: string;
+    myEventRequests: EventRecord[];
     query: string;
     category: string;
     registeredIds: string[];
@@ -1194,6 +1196,7 @@ function AppContent({
     mySuggestions,
     mySuggestionsLoading,
     mySuggestionsError,
+    myEventRequests,
     query,
     category,
     registeredIds,
@@ -1441,6 +1444,7 @@ export function App() {
                     mySuggestions={moderation.mySuggestions}
                     mySuggestionsLoading={moderation.mySuggestionsLoading}
                     mySuggestionsError={moderation.mySuggestionsError}
+                    myEventRequests={moderation.myEventRequests}
                     query={query}
                     category={category}
                     registeredIds={auth.registeredIds}
