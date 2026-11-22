@@ -42,7 +42,7 @@ public class ReviewService {
     @Transactional
     @PreAuthorize("isAuthenticated()")
     public CreatedReviewModel createReview(CreateReviewArgs args) {
-        feedbackEligibility.assertCanPublish(args.getEventId(), currentUser.getId());
+        feedbackEligibility.assertCanPublish(args.getEventId());
 
         if (repository.existsByAuthorIdAndEventId(currentUser.getId(), args.getEventId())) {
             throw new ResourceConflictException(

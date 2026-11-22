@@ -55,11 +55,24 @@ public class EventRegistrationEntity {
     private Long eventFeeId;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(
-        name = "event_fee_id",
-        insertable = false,
-        updatable = false,
-        foreignKey = @ForeignKey(name = "fk_registration_event_fee")
+    @JoinColumns(
+        value = {
+            @JoinColumn(
+                name = "event_id",
+                referencedColumnName = "event_id",
+                insertable = false,
+                updatable = false
+            ),
+            @JoinColumn(
+                name = "event_fee_id",
+                referencedColumnName = "id",
+                insertable = false,
+                updatable = false
+            )
+        },
+        foreignKey = @ForeignKey(
+            name = "fk_registration_event_fee_matches_event"
+        )
     )
     private EventFeeEntity eventFee;
 

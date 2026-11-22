@@ -38,9 +38,14 @@ public class EventController {
 
     @GetMapping("/events")
     @ResponseStatus(HttpStatus.OK)
-    public GlobalOkDto getAllApprovedEvents(HttpServletRequest request) {
+    public GlobalOkDto getAllApprovedEvents(
+        @RequestParam(value = "categoryId", required = false) Long categoryId,
+        HttpServletRequest request
+    ) {
         List<ApprovedEventResponseDto> response =
-            mapper.toGetApprovedResponseList(service.getAllApproved());
+            mapper.toGetApprovedResponseList(
+                service.getAllApproved(categoryId)
+            );
 
         return new GlobalOkDto(
             "Approved events retrieved successfully",

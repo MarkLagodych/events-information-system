@@ -8,6 +8,7 @@ import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 public interface EventRepository {
@@ -19,6 +20,9 @@ public interface EventRepository {
     List<GetEventModel> findAllByProposedById(UUID proposedById);
 
     List<GetEventModel> findAllByStatus(ApprovalStatus status);
+
+    List<ApprovedEventModel> findAllApprovedByCategoryIds(
+        Set<Long> categoryIds);
 
     List<GetEventModel> findAllByProposedByIdAndStatus(
         UUID proposedById, ApprovalStatus status);

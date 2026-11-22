@@ -42,7 +42,7 @@ public class CommentService {
     @Transactional
     @PreAuthorize("isAuthenticated()")
     public CreatedCommentModel createComment(CreateCommentArgs args) {
-        feedbackEligibility.assertCanPublish(args.getEventId(), currentUser.getId());
+        feedbackEligibility.assertCanPublish(args.getEventId());
 
         return repository.save(mapper.toCreateRepositoryArgs(
             args, currentUser.getId()

@@ -9,10 +9,7 @@ import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Component
@@ -50,6 +47,20 @@ public class PersistentEventRepository implements EventRepository {
     @Override
     public List<GetEventModel> findAllByStatus(ApprovalStatus status) {
         return jpaRepository.findByStatus(status).stream().map(mapper::toDomain).toList();
+    }
+
+    @Override
+    public List<ApprovedEventModel> findAllApprovedByCategoryIds(
+        Set<Long> categoryIds
+    ) {
+        return jpaRepository
+            .findByStatusAndCategoryIdIn(
+                ApprovalStatus.APPROVED,
+                categoryIds
+            )
+            .stream()
+            .map(mapper::toDomainApproved)
+            .toList();
     }
 
     @Override

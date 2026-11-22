@@ -38,7 +38,13 @@ public class EventRegistrationPresentationMapperImpl
             model.getPaymentConfirmedAt(),
             model.getEventFeeId(),
             model.getEventId(),
-            model.getUserId()
+            model.getUserId(),
+            model.getUserLogin(),
+            model.getEventTitle(),
+            model.getStartsAt(),
+            model.getEndsAt(),
+            model.getVenueName(),
+            model.getVenueAddress()
         );
     }
 

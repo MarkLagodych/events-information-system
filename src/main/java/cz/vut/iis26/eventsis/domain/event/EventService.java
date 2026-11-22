@@ -1,6 +1,7 @@
 package cz.vut.iis26.eventsis.domain.event;
 
 import cz.vut.iis26.eventsis.domain.auth.CurrentUser;
+import cz.vut.iis26.eventsis.domain.category.CategoryModel;
 import cz.vut.iis26.eventsis.domain.category.CategoryRepository;
 import cz.vut.iis26.eventsis.domain.comment.CommentRepository;
 import cz.vut.iis26.eventsis.domain.event.args.*;
@@ -20,7 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
-import java.util.List;
+import java.util.*;
 
 @Service
 public class EventService {
@@ -55,8 +56,48 @@ public class EventService {
     }
 
     @Transactional(readOnly = true)
-    public List<ApprovedEventModel> getAllApproved() {
-        return repository.findAllApproved();
+    public List<ApprovedEventModel> getAllApproved(Long categoryId) {
+        if (categoryId == null) {
+            return repository.findAllApproved();
+        }
+
+        List<CategoryModel> categories = categoryRepository.findAllApproved();
+
+        boolean exists = categories.stream()
+            .anyMatch(category -> category.getId().equals(categoryId));
+
+        if (!exists) {
+            throw new ResourceNotFoundException(
+                "Approved category with id: '" + categoryId + "' was not found."
+            );
+        }
+
+        Map<Long, List<Long>> children = new HashMap<>();
+
+        for (CategoryModel category : categories) {
+            if (category.getParentId() != null) {
+                children.computeIfAbsent(
+                    category.getParentId(),
+                    id -> new ArrayList<>()
+                ).add(category.getId());
+            }
+        }
+
+        Set<Long> categoryIds = new HashSet<>();
+        Deque<Long> remaining = new ArrayDeque<>();
+        remaining.add(categoryId);
+
+        while (!remaining.isEmpty()) {
+            Long id = remaining.removeFirst();
+
+            if (categoryIds.add(id)) {
+                remaining.addAll(
+                    children.getOrDefault(id, List.of())
+                );
+            }
+        }
+
+        return repository.findAllApprovedByCategoryIds(categoryIds);
     }
 
     @Transactional(readOnly = true)
@@ -162,6 +203,12 @@ public class EventService {
         ApprovalTransitions.requirePending(
             event.getStatus(), "Event", id
         );
+
+        if (!event.getStartsAt().isAfter(Instant.now())) {
+            throw new ResourceConflictException(
+                "Cannot approve an event that has already started."
+            );
+        }
 
         validateCategory(event.getCategoryId());
         validateVenue(event.getVenueId());

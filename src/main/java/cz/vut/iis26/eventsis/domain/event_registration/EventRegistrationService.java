@@ -232,6 +232,13 @@ public class EventRegistrationService {
             );
         }
 
+        if (!event.getStartsAt().isAfter(Instant.now())
+            && registration.getPaymentConfirmedAt() == null) {
+            throw new ResourceConflictException(
+                "Advance payment cannot be confirmed after the event has started."
+            );
+        }
+
         return mapper.toConfirmModel(
             repository.confirmPayment(id)
         );

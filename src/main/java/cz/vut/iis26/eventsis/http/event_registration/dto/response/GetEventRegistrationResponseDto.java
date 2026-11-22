@@ -15,7 +15,13 @@ import java.util.UUID;
     "paymentConfirmedAt",
     "eventFeeId", // FK
     "eventId", // FK
-    "userId" // FK
+    "userId", // FK
+    "userLogin",
+    "eventTitle",
+    "startsAt",
+    "endsAt",
+    "venueName",
+    "venueAddress"
 })
 public class GetEventRegistrationResponseDto {
 
@@ -25,4 +31,10 @@ public class GetEventRegistrationResponseDto {
     private final Long eventFeeId; // FK
     private final Long eventId; // FK
     private final UUID userId; // FK
+    private final String userLogin;
+    private final String eventTitle;
+    private final Instant startsAt;
+    private final Instant endsAt;
+    private final String venueName;
+    private final String venueAddress;
 }

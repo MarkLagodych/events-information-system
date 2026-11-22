@@ -1,6 +1,8 @@
 package cz.vut.iis26.eventsis.persistence.event;
 
 import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
+
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -22,6 +24,9 @@ public interface JpaEventRepository extends JpaRepository<EventEntity, Long> {
     List<EventEntity> findByStatus(ApprovalStatus status);
 
     List<EventEntity> findByOrganizerId(UUID organizerId);
+
+    List<EventEntity> findByStatusAndCategoryIdIn(
+        ApprovalStatus status, Collection<Long> categoryIds);
 
     List<EventEntity> findByOrganizerIdAndStatus(
         UUID organizerId, ApprovalStatus status);
