@@ -194,7 +194,7 @@ export async function createEvent(data: EventCreateData, categoryId: number, ven
             startsAt: data.start,
             endsAt: data.end,
             capacity: data.capacity,
-            advancePaymentRequired: fees.some((fee) => fee.price > 0),
+            advancePaymentRequired: data.advancePaymentRequired,
             fees,
             categoryId,
             venueId,

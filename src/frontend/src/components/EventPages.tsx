@@ -543,6 +543,7 @@ export function MyEventsPage(
         end: "",
         venueId: 0,
         capacity: "" as number | string,
+        advancePaymentRequired: false,
         ticketTypes: [] as TicketType[],
         description: "",
     });
@@ -556,6 +557,7 @@ export function MyEventsPage(
             end: event.end.slice(0, 16),
             venueId: event.venueId,
             capacity: event.capacity ?? "",
+            advancePaymentRequired: event.advancePaymentRequired,
             ticketTypes: event.ticketTypes.map((ticket) => ({ ...ticket })),
             description: event.description,
         });
@@ -591,6 +593,7 @@ export function MyEventsPage(
             end: new Date(editForm.end).toISOString(),
             venueId: editForm.venueId,
             capacity: editForm.capacity === "" ? null : Number(editForm.capacity),
+            advancePaymentRequired: editForm.advancePaymentRequired,
             ticketTypes: fees.map((fee) => ({
                 name: fee.name,
                 price: fee.price === 0
@@ -807,6 +810,21 @@ export function MyEventsPage(
                                     placeholder="Leave empty for unlimited"
                                 />
                             </Field>
+                            <label className="flex items-center gap-3 md:col-span-2">
+                                <input
+                                    type="checkbox"
+                                    checked={editForm.advancePaymentRequired}
+                                    onChange={(event) =>
+                                        setEditForm((prev) => ({
+                                            ...prev,
+                                            advancePaymentRequired: event.target.checked,
+                                        }))
+                                    }
+                                />
+                                <span className="text-sm font-bold text-slate-700">
+                                    Require advance payment
+                                </span>
+                            </label>
                             <div className="space-y-3 md:col-span-2">
                                 <span className="text-sm font-bold text-slate-700">
                                     Ticket Categories and Prices
@@ -922,6 +940,7 @@ export function CreateEventPage(
         address: string;
         venueId: number | null;
         capacity: number | string;
+        advancePaymentRequired: boolean;
         ticketTypes: TicketType[];
         description: string;
     };
@@ -934,6 +953,7 @@ export function CreateEventPage(
         venueId: venues[0]?.id ?? null,
         address: venues[0]?.address || "",
         capacity: 100 as number | string,
+        advancePaymentRequired: false,
         ticketTypes: [],
         description: "",
     });
@@ -1110,6 +1130,17 @@ export function CreateEventPage(
                             placeholder="Leave empty for unlimited"
                         />
                     </Field>
+                    <label className="flex items-center gap-3 md:col-span-2">
+                        <input
+                            type="checkbox"
+                            checked={form.advancePaymentRequired}
+                            onChange={(event) =>
+                                set("advancePaymentRequired", event.target.checked)}
+                        />
+                        <span className="text-sm font-bold text-slate-700">
+                            Require advance payment
+                        </span>
+                    </label>
                     <div className="space-y-3">
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                             <span className="text-sm font-bold text-slate-700">

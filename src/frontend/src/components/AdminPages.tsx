@@ -75,6 +75,11 @@ export function ModerationPage({
                                     <p className="mt-1 text-sm text-slate-500">
                                         {event.organizer} · {formatEventDate(event.start)}
                                     </p>
+                                    {event.advancePaymentRequired && (
+                                        <p className="mt-1 text-xs font-bold text-amber-700">
+                                            Advance payment required
+                                        </p>
+                                    )}
                                 </div>
                                 <div className="mt-4 flex gap-2">
                                     <button

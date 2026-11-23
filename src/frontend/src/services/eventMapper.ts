@@ -47,6 +47,7 @@ export function toEventRecord(
         address: venue?.address ?? "",
         capacity: event.capacity,
         attendees: 0,
+        advancePaymentRequired: event.advancePaymentRequired,
         ticketTypes,
         price: ticketTypes.length
             ? ticketTypes.map((ticket) => `${ticket.name}: ${ticket.price}`).join(" · ")

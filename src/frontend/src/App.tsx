@@ -327,9 +327,11 @@ function useAuthSession(
         ]);
         const paidEventFeeIds = new Set(
             publicData.events.flatMap((event) =>
-                event.fees
-                    .filter((fee) => fee.price > 0)
-                    .map((fee) => fee.id)
+                event.advancePaymentRequired
+                    ? event.fees
+                        .filter((fee) => fee.price > 0)
+                        .map((fee) => fee.id)
+                    : []
             ),
         );
         const pendingIds = registrations
@@ -749,7 +751,8 @@ function useEventRegistration({
     const selectedTicket = registrationEvent?.ticketTypes.find(
         (ticket) => ticket.name === selectedTicketType,
     );
-    const paymentRequired = selectedTicket != null &&
+    const paymentRequired = registrationEvent?.advancePaymentRequired === true &&
+        selectedTicket != null &&
         selectedTicket.price.trim().toLowerCase() !== "free";
 
     function registerForEvent(event: EventRecord) {
@@ -1303,9 +1306,11 @@ function PaymentsSection({ events, onFlash }: PaymentsSectionProps) {
             setPaidFeeIds(
                 new Set(
                     publicData.events.flatMap((event) =>
-                        event.fees
-                            .filter((fee) => fee.price > 0)
-                            .map((fee) => fee.id)
+                        event.advancePaymentRequired
+                            ? event.fees
+                                .filter((fee) => fee.price > 0)
+                                .map((fee) => fee.id)
+                            : []
                     ),
                 ),
             );
@@ -1594,11 +1599,7 @@ function AppContent({
                         endsAt: event.end,
                         capacity: event.capacity ?? undefined,
                         removeCapacity: undefined,
-                        advancePaymentRequired: event.ticketTypes.some(
-                            (ticket) =>
-                                ticket.price.trim().toLowerCase() !== "free" &&
-                                ticket.price !== "0 €",
-                        ),
+                        advancePaymentRequired: event.advancePaymentRequired,
                         fees: event.ticketTypes.map((ticket) => {
                             const normalizedPrice = ticket.price
                                 .replace(/,/g, ".")

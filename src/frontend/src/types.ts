@@ -48,6 +48,7 @@ export type EventRecord = {
     address: string;
     capacity: number | null;
     attendees: number;
+    advancePaymentRequired: boolean;
     ticketTypes: TicketType[];
     price: string;
     status: string;
@@ -67,6 +68,7 @@ export type EventCreateData = {
     venue: string;
     venueId: number | null;
     capacity: number | null;
+    advancePaymentRequired: boolean;
     ticketTypes: TicketType[];
     description: string;
     address?: string;
@@ -114,6 +116,7 @@ export type BackendEvent = {
     startsAt: string;
     endsAt: string;
     capacity: number | null;
+    advancePaymentRequired: boolean;
     status: "PENDING" | "APPROVED" | "REJECTED";
     fees: { id: number; name: string; price: number }[];
     organizerId: string;

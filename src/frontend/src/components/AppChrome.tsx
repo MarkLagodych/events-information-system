@@ -240,6 +240,11 @@ export function RegistrationModal({
                             ? "Choose an admission type to continue."
                             : "Free to register (no ticket categories)."}
                     </p>
+                    {event.advancePaymentRequired && (
+                        <p className="mt-2 text-sm font-bold text-amber-700">
+                            Advance payment is required and must be confirmed by an administrator.
+                        </p>
+                    )}
                 </div>
                 {event.ticketTypes.length > 0 && (
                     <Field label="Ticket category">
