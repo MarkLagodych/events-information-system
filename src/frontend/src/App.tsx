@@ -24,6 +24,7 @@ import {
     createUser as createUserRequest,
     createVenueRequest,
     deleteComment,
+    deleteEvent,
     confirmEventRegistrationPayment,
     getAllEventRegistrations,
     getCurrentUser,
@@ -37,6 +38,7 @@ import {
     getUsers,
     loadModerationQueue,
     loadPublicData,
+    logout,
     registerForEvent as sendEventRegistration,
     rejectCategoryRequest,
     rejectEventRequest,
@@ -46,6 +48,7 @@ import {
     submitEventComment,
     submitEventRating,
     updateVenue,
+    updateEvent,
 } from "./services/api.ts";
 import { toEventRecord } from "./services/eventMapper.ts";
 
@@ -340,6 +343,11 @@ function useAuthSession(
                 })
                 .catch((error: Error) => {
                     clearSavedToken();
+                    setUser(null);
+                    setRegisteredIds([]);
+                    setCalendarIds([]);
+                    setRegistrationIds({});
+                    setPendingPaymentIds([]);
                     if (mounted) {
                         flash(`Your saved session could not be restored: ${error.message}`);
                     }
@@ -378,8 +386,12 @@ function useAuthSession(
         }
     }
 
-    function signOut() {
-        clearSavedToken();
+    async function signOut() {
+        try {
+            await logout();
+        } catch {
+            clearSavedToken();
+        }
         setUser(null);
         setRegisteredIds([]);
         setCalendarIds([]);
@@ -665,7 +677,6 @@ function useEventRegistration({
 }: UseEventRegistrationParams) {
     const [registrationEventId, setRegistrationEventId] = useState<string | null>(null);
     const [selectedTicketType, setSelectedTicketType] = useState("");
-    const [paymentConfirmed, setPaymentConfirmed] = useState(false);
 
     const registrationEvent = events.find((event) => event.id === registrationEventId);
     const selectedTicket = registrationEvent?.ticketTypes.find(
@@ -690,7 +701,6 @@ function useEventRegistration({
         }
         setRegistrationEventId(event.id);
         setSelectedTicketType(event.ticketTypes[0]?.name || "");
-        setPaymentConfirmed(false);
     }
 
     async function cancelRegistration(eventId: string) {
@@ -724,7 +734,7 @@ function useEventRegistration({
     }
 
     async function confirmRegistration() {
-        if (!registrationEvent || (paymentRequired && !paymentConfirmed)) return;
+        if (!registrationEvent) return;
         if (registrationEvent.ticketTypes.length > 0 && !selectedTicket?.id) {
             flash("This event has no selectable ticket type.");
             return;
@@ -801,8 +811,6 @@ function useEventRegistration({
         registrationEvent,
         selectedTicketType,
         setSelectedTicketType,
-        paymentConfirmed,
-        setPaymentConfirmed,
         paymentRequired,
         selectedTicket,
         registerForEvent,
@@ -952,6 +960,7 @@ function useModerationAndSuggestions({
         mySuggestionsError,
         myEventRequests,
         refreshModerationData,
+        refreshMyEventRequests,
         submitSuggestion,
     };
 }
@@ -1373,6 +1382,7 @@ interface AppContentProps {
     onRemoveReview: (eventId: string, reviewId: string) => Promise<void>;
     onSubmitSuggestion: (suggestion: SuggestionDraft) => Promise<void>;
     onEventsUpdated: (events: EventRecord[]) => void;
+    onRefreshMyEvents: () => Promise<void>;
     onRefreshModerationData: () => Promise<void>;
     onUsersUpdated: (users: UserRecord[]) => void;
     onQueryChange: (query: string) => void;
@@ -1418,6 +1428,7 @@ function AppContent({
     onRemoveReview,
     onSubmitSuggestion,
     onEventsUpdated,
+    onRefreshMyEvents,
     onRefreshModerationData,
     onUsersUpdated,
     onQueryChange,
@@ -1481,6 +1492,34 @@ function AppContent({
                 events={events.filter((event) => event.owner === user?.id)}
                 requests={myEventRequests}
                 onOpen={onSelectEvent}
+                onEdit={(event) => {
+                    const title = window.prompt("New event title", event.title);
+                    if (title == null || !title.trim()) return;
+                    const description = window.prompt("New event description", event.description);
+                    if (description == null) return;
+                    void updateEvent(event.id, {
+                        title: title.trim(),
+                        description: description.trim(),
+                    })
+                        .then(() => onRefreshMyEvents())
+                        .then(() => onFlash("Event updated."))
+                        .catch((error: Error) =>
+                            onFlash(`Could not update event: ${error.message}`)
+                        );
+                }}
+                onDelete={(event) => {
+                    if (!window.confirm(`Delete "${event.title}"?`)) return;
+                    void deleteEvent(event.id)
+                        .then(() => onRefreshMyEvents())
+                        .then(async () => {
+                            const publicData = await loadPublicData();
+                            onEventsUpdated(mapCatalogData(publicData).events);
+                        })
+                        .then(() => onFlash("Event deleted."))
+                        .catch((error: Error) =>
+                            onFlash(`Could not delete event: ${error.message}`)
+                        );
+                }}
             />
         );
     }
@@ -1626,11 +1665,7 @@ export function App() {
             <RegistrationModal
                 event={registration.registrationEvent ?? null}
                 ticketType={registration.selectedTicketType}
-                paymentConfirmed={registration.paymentConfirmed}
-                paymentRequired={registration.paymentRequired}
-                selectedTicket={registration.selectedTicket}
                 onTicketTypeChange={registration.setSelectedTicketType}
-                onPaymentConfirmedChange={registration.setPaymentConfirmed}
                 onCancel={registration.cancelRegistration}
                 onConfirm={registration.confirmRegistration}
             />
@@ -1674,6 +1709,7 @@ export function App() {
                     onRemoveReview={catalog.removeEventReview}
                     onSubmitSuggestion={moderation.submitSuggestion}
                     onEventsUpdated={catalog.setEvents}
+                    onRefreshMyEvents={moderation.refreshMyEventRequests}
                     onRefreshModerationData={moderation.refreshModerationData}
                     onUsersUpdated={setUsers}
                     onQueryChange={setQuery}

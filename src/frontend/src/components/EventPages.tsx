@@ -465,10 +465,14 @@ export function MyEventsPage(
         events,
         requests = [],
         onOpen,
+        onEdit,
+        onDelete,
     }: {
         events: EventRecord[];
         requests?: EventRecord[];
         onOpen: (id: string) => void;
+        onEdit: (event: EventRecord) => void;
+        onDelete: (event: EventRecord) => void;
     },
 ) {
     return (
@@ -517,6 +521,22 @@ export function MyEventsPage(
                                 </p>
                             </div>
                         )}
+                        <div className="mt-4 flex flex-wrap gap-2">
+                            <button
+                                type="button"
+                                onClick={() => onEdit(request)}
+                                className={buttonSecondary}
+                            >
+                                Edit
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => onDelete(request)}
+                                className={buttonSecondary}
+                            >
+                                Delete
+                            </button>
+                        </div>
                     </article>
                 ))}
                 {events.map((event) => (
@@ -542,6 +562,20 @@ export function MyEventsPage(
                         </span>
                         <button onClick={() => onOpen(event.id)} className={buttonSecondary}>
                             View Event
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => onEdit(event)}
+                            className={buttonSecondary}
+                        >
+                            Edit
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => onDelete(event)}
+                            className={buttonSecondary}
+                        >
+                            Delete
                         </button>
                     </article>
                 ))}

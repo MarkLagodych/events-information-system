@@ -205,11 +205,7 @@ export function AppHeader({
 type RegistrationModalProps = {
     event: EventRecord | null;
     ticketType: string;
-    paymentConfirmed: boolean;
-    paymentRequired: boolean;
-    selectedTicket: TicketType | undefined;
     onTicketTypeChange: (ticketType: string) => void;
-    onPaymentConfirmedChange: (confirmed: boolean) => void;
     onCancel: () => void;
     onConfirm: () => void;
 };
@@ -217,11 +213,7 @@ type RegistrationModalProps = {
 export function RegistrationModal({
     event,
     ticketType,
-    paymentConfirmed,
-    paymentRequired,
-    selectedTicket,
     onTicketTypeChange,
-    onPaymentConfirmedChange,
     onCancel,
     onConfirm,
 }: RegistrationModalProps) {
@@ -267,26 +259,11 @@ export function RegistrationModal({
                         </select>
                     </Field>
                 )}
-                {paymentRequired && (
-                    <label className="flex items-start gap-3 text-sm text-slate-700">
-                        <input
-                            type="checkbox"
-                            checked={paymentConfirmed}
-                            onChange={(formEvent) =>
-                                onPaymentConfirmedChange(formEvent.target.checked)}
-                            className="mt-1"
-                        />
-                        <span>
-                            I confirm that I have paid {selectedTicket?.price} for this ticket.
-                        </span>
-                    </label>
-                )}
                 <div className="flex justify-end gap-3">
                     <button type="button" onClick={onCancel} className={buttonSecondary}>
                         Cancel
                     </button>
                     <button
-                        disabled={paymentRequired && !paymentConfirmed}
                         className={buttonPrimary}
                     >
                         Confirm Registration

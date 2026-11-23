@@ -24,7 +24,14 @@ export async function apiRequest<T>(
     const headers = new Headers(options.headers);
     headers.set("Content-Type", "application/json");
     const token = window.localStorage.getItem(authTokenKey);
-    if (token && !headers.has("Authorization")) {
+    const method = (options.method ?? "GET").toUpperCase();
+    const isPublicGet = method === "GET" && (
+        path === "/api/categories" ||
+        path === "/api/venues" ||
+        path === "/api/events" ||
+        /^\/api\/events\/[^/]+$/.test(path)
+    );
+    if (token && !headers.has("Authorization") && !isPublicGet) {
         headers.set("Authorization", `Bearer ${token}`);
     }
 
@@ -33,6 +40,9 @@ export async function apiRequest<T>(
         ? null
         : await response.json().catch(() => null) as ApiResponse<T> | null;
     if (!response.ok) {
+        if (response.status === 401) {
+            clearSavedToken();
+        }
         throw new Error(
             payload?.error?.message ?? `Request failed with status ${response.status}.`,
         );
@@ -93,6 +103,11 @@ export function getSavedToken() {
 
 export function clearSavedToken() {
     window.localStorage.removeItem(authTokenKey);
+}
+
+export async function logout() {
+    await apiRequest("/api/auth/logout", { method: "POST" });
+    clearSavedToken();
 }
 
 export async function getCurrentUser(token: string) {
@@ -227,6 +242,31 @@ export async function rejectEventRequest(id: string, rejectionReason: string) {
         method: "POST",
         body: JSON.stringify({ rejectionReason }),
     });
+}
+
+export async function updateEvent(
+    id: string,
+    changes: {
+        title?: string;
+        description?: string;
+        startsAt?: string;
+        endsAt?: string;
+        capacity?: number;
+        removeCapacity?: boolean;
+        advancePaymentRequired?: boolean;
+        fees?: { name: string; price: number }[];
+        categoryId?: number;
+        venueId?: number;
+    },
+) {
+    await apiRequest(`/api/events/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(changes),
+    });
+}
+
+export async function deleteEvent(id: string) {
+    await apiRequest(`/api/events/${id}`, { method: "DELETE" });
 }
 
 export async function approveVenueRequest(id: number) {
