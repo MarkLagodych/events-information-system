@@ -764,7 +764,7 @@ export function CreateEventPage(
                         />
                     </Field>
                     <div className="space-y-3">
-                        <div className="flex items-center justify-between gap-3">
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                             <span className="text-sm font-bold text-slate-700">
                                 Ticket Categories and Prices
                             </span>
@@ -775,34 +775,40 @@ export function CreateEventPage(
                                         ...prev,
                                         ticketTypes: [...prev.ticketTypes, { name: "", price: "" }],
                                     }))}
-                                className={buttonSecondary}
+                                className={`${buttonSecondary} w-full sm:w-auto`}
                             >
                                 + Add Ticket Type
                             </button>
                         </div>
                         {form.ticketTypes.map((ticket, index) => (
-                            <div key={index} className="grid grid-cols-[1fr_1fr_auto] gap-2">
-                                <input
-                                    required
-                                    aria-label={`Ticket type ${index + 1} name`}
-                                    value={ticket.name}
-                                    onChange={(event) =>
-                                        updateTicketType(index, "name", event.target.value)}
-                                    className={inputClass}
-                                    placeholder="General admission"
-                                />
-                                <input
-                                    required
-                                    aria-label={`Ticket type ${index + 1} price`}
-                                    value={ticket.price}
-                                    onChange={(event) =>
-                                        updateTicketType(index, "price", event.target.value)}
-                                    className={inputClass}
-                                    placeholder="Free or CZK 250"
-                                />
+                            <div
+                                key={index}
+                                className="grid gap-3 rounded-xl border border-slate-200 p-3 sm:grid-cols-2"
+                            >
+                                <Field label={`Category ${index + 1}`}>
+                                    <input
+                                        required
+                                        aria-label={`Ticket type ${index + 1} name`}
+                                        value={ticket.name}
+                                        onChange={(event) =>
+                                            updateTicketType(index, "name", event.target.value)}
+                                        className={inputClass}
+                                        placeholder="For example: General admission"
+                                    />
+                                </Field>
+                                <Field label={`Price ${index + 1}`}>
+                                    <input
+                                        required
+                                        aria-label={`Ticket type ${index + 1} price`}
+                                        value={ticket.price}
+                                        onChange={(event) =>
+                                            updateTicketType(index, "price", event.target.value)}
+                                        className={inputClass}
+                                        placeholder="Free or 250 CZK"
+                                    />
+                                </Field>
                                 <button
                                     type="button"
-                                    disabled={form.ticketTypes.length === 1}
                                     onClick={() =>
                                         setForm((prev) => ({
                                             ...prev,
@@ -810,8 +816,9 @@ export function CreateEventPage(
                                                 ticketIndex !== index
                                             ),
                                         }))}
-                                    className={buttonSecondary}
+                                    className={`${buttonSecondary} sm:col-span-2`}
                                     aria-label={`Remove ticket type ${index + 1}`}
+                                    disabled={form.ticketTypes.length === 1}
                                 >
                                     Remove
                                 </button>
