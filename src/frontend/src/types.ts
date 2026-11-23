@@ -28,6 +28,7 @@ export type CategoryEditor = {
 export type TicketType = { id?: number; name: string; price: string };
 export type EventReview = {
     id: string;
+    reviewId?: number;
     author: string;
     authorId: string;
     rating: number | null;

@@ -227,6 +227,8 @@ export function EventDetail(
         currentUserId,
         onSubmitReview,
         onRemoveReview,
+        onEditComment,
+        onEditReview,
         currentTime,
     }: {
         event: EventRecord;
@@ -238,6 +240,8 @@ export function EventDetail(
         currentUserId?: string;
         onSubmitReview: (rating: number, comment: string) => void;
         onRemoveReview: (reviewId: string) => void;
+        onEditComment: (commentId: number, body: string) => void;
+        onEditReview: (reviewId: number, rating: number) => void;
         currentTime: number;
     },
 ) {
@@ -390,14 +394,51 @@ export function EventDetail(
                                             {review.comment}
                                         </p>
                                     )}
-                                    {(canModerate || review.authorId === currentUserId) &&
-                                        review.commentId != null && (
+                                    {review.authorId === currentUserId && review.reviewId != null && (
                                         <button
-                                            onClick={() => onRemoveReview(review.id)}
+                                            type="button"
+                                            onClick={() => {
+                                                const value = window.prompt(
+                                                    "Edit rating (1-5)",
+                                                    String(review.rating ?? 5),
+                                                );
+                                                const rating = Number(value);
+                                                if (value != null && rating >= 1 && rating <= 5) {
+                                                    onEditReview(review.reviewId!, rating);
+                                                }
+                                            }}
                                             className={`${buttonSecondary} mt-3`}
                                         >
-                                            Remove Comment
+                                            Edit Rating
                                         </button>
+                                    )}
+                                    {(canModerate || review.authorId === currentUserId) &&
+                                        review.commentId != null && (
+                                        <div className="mt-3 flex gap-2">
+                                            {review.authorId === currentUserId && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        const body = window.prompt(
+                                                            "Edit comment",
+                                                            review.comment,
+                                                        );
+                                                        if (body != null && body.trim()) {
+                                                            onEditComment(review.commentId!, body.trim());
+                                                        }
+                                                    }}
+                                                    className={buttonSecondary}
+                                                >
+                                                    Edit Comment
+                                                </button>
+                                            )}
+                                            <button
+                                                onClick={() => onRemoveReview(review.id)}
+                                                className={buttonSecondary}
+                                            >
+                                                Remove Comment
+                                            </button>
+                                        </div>
                                     )}
                                 </article>
                             ))}

@@ -49,6 +49,8 @@ import {
     submitEventRating,
     updateVenue,
     updateEvent,
+    updateComment,
+    updateEventReview,
 } from "./services/api.ts";
 import { toEventRecord } from "./services/eventMapper.ts";
 
@@ -200,6 +202,7 @@ function mapEventFeedback(
     const feedback = [
         ...reviews.map((review) => ({
             id: `review-${review.id}`,
+            reviewId: review.id,
             authorId: review.authorId,
             author: resolveAuthor(review.authorId),
             rating: review.rating,
@@ -613,6 +616,26 @@ function useCatalogData({
         }
     }
 
+    async function editEventComment(commentId: number, body: string) {
+        try {
+            await updateComment(commentId, body);
+            if (selectedEventId) await refreshEventFeedback(selectedEventId);
+            flash("Comment updated.");
+        } catch (error) {
+            flash(`Could not update comment: ${error instanceof Error ? error.message : "Request failed."}`);
+        }
+    }
+
+    async function editEventReview(reviewId: number, rating: number) {
+        try {
+            await updateEventReview(reviewId, rating);
+            if (selectedEventId) await refreshEventFeedback(selectedEventId);
+            flash("Rating updated.");
+        } catch (error) {
+            flash(`Could not update rating: ${error instanceof Error ? error.message : "Request failed."}`);
+        }
+    }
+
     async function removeEventReview(eventId: string, reviewId: string) {
         const commentId = events
             .find((item) => item.id === eventId)
@@ -643,6 +666,8 @@ function useCatalogData({
         refreshEventAttendees,
         submitEventReview,
         removeEventReview,
+        editEventComment,
+        editEventReview,
     };
 }
 
@@ -1034,6 +1059,8 @@ interface EventDetailSectionProps {
     onRegister: (event: EventRecord) => void;
     onSubmitReview: (eventId: string, rating: number, comment: string) => Promise<void>;
     onRemoveReview: (eventId: string, reviewId: string) => Promise<void>;
+    onEditComment: (commentId: number, body: string) => Promise<void>;
+    onEditReview: (reviewId: number, rating: number) => Promise<void>;
 }
 
 function EventDetailSection({
@@ -1047,6 +1074,8 @@ function EventDetailSection({
     onRegister,
     onSubmitReview,
     onRemoveReview,
+    onEditComment,
+    onEditReview,
 }: EventDetailSectionProps) {
     return (
         <EventDetail
@@ -1060,6 +1089,8 @@ function EventDetailSection({
             currentUserId={currentUserId}
             onSubmitReview={(rating, comment) => onSubmitReview(event.id, rating, comment)}
             onRemoveReview={(reviewId) => onRemoveReview(event.id, reviewId)}
+            onEditComment={onEditComment}
+            onEditReview={onEditReview}
         />
     );
 }
@@ -1380,6 +1411,8 @@ interface AppContentProps {
     onRegisterForEvent: (event: EventRecord) => void;
     onSubmitReview: (eventId: string, rating: number, comment: string) => Promise<void>;
     onRemoveReview: (eventId: string, reviewId: string) => Promise<void>;
+    onEditComment: (commentId: number, body: string) => Promise<void>;
+    onEditReview: (reviewId: number, rating: number) => Promise<void>;
     onSubmitSuggestion: (suggestion: SuggestionDraft) => Promise<void>;
     onEventsUpdated: (events: EventRecord[]) => void;
     onRefreshMyEvents: () => Promise<void>;
@@ -1426,6 +1459,8 @@ function AppContent({
     onRegisterForEvent,
     onSubmitReview,
     onRemoveReview,
+    onEditComment,
+    onEditReview,
     onSubmitSuggestion,
     onEventsUpdated,
     onRefreshMyEvents,
@@ -1461,6 +1496,8 @@ function AppContent({
                 onRegister={onRegisterForEvent}
                 onSubmitReview={onSubmitReview}
                 onRemoveReview={onRemoveReview}
+                onEditComment={onEditComment}
+                onEditReview={onEditReview}
             />
         );
     }
@@ -1707,6 +1744,8 @@ export function App() {
                     onRegisterForEvent={registration.registerForEvent}
                     onSubmitReview={catalog.submitEventReview}
                     onRemoveReview={catalog.removeEventReview}
+                    onEditComment={catalog.editEventComment}
+                    onEditReview={catalog.editEventReview}
                     onSubmitSuggestion={moderation.submitSuggestion}
                     onEventsUpdated={catalog.setEvents}
                     onRefreshMyEvents={moderation.refreshMyEventRequests}
