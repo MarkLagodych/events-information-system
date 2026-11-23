@@ -1102,7 +1102,6 @@ function EventDetailSection({
 interface CreateEventSectionProps {
     venues: VenueRecord[];
     categories: CategoryRecord[];
-    categoryIds: Record<string, number>;
     onSuggest: (suggestion: SuggestionDraft) => Promise<void>;
     onEventsUpdated: (events: EventRecord[]) => void;
     onNavigate: (nextPage: string) => void;
@@ -1112,14 +1111,13 @@ interface CreateEventSectionProps {
 function CreateEventSection({
     venues,
     categories,
-    categoryIds,
     onSuggest,
     onEventsUpdated,
     onNavigate,
     onFlash,
 }: CreateEventSectionProps) {
     async function handleCreate(data: EventCreateData) {
-        const categoryId = data.subcategory?.id ?? data.category?.id;
+        const categoryId = data.category?.id;
         const venue = venues.find((item) => item.name === data.venue);
         if (!categoryId || !venue) {
             onFlash("Choose an available category and venue.");
@@ -1392,7 +1390,6 @@ interface AppContentProps {
     venues: VenueRecord[];
     users: UserRecord[];
     categories: CategoryRecord[];
-    categoryIds: Record<string, number>;
     pendingEvents: EventRecord[];
     suggestions: Suggestion[];
     mySuggestions: PendingSuggestion[];
@@ -1443,7 +1440,6 @@ function AppContent({
     venues,
     users,
     categories,
-    categoryIds,
     pendingEvents,
     suggestions,
     mySuggestions,
@@ -1570,7 +1566,6 @@ function AppContent({
             <CreateEventSection
                 venues={venues}
                 categories={categories}
-                categoryIds={categoryIds}
                 onSuggest={onSubmitSuggestion}
                 onEventsUpdated={onEventsUpdated}
                 onNavigate={onNavigate}
@@ -1728,7 +1723,6 @@ export function App() {
                     venues={catalog.venues}
                     users={users}
                     categories={catalog.categories}
-                    categoryIds={catalog.categoryIds}
                     pendingEvents={moderation.pendingEvents}
                     suggestions={moderation.suggestions}
                     mySuggestions={moderation.mySuggestions}

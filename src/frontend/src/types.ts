@@ -41,7 +41,6 @@ export type EventRecord = {
     title: string;
     category: string;
     categoryId: number;
-    subcategory: string | null;
     start: string;
     end: string;
     venue: string;
@@ -62,7 +61,6 @@ export type EventRecord = {
 export type EventCreateData = {
     title: string;
     category: CategoryRecord | null;
-    subcategory: CategoryRecord | null;
     start: string;
     end: string;
     venue: string;

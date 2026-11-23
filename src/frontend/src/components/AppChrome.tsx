@@ -1,4 +1,4 @@
-import type { AuthenticatedUser, EventRecord, TicketType } from "../types.ts";
+import type { AuthenticatedUser, EventRecord } from "../types.ts";
 import { MobileNav, NavButton } from "./EventPages.tsx";
 import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./ui.tsx";
 

@@ -7,7 +7,6 @@ export function toEventRecord(
     categoriesById: Map<number, BackendCategory>,
     venuesById: Map<number, BackendVenue>,
 ): EventRecord {
-    const category = categoriesById.get(event.categoryId);
     const frontendCategoriesById = new Map<number, CategoryRecord>();
     categoriesById.forEach((item) => {
         const children = [...categoriesById.values()]
@@ -41,7 +40,6 @@ export function toEventRecord(
         title: event.title,
         category: categoryName,
         categoryId: event.categoryId,
-        subcategory: null,
         start: event.startsAt,
         end: event.endsAt,
         venue: venue?.name ?? "Unknown venue",

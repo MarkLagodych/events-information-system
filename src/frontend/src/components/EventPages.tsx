@@ -631,7 +631,6 @@ export function CreateEventPage(
     type EventFormState = {
         title: string;
         category: CategoryRecord | null;
-        subcategory: CategoryRecord | null;
         start: string;
         end: string;
         venue: string;
@@ -643,7 +642,6 @@ export function CreateEventPage(
     const [form, setForm] = useState<EventFormState>({
         title: "",
         category: null,
-        subcategory: null,
         start: "",
         end: "",
         venue: venues[0]?.name || "",
@@ -664,11 +662,7 @@ export function CreateEventPage(
 
     const set = <K extends keyof EventFormState>(key: K, value: EventFormState[K]) =>
         setForm((prev) => ({ ...prev, [key]: value }));
-    const selectedCategory = form.category;
     const categoriesById = new Map(categories.map((item) => [item.id, item]));
-    const subcategories = selectedCategory
-        ? categories.filter((item) => selectedCategory.children.includes(item.id))
-        : [];
     const updateTicketType = (index: number, key: "name" | "price", value: string) =>
         setForm((prev) => ({
             ...prev,
@@ -750,9 +744,6 @@ export function CreateEventPage(
                                     setForm((prev) => ({
                                         ...prev,
                                         category: nextCategory,
-                                        subcategory: categories.find(
-                                            (item) => nextCategory?.children.includes(item.id),
-                                        ) ?? null,
                                     }));
                                 }}
                                 className={inputClass}
@@ -773,28 +764,6 @@ export function CreateEventPage(
                             Suggest Category
                         </button>
                     </div>
-                    <Field label="Subcategory">
-                        <select
-                            required={subcategories.length > 0}
-                            value={form.subcategory?.id ?? ""}
-                            onChange={(event) => set(
-                                "subcategory",
-                                subcategories.find(
-                                    (item) => item.id === Number(event.target.value),
-                                ) ?? null,
-                            )}
-                            className={inputClass}
-                        >
-                            {!subcategories.length && (
-                                <option value="">No subcategories</option>
-                            )}
-                            {subcategories.map((item) => (
-                                <option key={item.id} value={item.id}>
-                                    {categoryPath(item, categoriesById)}
-                                </option>
-                            ))}
-                        </select>
-                    </Field>
                     <Field label="Start Date and Time">
                         <input
                             type="datetime-local"
