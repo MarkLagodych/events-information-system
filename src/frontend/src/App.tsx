@@ -1214,12 +1214,24 @@ interface PaymentsSectionProps {
 
 function PaymentsSection({ events, onFlash }: PaymentsSectionProps) {
     const [registrations, setRegistrations] = useState<BackendEventRegistration[]>([]);
+    const [paidFeeIds, setPaidFeeIds] = useState<Set<number>>(new Set());
     const [loading, setLoading] = useState(true);
 
     const refreshPayments = useCallback(async () => {
         setLoading(true);
         try {
-            setRegistrations(await getAllEventRegistrations());
+            const [items, publicData] = await Promise.all([
+                getAllEventRegistrations(),
+                loadPublicData(),
+            ]);
+            setRegistrations(items);
+            setPaidFeeIds(new Set(
+                publicData.events.flatMap((event) =>
+                    event.fees
+                        .filter((fee) => fee.price > 0)
+                        .map((fee) => fee.id)
+                )
+            ));
         } finally {
             setLoading(false);
         }
@@ -1250,6 +1262,7 @@ function PaymentsSection({ events, onFlash }: PaymentsSectionProps) {
             registrations={registrations}
             loading={loading}
             events={events}
+            paidFeeIds={paidFeeIds}
             onConfirmPayment={(registrationId) => void confirmPayment(registrationId)}
         />
     );

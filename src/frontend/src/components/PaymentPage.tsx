@@ -6,6 +6,7 @@ import { buttonPrimary, cardClass } from "./ui.tsx";
 type PaymentPageProps = {
     registrations: BackendEventRegistration[];
     loading: boolean;
+    paidFeeIds: Set<number>;
     events: Array<{
         id: string;
         title: string;
@@ -19,11 +20,13 @@ export function PaymentPage({
     registrations,
     loading,
     events,
+    paidFeeIds,
     onConfirmPayment,
 }: PaymentPageProps) {
     const pendingPayments = registrations.filter((registration) =>
         registration.eventFeeId != null &&
-        registration.paymentConfirmedAt == null
+        registration.paymentConfirmedAt == null &&
+        paidFeeIds.has(registration.eventFeeId)
     );
 
     function getPaymentDetails(registration: BackendEventRegistration) {
