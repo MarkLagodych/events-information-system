@@ -107,7 +107,10 @@ export async function getMyRegistrations(token: string) {
         "/api/event-registrations?mine=true",
         { headers: { Authorization: `Bearer ${token}` } },
     );
-    return (response.data?.details ?? []).map((registration) => String(registration.eventId));
+    return (response.data?.details ?? []).map((registration) => ({
+        eventId: String(registration.eventId),
+        registrationId: registration.id,
+    }));
 }
 
 export async function getEventRegistrations(eventId: string) {
@@ -125,9 +128,19 @@ export async function getEventRegistrationCount(eventId: string) {
 }
 
 export async function registerForEvent(eventId: string, eventFeeId: number | null) {
-    await apiRequest(`/api/events/${eventId}/registrations`, {
-        method: "POST",
-        body: JSON.stringify({ eventFeeId }),
+    const response = await apiRequest<{ id: number }>(
+        `/api/events/${eventId}/registrations`,
+        {
+            method: "POST",
+            body: JSON.stringify({ eventFeeId }),
+        },
+    );
+    return response.data?.details?.id ?? null;
+}
+
+export async function cancelEventRegistration(registrationId: number) {
+    await apiRequest(`/api/event-registrations/${registrationId}`, {
+        method: "DELETE",
     });
 }
 

@@ -16,6 +16,7 @@ import {
     approveEventRequest,
     approveVenueRequest,
     authenticate as authenticateWithApi,
+    cancelEventRegistration,
     clearSavedToken,
     createCategoryRequest,
     createEvent as createEventRequest,
@@ -281,11 +282,20 @@ function useAuthSession(
     const [authError, setAuthError] = useState("");
     const [registeredIds, setRegisteredIds] = useState<string[]>([]);
     const [calendarIds, setCalendarIds] = useState<string[]>([]);
+    const [registrationIds, setRegistrationIds] = useState<Record<string, number>>({});
 
     const loadMyRegistrations = useCallback(async (token: string) => {
-        const ids = await getMyRegistrations(token);
+        const registrations = await getMyRegistrations(token);
+        const ids = registrations.map((registration) => registration.eventId);
+        const idsByEvent = Object.fromEntries(
+            registrations.map((registration) => [
+                registration.eventId,
+                registration.registrationId,
+            ]),
+        );
         setRegisteredIds(ids);
         setCalendarIds(ids);
+        setRegistrationIds(idsByEvent);
     }, []);
 
     useEffect(() => {
@@ -346,17 +356,11 @@ function useAuthSession(
     function signOut() {
         clearSavedToken();
         setUser(null);
+        setRegisteredIds([]);
+        setCalendarIds([]);
+        setRegistrationIds({});
         onNavigate("events");
         flash("Signed out.");
-    }
-
-    function toggleCalendar(id: string) {
-        if (!isRegistered) {
-            return flash("Your personal calendar is available to registered users.");
-        }
-        setCalendarIds((prev) =>
-            prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-        );
     }
 
     return {
@@ -373,9 +377,10 @@ function useAuthSession(
         setRegisteredIds,
         calendarIds,
         setCalendarIds,
+        registrationIds,
+        setRegistrationIds,
         authenticate,
         signOut,
-        toggleCalendar,
     };
 }
 
@@ -605,8 +610,10 @@ interface UseEventRegistrationParams {
     events: EventRecord[];
     isRegistered: boolean;
     registeredIds: string[];
+    registrationIds: Record<string, number>;
     setRegisteredIds: React.Dispatch<React.SetStateAction<string[]>>;
     setCalendarIds: React.Dispatch<React.SetStateAction<string[]>>;
+    setRegistrationIds: React.Dispatch<React.SetStateAction<Record<string, number>>>;
     setEvents: React.Dispatch<React.SetStateAction<EventRecord[]>>;
     refreshEventAttendees: (eventIds: string[]) => Promise<void>;
     flash: (message: string) => void;
@@ -616,8 +623,10 @@ function useEventRegistration({
     events,
     isRegistered,
     registeredIds,
+    registrationIds,
     setRegisteredIds,
     setCalendarIds,
+    setRegistrationIds,
     setEvents,
     refreshEventAttendees,
     flash,
@@ -636,13 +645,45 @@ function useEventRegistration({
         if (!isRegistered) {
             return flash("Sign in to register for an event.");
         }
-        if (registeredIds.includes(event.id)) return;
+        if (registeredIds.includes(event.id)) {
+            return cancelRegistration(event.id);
+        }
         if (event.capacity != null && event.attendees >= event.capacity) {
             return flash("This event has reached its capacity.");
         }
         setRegistrationEventId(event.id);
         setSelectedTicketType(event.ticketTypes[0]?.name || "");
         setPaymentConfirmed(false);
+    }
+
+    async function cancelRegistration(eventId: string) {
+        const registrationId = registrationIds[eventId];
+        if (!registrationId) return;
+        try {
+            await cancelEventRegistration(registrationId);
+        } catch (error) {
+            flash(
+                `Could not unregister from event: ${
+                    error instanceof Error ? error.message : "Request failed."
+                }`,
+            );
+            return;
+        }
+        setRegisteredIds((prev) => prev.filter((id) => id !== eventId));
+        setCalendarIds((prev) => prev.filter((id) => id !== eventId));
+        setRegistrationIds((prev) => {
+            const next = { ...prev };
+            delete next[eventId];
+            return next;
+        });
+        setEvents((prev) =>
+            prev.map((event) =>
+                event.id === eventId
+                    ? { ...event, attendees: Math.max(0, event.attendees - 1) }
+                    : event
+            )
+        );
+        flash("Registration cancelled. The event was removed from your calendar.");
     }
 
     async function confirmRegistration() {
@@ -660,10 +701,17 @@ function useEventRegistration({
             return;
         }
         try {
-            await sendEventRegistration(
+            const registrationId = await sendEventRegistration(
                 registrationEvent.id,
                 selectedTicket?.id ?? null,
             );
+            if (registrationId == null) {
+                throw new Error("The backend did not return a registration ID.");
+            }
+            setRegistrationIds((prev) => ({
+                ...prev,
+                [registrationEvent.id]: registrationId,
+            }));
         } catch (error) {
             flash(
                 `Could not register for event: ${
@@ -912,13 +960,11 @@ function AuthSection({
 interface EventDetailSectionProps {
     event: EventRecord;
     registered: boolean;
-    inCalendar: boolean;
     currentTime: number;
     canModerate: boolean;
     currentUserId?: string; // UUID
     onBack: () => void;
     onRegister: (event: EventRecord) => void;
-    onCalendar: (eventId: string) => void;
     onSubmitReview: (eventId: string, rating: number, comment: string) => Promise<void>;
     onRemoveReview: (eventId: string, reviewId: string) => Promise<void>;
 }
@@ -926,13 +972,11 @@ interface EventDetailSectionProps {
 function EventDetailSection({
     event,
     registered,
-    inCalendar,
     currentTime,
     canModerate,
     currentUserId,
     onBack,
     onRegister,
-    onCalendar,
     onSubmitReview,
     onRemoveReview,
 }: EventDetailSectionProps) {
@@ -940,11 +984,9 @@ function EventDetailSection({
         <EventDetail
             event={event}
             registered={registered}
-            inCalendar={inCalendar}
             currentTime={currentTime}
             onBack={onBack}
             onRegister={() => onRegister(event)}
-            onCalendar={() => onCalendar(event.id)}
             canModerate={canModerate}
             currentUserId={currentUserId}
             onSubmitReview={(rating, comment) => onSubmitReview(event.id, rating, comment)}
@@ -1204,7 +1246,6 @@ interface AppContentProps {
     ) => Promise<void>;
     onSelectEvent: (eventId: string | null) => void;
     onRegisterForEvent: (event: EventRecord) => void;
-    onToggleCalendar: (eventId: string) => void;
     onSubmitReview: (eventId: string, rating: number, comment: string) => Promise<void>;
     onRemoveReview: (eventId: string, reviewId: string) => Promise<void>;
     onSubmitSuggestion: (suggestion: SuggestionDraft) => Promise<void>;
@@ -1248,7 +1289,6 @@ function AppContent({
     onAuthenticate,
     onSelectEvent,
     onRegisterForEvent,
-    onToggleCalendar,
     onSubmitReview,
     onRemoveReview,
     onSubmitSuggestion,
@@ -1277,13 +1317,11 @@ function AppContent({
             <EventDetailSection
                 event={selectedEvent}
                 registered={registeredIds.includes(selectedEvent.id)}
-                inCalendar={calendarIds.includes(selectedEvent.id)}
                 currentTime={currentTime}
                 canModerate={canModerate}
                 currentUserId={user?.id}
                 onBack={() => onSelectEvent(null)}
                 onRegister={onRegisterForEvent}
-                onCalendar={onToggleCalendar}
                 onSubmitReview={onSubmitReview}
                 onRemoveReview={onRemoveReview}
             />
@@ -1407,8 +1445,10 @@ export function App() {
         events: catalog.events,
         isRegistered: auth.isRegistered,
         registeredIds: auth.registeredIds,
+        registrationIds: auth.registrationIds,
         setRegisteredIds: auth.setRegisteredIds,
         setCalendarIds: auth.setCalendarIds,
+        setRegistrationIds: auth.setRegistrationIds,
         setEvents: catalog.setEvents,
         refreshEventAttendees: catalog.refreshEventAttendees,
         flash,
@@ -1495,7 +1535,6 @@ export function App() {
                     onAuthenticate={auth.authenticate}
                     onSelectEvent={setSelectedEventId}
                     onRegisterForEvent={registration.registerForEvent}
-                    onToggleCalendar={auth.toggleCalendar}
                     onSubmitReview={catalog.submitEventReview}
                     onRemoveReview={catalog.removeEventReview}
                     onSubmitSuggestion={moderation.submitSuggestion}

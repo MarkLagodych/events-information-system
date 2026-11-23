@@ -176,14 +176,14 @@ export function EventsPage(
                             <div className="mt-auto flex items-center justify-between gap-3 pt-5">
                                 <strong className="text-sm text-slate-900">{event.price}</strong>
                                 <button
-                                    disabled={registeredIds.includes(event.id) ||
-                                        (event.capacity != null &&
-                                            event.attendees >= event.capacity)}
+                                    disabled={!registeredIds.includes(event.id) &&
+                                        event.capacity != null &&
+                                        event.attendees >= event.capacity}
                                     onClick={() => onRegister(event)}
                                     className={buttonPrimary}
                                 >
                                     {registeredIds.includes(event.id)
-                                        ? "Registered"
+                                        ? "Unregister"
                                         : event.capacity != null &&
                                                 event.attendees >= event.capacity
                                         ? "Sold Out"
@@ -215,10 +215,8 @@ export function EventDetail(
     {
         event,
         registered,
-        inCalendar,
         onBack,
         onRegister,
-        onCalendar,
         canModerate,
         currentUserId,
         onSubmitReview,
@@ -227,10 +225,8 @@ export function EventDetail(
     }: {
         event: EventRecord;
         registered: boolean;
-        inCalendar: boolean;
         onBack: () => void;
         onRegister: () => void;
-        onCalendar: () => void;
         canModerate: boolean;
         currentUserId?: string;
         onSubmitReview: (rating: number, comment: string) => void;
@@ -308,17 +304,14 @@ export function EventDetail(
                     <div className={`${cardClass} space-y-3 p-6`}>
                         <button
                             onClick={onRegister}
-                            disabled={registered || eventFull}
+                            disabled={!registered && eventFull}
                             className={`${buttonPrimary} w-full`}
                         >
                             {registered
-                                ? "Already registered"
+                                ? "Unregister"
                                 : eventFull
                                 ? "Sold Out"
                                 : "Register for event"}
-                        </button>
-                        <button onClick={onCalendar} className={`${buttonSecondary} w-full`}>
-                            {inCalendar ? "Remove from calendar" : "Add to calendar"}
                         </button>
                     </div>
                     <div className={`${cardClass} p-6`}>
@@ -424,7 +417,7 @@ export function CalendarPage(
             <SectionHeading
                 eyebrow="Personal Overview"
                 title="My Calendar"
-                text="Events you registered for or added manually."
+                text="Events you are registered for."
                 action={null}
             />
             <div className="grid gap-4">
