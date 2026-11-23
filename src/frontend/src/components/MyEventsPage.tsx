@@ -78,7 +78,13 @@ export function MyEventsPage(
     });
 
     function openEdit(event: EventRecord) {
-        if (event.attendees > 0 || new Date(event.start).getTime() <= Date.now()) return;
+        if (
+            event.attendees > 0 ||
+            (event.status !== "Rejected" && new Date(event.start).getTime() <= Date.now())
+        ) {
+            return;
+        }
+
         setEditingEvent(event);
         setEditForm({
             title: event.title,
@@ -133,6 +139,10 @@ export function MyEventsPage(
         setEditingEvent(null);
     }
 
+    function canEditRejectedEvent(event: EventRecord): boolean {
+        return event.attendees === 0;
+    }
+
     function canEditEvent(event: EventRecord): boolean {
         return event.attendees === 0 && new Date(event.start).getTime() > Date.now();
     }
@@ -185,7 +195,7 @@ export function MyEventsPage(
                         )}
                         {request.status === "Rejected" && (
                             <div className="mt-4 flex flex-wrap gap-2">
-                                {canEditEvent(request) && (
+                                {canEditRejectedEvent(request) && (
                                     <button
                                         type="button"
                                         onClick={() => openEdit(request)}
