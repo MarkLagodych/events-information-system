@@ -124,7 +124,7 @@ export async function getEventRegistrationCount(eventId: string) {
     return response.data?.details?.count ?? 0;
 }
 
-export async function registerForEvent(eventId: string, eventFeeId: number) {
+export async function registerForEvent(eventId: string, eventFeeId: number | null) {
     await apiRequest(`/api/events/${eventId}/registrations`, {
         method: "POST",
         body: JSON.stringify({ eventFeeId }),

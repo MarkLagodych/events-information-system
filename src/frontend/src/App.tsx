@@ -647,7 +647,7 @@ function useEventRegistration({
 
     async function confirmRegistration() {
         if (!registrationEvent || (paymentRequired && !paymentConfirmed)) return;
-        if (!selectedTicket?.id) {
+        if (registrationEvent.ticketTypes.length > 0 && !selectedTicket?.id) {
             flash("This event has no selectable ticket type.");
             return;
         }
@@ -660,7 +660,10 @@ function useEventRegistration({
             return;
         }
         try {
-            await sendEventRegistration(registrationEvent.id, selectedTicket.id);
+            await sendEventRegistration(
+                registrationEvent.id,
+                selectedTicket?.id ?? null,
+            );
         } catch (error) {
             flash(
                 `Could not register for event: ${

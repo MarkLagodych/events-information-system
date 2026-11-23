@@ -236,20 +236,22 @@ export function RegistrationModal({
                         Choose an admission type to continue.
                     </p>
                 </div>
-                <Field label="Ticket category">
-                    <select
-                        required
-                        value={ticketType}
-                        onChange={(formEvent) => onTicketTypeChange(formEvent.target.value)}
-                        className={inputClass}
-                    >
-                        {event.ticketTypes.map((ticket) => (
-                            <option key={ticket.name} value={ticket.name}>
-                                {ticket.name} · {ticket.price}
-                            </option>
-                        ))}
-                    </select>
-                </Field>
+                {event.ticketTypes.length > 0 && (
+                    <Field label="Ticket category">
+                        <select
+                            required
+                            value={ticketType}
+                            onChange={(formEvent) => onTicketTypeChange(formEvent.target.value)}
+                            className={inputClass}
+                        >
+                            {event.ticketTypes.map((ticket) => (
+                                <option key={ticket.name} value={ticket.name}>
+                                    {ticket.name} · {ticket.price}
+                                </option>
+                            ))}
+                        </select>
+                    </Field>
+                )}
                 {paymentRequired && (
                     <label className="flex items-start gap-3 text-sm text-slate-700">
                         <input
