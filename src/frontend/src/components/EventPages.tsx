@@ -520,14 +520,85 @@ export function MyEventsPage(
         onOpen,
         onEdit,
         onDelete,
+        venues,
+        categories,
     }: {
         events: EventRecord[];
         requests?: EventRecord[];
         onOpen: (id: string) => void;
         onEdit: (event: EventRecord) => void;
         onDelete: (event: EventRecord) => void;
+        venues: VenueRecord[];
+        categories: CategoryRecord[];
     },
 ) {
+    const [editingEvent, setEditingEvent] = useState<EventRecord | null>(null);
+    const [editForm, setEditForm] = useState({
+        title: "",
+        categoryId: 0,
+        start: "",
+        end: "",
+        venueId: 0,
+        capacity: "" as number | string,
+        ticketTypes: [] as TicketType[],
+        description: "",
+    });
+
+    function openEdit(event: EventRecord) {
+        setEditingEvent(event);
+        setEditForm({
+            title: event.title,
+            categoryId: event.categoryId,
+            start: event.start.slice(0, 16),
+            end: event.end.slice(0, 16),
+            venueId: event.venueId,
+            capacity: event.capacity ?? "",
+            ticketTypes: event.ticketTypes.map((ticket) => ({ ...ticket })),
+            description: event.description,
+        });
+    }
+
+    function updateEditTicket(index: number, key: "name" | "price", value: string) {
+        setEditForm((prev) => ({
+            ...prev,
+            ticketTypes: prev.ticketTypes.map((ticket, ticketIndex) =>
+                ticketIndex === index ? { ...ticket, [key]: value } : ticket
+            ),
+        }));
+    }
+
+    function submitEdit(formEvent: FormEvent<HTMLFormElement>) {
+        formEvent.preventDefault();
+        if (!editingEvent) return;
+        const title = editForm.title.trim();
+        if (!title) return;
+        const fees = editForm.ticketTypes.map((ticket) => {
+            const normalizedPrice = ticket.price
+                .replace(/,/g, ".")
+                .replace(/€|\bEUR\b/gi, "")
+                .trim();
+            return { name: ticket.name.trim(), price: Number(normalizedPrice) };
+        });
+        if (fees.some((fee) => !fee.name || !Number.isFinite(fee.price) || fee.price < 0)) return;
+        onEdit({
+            ...editingEvent,
+            title,
+            categoryId: editForm.categoryId,
+            start: new Date(editForm.start).toISOString(),
+            end: new Date(editForm.end).toISOString(),
+            venueId: editForm.venueId,
+            capacity: editForm.capacity === "" ? null : Number(editForm.capacity),
+            ticketTypes: fees.map((fee) => ({
+                name: fee.name,
+                price: fee.price === 0
+                    ? "Free"
+                    : `${fee.price.toLocaleString("en-US")} €`,
+            })),
+            description: editForm.description,
+        });
+        setEditingEvent(null);
+    }
+
     return (
         <>
             <SectionHeading
@@ -602,7 +673,7 @@ export function MyEventsPage(
                         </button>
                         <button
                             type="button"
-                            onClick={() => onEdit(event)}
+                            onClick={() => openEdit(event)}
                             className={buttonSecondary}
                         >
                             Edit
@@ -622,6 +693,188 @@ export function MyEventsPage(
                     </div>
                 )}
             </div>
+            {editingEvent && (
+                <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/50 p-4">
+                    <form
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="edit-event-title"
+                        onSubmit={submitEdit}
+                        className={`${cardClass} max-h-[90vh] w-full max-w-2xl overflow-y-auto p-6 shadow-2xl`}
+                    >
+                        <h2 id="edit-event-title" className="text-xl font-black">
+                            Edit Event
+                        </h2>
+                        <div className="mt-5 grid gap-4 md:grid-cols-2">
+                            <Field label="Event Title">
+                                <input
+                                    required
+                                    value={editForm.title}
+                                    onChange={(event) =>
+                                        setEditForm((prev) => ({ ...prev, title: event.target.value }))
+                                    }
+                                    className={inputClass}
+                                />
+                            </Field>
+                            <Field label="Category">
+                                <select
+                                    required
+                                    value={editForm.categoryId}
+                                    onChange={(event) =>
+                                        setEditForm((prev) => ({
+                                            ...prev,
+                                            categoryId: Number(event.target.value),
+                                        }))
+                                    }
+                                    className={inputClass}
+                                >
+                                    {categories.map((category) => (
+                                        <option key={category.id} value={category.id}>
+                                            {categoryPath(category, new Map(categories.map((item) => [item.id, item])))}
+                                        </option>
+                                    ))}
+                                </select>
+                            </Field>
+                            <Field label="Start Date and Time">
+                                <input
+                                    required
+                                    type="datetime-local"
+                                    value={editForm.start}
+                                    onChange={(event) =>
+                                        setEditForm((prev) => ({ ...prev, start: event.target.value }))
+                                    }
+                                    className={inputClass}
+                                />
+                            </Field>
+                            <Field label="End Date and Time">
+                                <input
+                                    required
+                                    type="datetime-local"
+                                    value={editForm.end}
+                                    onChange={(event) =>
+                                        setEditForm((prev) => ({ ...prev, end: event.target.value }))
+                                    }
+                                    className={inputClass}
+                                />
+                            </Field>
+                            <Field label="Venue">
+                                <select
+                                    required
+                                    value={editForm.venueId}
+                                    onChange={(event) =>
+                                        setEditForm((prev) => ({
+                                            ...prev,
+                                            venueId: Number(event.target.value),
+                                        }))
+                                    }
+                                    className={inputClass}
+                                >
+                                    {venues.filter((venue) => venue.status === "Approved").map((venue) => (
+                                        <option key={venue.id} value={venue.id}>{venue.name}</option>
+                                    ))}
+                                </select>
+                            </Field>
+                            <Field label="Capacity">
+                                <input
+                                    type="number"
+                                    min="1"
+                                    value={editForm.capacity}
+                                    onChange={(event) =>
+                                        setEditForm((prev) => ({ ...prev, capacity: event.target.value }))
+                                    }
+                                    className={inputClass}
+                                    placeholder="Leave empty for unlimited"
+                                />
+                            </Field>
+                            <div className="space-y-3 md:col-span-2">
+                                <span className="text-sm font-bold text-slate-700">
+                                    Ticket Categories and Prices
+                                </span>
+                                {editForm.ticketTypes.map((ticket, index) => (
+                                    <div key={index} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
+                                        <input
+                                            required
+                                            value={ticket.name}
+                                            onChange={(event) =>
+                                                updateEditTicket(index, "name", event.target.value)
+                                            }
+                                            className={inputClass}
+                                            aria-label={`Ticket ${index + 1} name`}
+                                        />
+                                        <div className="flex items-center gap-2">
+                                            <input
+                                                required
+                                                type="number"
+                                                min="0"
+                                                step="0.01"
+                                                value={ticket.price === "Free"
+                                                    ? "0"
+                                                    : ticket.price.replace(/[^0-9.,]/g, "")}
+                                                onChange={(event) =>
+                                                    updateEditTicket(index, "price", event.target.value)
+                                                }
+                                                className={inputClass}
+                                            />
+                                            <span className="font-bold">€</span>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setEditForm((prev) => ({
+                                                    ...prev,
+                                                    ticketTypes: prev.ticketTypes.filter((_, i) => i !== index),
+                                                }))
+                                            }
+                                            className={buttonSecondary}
+                                        >
+                                            Remove
+                                        </button>
+                                    </div>
+                                ))}
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        setEditForm((prev) => ({
+                                            ...prev,
+                                            ticketTypes: [...prev.ticketTypes, { name: "", price: "0" }],
+                                        }))
+                                    }
+                                    className={buttonSecondary}
+                                >
+                                    + Add Ticket Type
+                                </button>
+                            </div>
+                            <div className="md:col-span-2">
+                                <Field label="Description">
+                                    <textarea
+                                        required
+                                        value={editForm.description}
+                                        onChange={(event) =>
+                                            setEditForm((prev) => ({
+                                                ...prev,
+                                                description: event.target.value,
+                                            }))
+                                        }
+                                        className={`${inputClass} min-h-28`}
+                                    />
+                                </Field>
+                            </div>
+                        </div>
+                        <div className="mt-6 flex justify-end gap-3">
+                            <button
+                                type="button"
+                                onClick={() => setEditingEvent(null)}
+                                className={buttonSecondary}
+                            >
+                                Cancel
+                            </button>
+                            <button type="submit" className={buttonPrimary}>
+                                Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            )}
         </>
     );
 }

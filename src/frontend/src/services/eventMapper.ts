@@ -43,6 +43,7 @@ export function toEventRecord(
         start: event.startsAt,
         end: event.endsAt,
         venue: venue?.name ?? "Unknown venue",
+        venueId: event.venueId,
         address: venue?.address ?? "",
         capacity: event.capacity,
         attendees: 0,

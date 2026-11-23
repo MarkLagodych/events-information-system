@@ -44,6 +44,7 @@ export type EventRecord = {
     start: string;
     end: string;
     venue: string;
+    venueId: number;
     address: string;
     capacity: number | null;
     attendees: number;

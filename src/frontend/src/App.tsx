@@ -683,6 +683,7 @@ function useCatalogData({
         categoryIds,
         applyPublicCatalog,
         refreshEventAttendees,
+        currentTime,
         submitEventReview,
         removeEventReview,
         editEventComment,
@@ -702,6 +703,7 @@ interface UseEventRegistrationParams {
     setPendingPaymentIds: React.Dispatch<React.SetStateAction<string[]>>;
     setEvents: React.Dispatch<React.SetStateAction<EventRecord[]>>;
     refreshEventAttendees: (eventIds: string[]) => Promise<void>;
+    currentTime: number;
     flash: (message: string) => void;
 }
 
@@ -717,6 +719,7 @@ function useEventRegistration({
     setPendingPaymentIds,
     setEvents,
     refreshEventAttendees,
+    currentTime,
     flash,
 }: UseEventRegistrationParams) {
     const [registrationEventId, setRegistrationEventId] = useState<string | null>(null);
@@ -740,7 +743,7 @@ function useEventRegistration({
         if (pendingPaymentIds.includes(event.id)) {
             return flash("Payment pending. You can register after the administrator confirms it.");
         }
-        if (new Date(event.start).getTime() <= Date.now()) {
+        if (new Date(event.start).getTime() <= currentTime) {
             return flash("Registration is closed for this event.");
         }
         if (event.capacity != null && event.attendees >= event.capacity) {
@@ -1546,15 +1549,29 @@ function AppContent({
             <MyEventsPage
                 events={events.filter((event) => event.owner === user?.id)}
                 requests={myEventRequests}
+                venues={venues}
+                categories={categories}
                 onOpen={onSelectEvent}
                 onEdit={(event) => {
-                    const title = window.prompt("New event title", event.title);
-                    if (title == null || !title.trim()) return;
-                    const description = window.prompt("New event description", event.description);
-                    if (description == null) return;
                     void updateEvent(event.id, {
-                        title: title.trim(),
-                        description: description.trim(),
+                        title: event.title,
+                        description: event.description,
+                        startsAt: event.start,
+                        endsAt: event.end,
+                        capacity: event.capacity ?? undefined,
+                        removeCapacity: event.capacity == null,
+                        advancePaymentRequired: event.ticketTypes.some(
+                            (ticket) => ticket.price.trim().toLowerCase() !== "free"
+                                && ticket.price !== "0 €",
+                        ),
+                        fees: event.ticketTypes.map((ticket) => {
+                            const normalizedPrice = ticket.price
+                                .replace(/,/g, ".")
+                                .replace(/[^0-9.]/g, "");
+                            return { name: ticket.name, price: Number(normalizedPrice) };
+                        }),
+                        categoryId: event.categoryId,
+                        venueId: event.venueId,
                     })
                         .then(() => onRefreshMyEvents())
                         .then(() => onFlash("Event updated."))
@@ -1678,6 +1695,7 @@ export function App() {
         setPendingPaymentIds: auth.setPendingPaymentIds,
         setEvents: catalog.setEvents,
         refreshEventAttendees: catalog.refreshEventAttendees,
+        currentTime,
         flash,
     });
     const moderation = useModerationAndSuggestions({
