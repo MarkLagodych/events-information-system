@@ -15,7 +15,10 @@ export function toEventRecord(
         name: fee.name,
         price: fee.price === 0
             ? "Free"
-            : `${fee.price.toLocaleString("en-US")} €`,
+            : `${fee.price.toLocaleString("en-US", {
+                minimumFractionDigits: Number.isInteger(fee.price) ? 0 : 2,
+                maximumFractionDigits: 2,
+            })} €`,
     }));
 
     return {

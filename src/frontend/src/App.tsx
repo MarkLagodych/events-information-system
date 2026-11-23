@@ -639,7 +639,9 @@ function useEventRegistration({
     const selectedTicket = registrationEvent?.ticketTypes.find(
         (ticket) => ticket.name === selectedTicketType,
     );
-    const paymentRequired = selectedTicket != null;
+    const paymentRequired =
+        selectedTicket != null &&
+        selectedTicket.price.trim().toLowerCase() !== "free";
 
     function registerForEvent(event: EventRecord) {
         if (!isRegistered) {

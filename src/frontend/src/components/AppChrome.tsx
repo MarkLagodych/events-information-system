@@ -248,7 +248,9 @@ export function RegistrationModal({
                         >
                             {event.ticketTypes.map((ticket) => (
                                 <option key={ticket.name} value={ticket.name}>
-                                    {ticket.name} · {ticket.price}
+                                    {ticket.name} · {ticket.price.trim().toLowerCase() === "free"
+                                        ? "Free admission"
+                                        : ticket.price}
                                 </option>
                             ))}
                         </select>
