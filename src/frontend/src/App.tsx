@@ -1550,7 +1550,12 @@ function AppContent({
     if (page === "my-events") {
         return (
             <MyEventsPage
-                events={events.filter((event) => event.owner === user?.id)}
+                events={events.filter((event) =>
+                    event.owner === user?.id &&
+                    !myEventRequests.some((request) =>
+                        request.id === event.id && request.status === "Pending"
+                    )
+                )}
                 requests={myEventRequests}
                 venues={venues}
                 categories={categories}
@@ -1577,7 +1582,12 @@ function AppContent({
                         categoryId: event.categoryId,
                         venueId: event.venueId,
                     })
-                        .then(() => onRefreshMyEvents())
+                        .then(() => Promise.all([
+                            onRefreshMyEvents(),
+                            loadPublicData().then((publicData) => {
+                                onEventsUpdated(mapCatalogData(publicData).events);
+                            }),
+                        ]))
                         .then(() => onFlash("Event updated."))
                         .catch((error: Error) =>
                             onFlash(`Could not update event: ${error.message}`)
