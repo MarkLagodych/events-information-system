@@ -45,16 +45,20 @@ import {
     rejectVenueRequest,
     setUserActive,
     setUserRole,
-    updateUserProfile,
     submitEventComment,
     submitEventRating,
     updateComment,
     updateEvent,
     updateEventReview,
+    updateUserProfile,
     updateVenue,
 } from "./services/api.ts";
 import { toEventRecord } from "./services/eventMapper.ts";
-import { categoryPath, flattenCategories } from "./services/category.ts";
+import {
+    categoryAndDescendantIds,
+    categoryPath,
+    flattenCategories,
+} from "./services/category.ts";
 
 import type {
     AuthenticatedUser,
@@ -252,15 +256,20 @@ function filterVisibleEvents(
     displayEvents: EventRecord[],
     query: string,
     category: CategoryRecord | null,
+    categories: CategoryRecord[],
     canModerate: boolean,
 ): EventRecord[] {
     const normalizedQuery = query.toLowerCase();
+    const matchingCategoryIds = category == null
+        ? null
+        : categoryAndDescendantIds(category, categories);
     return displayEvents.filter((event) => {
         const text =
             `${event.title} ${event.category} ${event.venue} ${event.address} ${event.description}`
                 .toLowerCase();
         const matchesQuery = text.includes(normalizedQuery);
-        const matchesCategory = category == null || event.categoryId === category.id;
+        const matchesCategory = matchingCategoryIds == null
+            || matchingCategoryIds.has(event.categoryId);
         const allowedByStatus = event.status === "Approved" || canModerate;
         return matchesQuery && matchesCategory && allowedByStatus;
     });
@@ -1599,12 +1608,14 @@ function AppContent({
                         categoryId: event.categoryId,
                         venueId: event.venueId,
                     })
-                        .then(() => Promise.all([
-                            onRefreshMyEvents(),
-                            loadPublicData().then((publicData) => {
-                                onEventsUpdated(mapCatalogData(publicData).events);
-                            }),
-                        ]))
+                        .then(() =>
+                            Promise.all([
+                                onRefreshMyEvents(),
+                                loadPublicData().then((publicData) => {
+                                    onEventsUpdated(mapCatalogData(publicData).events);
+                                }),
+                            ])
+                        )
                         .then(() => onFlash("Event updated."))
                         .catch((error: Error) =>
                             onFlash(`Could not update event: ${error.message}`)
@@ -1745,8 +1756,14 @@ export function App() {
     );
     const selectedEvent = displayEvents.find((event) => event.id === selectedEventId);
     const visibleEvents = useMemo(
-        () => filterVisibleEvents(displayEvents, query, category, auth.canModerate),
-        [displayEvents, query, category, auth.canModerate],
+        () => filterVisibleEvents(
+            displayEvents,
+            query,
+            category,
+            catalog.categories,
+            auth.canModerate,
+        ),
+        [displayEvents, query, category, catalog.categories, auth.canModerate],
     );
 
     return (
