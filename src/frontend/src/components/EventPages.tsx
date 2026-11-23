@@ -645,6 +645,24 @@ export function MyEventsPage(
                                 </p>
                             </div>
                         )}
+                        {request.status === "Rejected" && (
+                            <div className="mt-4 flex flex-wrap gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => openEdit(request)}
+                                    className={buttonSecondary}
+                                >
+                                    Edit
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => onDelete(request)}
+                                    className={buttonSecondary}
+                                >
+                                    Delete
+                                </button>
+                            </div>
+                        )}
                     </article>
                 ))}
                 {events.map((event) => (
