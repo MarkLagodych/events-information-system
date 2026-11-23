@@ -105,7 +105,7 @@ export type AuthenticatedUser = {
 
 export type ApiResponse<T> = {
     data?: { details?: T };
-    error?: { message?: string };
+    error?: { message?: string; details?: unknown };
 };
 
 export type BackendCategory = { id: number; name: string; parentId: number | null };
