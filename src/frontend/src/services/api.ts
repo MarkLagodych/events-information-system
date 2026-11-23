@@ -146,7 +146,7 @@ export async function cancelEventRegistration(registrationId: number) {
 
 export async function createEvent(data: EventCreateData, categoryId: number, venueId: number) {
     const fees = data.ticketTypes.map((ticket) => {
-        const normalizedPrice = ticket.price.replace(/,/g, "").replace(/^CZK\s*/i, "").trim();
+        const normalizedPrice = ticket.price.replace(/,/g, ".").trim();
         const price = Number(normalizedPrice);
         return { name: ticket.name, price };
     });

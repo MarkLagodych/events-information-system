@@ -795,15 +795,22 @@ export function CreateEventPage(
                                     />
                                 </Field>
                                 <Field label={`Price ${index + 1}`}>
-                                    <input
-                                        required
-                                        aria-label={`Ticket type ${index + 1} price`}
-                                        value={ticket.price}
-                                        onChange={(event) =>
-                                            updateTicketType(index, "price", event.target.value)}
-                                        className={inputClass}
-                                        placeholder="250 CZK"
-                                    />
+                                    <div className="flex items-center gap-2">
+                                        <input
+                                            required
+                                            type="number"
+                                            min="0"
+                                            step="0.01"
+                                            inputMode="decimal"
+                                            aria-label={`Ticket type ${index + 1} price`}
+                                            value={ticket.price}
+                                            onChange={(event) =>
+                                                updateTicketType(index, "price", event.target.value)}
+                                            className={inputClass}
+                                            placeholder="250"
+                                        />
+                                        <span className="shrink-0 font-bold text-slate-700">€</span>
+                                    </div>
                                 </Field>
                                 <button
                                     type="button"
