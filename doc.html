@@ -43,7 +43,7 @@
         <tr> <th>Login</th> <th>Heslo</th> <th>Role</th> </tr>
     </thead>
     <tbody>
-        <tr> <td>admin</td> <td>admin</td> <td>Administrátor</td> </tr>
+        <tr> <td>admin</td> <td>adminadmin</td> <td>Administrátor</td> </tr>
         <tr> <td>demo_moderator</td> <td>DemoPass2026!</td> <td>Moderátor</td> </tr>
         <tr> <td>demo_organizer</td> <td>DemoPass2026!</td> <td>Organizátor (uživatel)</td> </tr>
         <tr> <td>demo_attendee</td> <td>DemoPass2026!</td> <td>Účastník (uživatel)</td> </tr>
@@ -56,10 +56,8 @@
 
 <h3>Video</h3>
 
-<span style="color: red;"><b>TODO</b></span>
-<p>Přiložte odkaz na komentované video demostrující použití informačního systému. Zaměřte se na případy použití definované zadáním (např. registrace uživatele, správa uživatelů a činnosti jednotlivých rolí). Video nahrajte například na VUT Google Drive, kde ho bude možné přímo spustit z odkazu.</p>
-
-
+Viz <a href="https://drive.google.com/drive/folders/1xFgs8fiwa-uSk5qcJvozDy_LTEOM6Wye?usp=drive_link">odkaz na video</a> (2 soubory).
+Odkaz je přístupný pouze přes učet VUT.
 
 
 
@@ -130,44 +128,8 @@ Aplikace je rozdělena na klientskou SPA část v <code>src/frontend/</code> (Re
 
 <h3>Pomocí Docker Compose</h3>
 
-<ol>
-    <li id="nastaveni-konfiguraci">
-        <b>Nastavte konfiguraci:</b>
-        <p>
-            Vytvořte konfigurační soubory z přiložených šablon:
-            <pre>
-cp config/template-application.properties config/application.properties
-cp config/template-postgres.env config/postgres.env
-</pre>
-        </p>
-        <p>Ve výsledných souborech:</p>
-        <p>
-            Zakomentujte řádek označený jako
-            <code>Comment this line if you want to run this with Docker Compose!!!</code>.
-        </p>
-        <p>
-            Změňte <code>__INSERT_PASSWORD_HERE__</code> na reálná hesla, např.:
-            <pre>
-SPRING_DATASOURCE_PASSWORD=eventsis_password
-POSTGRES_PASSWORD=eventsis_password
-ADMIN_PASSWORD=admin
-</pre>
-        </p>
-        <p>
-            <code>JWT_SECRET</code> si vygenerujte např. pomocí
-            <a href="https://jwtsecrets.com/">jwtsecrets.com</a>.
-        </p>
-        <p>
-            Ve výchozím nastavení aplikace naplňuje databázi výchozími daty při prvním spuštění.
-            Řídí se to nastavením <code>DEMO_DATA_ENABLED</code> v
-            <code>application.properties</code>.
-        </p>
-    </li>
-    <li>
-        <b>Sestavte a spusťte kontejnery:</b>
-        <pre>docker compose up -d --build</pre>
-    </li>
-</ol>
+<b>Sestavte a spusťte kontejnery:</b>
+<pre>docker compose up -d --build</pre>
 
 <h3>Manuálně</h3>
 
@@ -176,7 +138,8 @@ ADMIN_PASSWORD=admin
 <ol>
     <li>
         <b>Nastavte konfiguraci:</b>
-        Viz <a href="#nastaveni-konfiguraci">Nastavení konfiguraci</a>.
+        V <code>config/application.properties</code> rozkomentujte řádek označený jako
+        <code>Comment this line if you want to run this with Docker Compose!!!</code>.
     </li>
     <li>
         <b>Vytvořte databázi:</b>
