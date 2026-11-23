@@ -19,13 +19,13 @@ import {
     authenticate as authenticateWithApi,
     cancelEventRegistration,
     clearSavedToken,
+    confirmEventRegistrationPayment,
     createCategoryRequest,
     createEvent as createEventRequest,
     createUser as createUserRequest,
     createVenueRequest,
     deleteComment,
     deleteEvent,
-    confirmEventRegistrationPayment,
     getAllEventRegistrations,
     getCurrentUser,
     getEventFeedback,
@@ -47,10 +47,10 @@ import {
     setUserRole,
     submitEventComment,
     submitEventRating,
-    updateVenue,
-    updateEvent,
     updateComment,
+    updateEvent,
     updateEventReview,
+    updateVenue,
 } from "./services/api.ts";
 import { toEventRecord } from "./services/eventMapper.ts";
 import { categoryPath, flattenCategories } from "./services/category.ts";
@@ -255,7 +255,9 @@ function filterVisibleEvents(
 ): EventRecord[] {
     const normalizedQuery = query.toLowerCase();
     return displayEvents.filter((event) => {
-        const text = `${event.title} ${event.category} ${event.venue} ${event.address} ${event.description}`.toLowerCase();
+        const text =
+            `${event.title} ${event.category} ${event.venue} ${event.address} ${event.description}`
+                .toLowerCase();
         const matchesQuery = text.includes(normalizedQuery);
         const matchesCategory = category == null || event.categoryId === category.id;
         const allowedByStatus = event.status === "Approved" || canModerate;
@@ -318,7 +320,7 @@ function useAuthSession(
                 event.fees
                     .filter((fee) => fee.price > 0)
                     .map((fee) => fee.id)
-            )
+            ),
         );
         const pendingIds = registrations
             .filter((registration) =>
@@ -641,7 +643,11 @@ function useCatalogData({
             if (selectedEventId) await refreshEventFeedback(selectedEventId);
             flash("Comment updated.");
         } catch (error) {
-            flash(`Could not update comment: ${error instanceof Error ? error.message : "Request failed."}`);
+            flash(
+                `Could not update comment: ${
+                    error instanceof Error ? error.message : "Request failed."
+                }`,
+            );
         }
     }
 
@@ -651,7 +657,11 @@ function useCatalogData({
             if (selectedEventId) await refreshEventFeedback(selectedEventId);
             flash("Rating updated.");
         } catch (error) {
-            flash(`Could not update rating: ${error instanceof Error ? error.message : "Request failed."}`);
+            flash(
+                `Could not update rating: ${
+                    error instanceof Error ? error.message : "Request failed."
+                }`,
+            );
         }
     }
 
@@ -729,8 +739,7 @@ function useEventRegistration({
     const selectedTicket = registrationEvent?.ticketTypes.find(
         (ticket) => ticket.name === selectedTicketType,
     );
-    const paymentRequired =
-        selectedTicket != null &&
+    const paymentRequired = selectedTicket != null &&
         selectedTicket.price.trim().toLowerCase() !== "free";
 
     function registerForEvent(event: EventRecord) {
@@ -819,20 +828,14 @@ function useEventRegistration({
         }
         if (paymentRequired) {
             setPendingPaymentIds((prev) =>
-                prev.includes(registrationEvent.id)
-                    ? prev
-                    : [...prev, registrationEvent.id]
+                prev.includes(registrationEvent.id) ? prev : [...prev, registrationEvent.id]
             );
         } else {
             setRegisteredIds((prev) =>
-                prev.includes(registrationEvent.id)
-                    ? prev
-                    : [...prev, registrationEvent.id]
+                prev.includes(registrationEvent.id) ? prev : [...prev, registrationEvent.id]
             );
             setCalendarIds((prev) =>
-                prev.includes(registrationEvent.id)
-                    ? prev
-                    : [...prev, registrationEvent.id]
+                prev.includes(registrationEvent.id) ? prev : [...prev, registrationEvent.id]
             );
         }
         if (!paymentRequired) {
@@ -977,9 +980,7 @@ function useModerationAndSuggestions({
                     description: suggestion.description?.trim() ?? "",
                 });
             } else {
-                const parentId = suggestion.kind === "subcategory"
-                    ? suggestion.parentId
-                    : null;
+                const parentId = suggestion.kind === "subcategory" ? suggestion.parentId : null;
                 if (suggestion.kind === "subcategory" && parentId == null) {
                     throw new Error("Choose an existing parent category.");
                 }
@@ -1288,13 +1289,15 @@ function PaymentsSection({ events, onFlash }: PaymentsSectionProps) {
                 loadPublicData(),
             ]);
             setRegistrations(items);
-            setPaidFeeIds(new Set(
-                publicData.events.flatMap((event) =>
-                    event.fees
-                        .filter((fee) => fee.price > 0)
-                        .map((fee) => fee.id)
-                )
-            ));
+            setPaidFeeIds(
+                new Set(
+                    publicData.events.flatMap((event) =>
+                        event.fees
+                            .filter((fee) => fee.price > 0)
+                            .map((fee) => fee.id)
+                    ),
+                ),
+            );
         } finally {
             setLoading(false);
         }
@@ -1559,10 +1562,11 @@ function AppContent({
                         startsAt: event.start,
                         endsAt: event.end,
                         capacity: event.capacity ?? undefined,
-                        removeCapacity: event.capacity == null,
+                        removeCapacity: undefined,
                         advancePaymentRequired: event.ticketTypes.some(
-                            (ticket) => ticket.price.trim().toLowerCase() !== "free"
-                                && ticket.price !== "0 €",
+                            (ticket) =>
+                                ticket.price.trim().toLowerCase() !== "free" &&
+                                ticket.price !== "0 €",
                         ),
                         fees: event.ticketTypes.map((ticket) => {
                             const normalizedPrice = ticket.price
