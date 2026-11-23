@@ -78,6 +78,7 @@ export function MyEventsPage(
     });
 
     function openEdit(event: EventRecord) {
+        if (event.attendees > 0 || new Date(event.start).getTime() <= Date.now()) return;
         setEditingEvent(event);
         setEditForm({
             title: event.title,
@@ -132,6 +133,10 @@ export function MyEventsPage(
         setEditingEvent(null);
     }
 
+    function canEditEvent(event: EventRecord): boolean {
+        return event.attendees === 0 && new Date(event.start).getTime() > Date.now();
+    }
+
     return (
         <>
             <SectionHeading
@@ -180,13 +185,15 @@ export function MyEventsPage(
                         )}
                         {request.status === "Rejected" && (
                             <div className="mt-4 flex flex-wrap gap-2">
-                                <button
-                                    type="button"
-                                    onClick={() => openEdit(request)}
-                                    className={buttonSecondary}
-                                >
-                                    Edit
-                                </button>
+                                {canEditEvent(request) && (
+                                    <button
+                                        type="button"
+                                        onClick={() => openEdit(request)}
+                                        className={buttonSecondary}
+                                    >
+                                        Edit
+                                    </button>
+                                )}
                                 <button
                                     type="button"
                                     onClick={() => onDelete(request)}
@@ -222,13 +229,15 @@ export function MyEventsPage(
                         <button onClick={() => onOpen(event.id)} className={buttonSecondary}>
                             View Event
                         </button>
-                        <button
-                            type="button"
-                            onClick={() => openEdit(event)}
-                            className={buttonSecondary}
-                        >
-                            Edit
-                        </button>
+                        {canEditEvent(event) && (
+                            <button
+                                type="button"
+                                onClick={() => openEdit(event)}
+                                className={buttonSecondary}
+                            >
+                                Edit
+                            </button>
+                        )}
                         <button
                             type="button"
                             onClick={() => onDelete(event)}
