@@ -2,14 +2,11 @@ import { useCallback, useEffect, useState } from "react";
 import { AuthPage } from "./components/AuthPage.tsx";
 import { ModerationPage, UsersPage } from "./components/AdminPages.tsx";
 import { PaymentPage } from "./components/PaymentPage.tsx";
-import {
-    CalendarPage,
-    CreateEventPage,
-    EventDetail,
-    EventsPage,
-    MyEventsPage,
-    SuggestPage,
-} from "./components/EventPages.tsx";
+import { EventsPage } from "./components/EventBrowsePages.tsx";
+import { EventDetail } from "./components/EventDetailPage.tsx";
+import { CreateEventPage } from "./components/CreateEventPage.tsx";
+import { CalendarPage, MyEventsPage } from "./components/MyEventsPage.tsx";
+import { SuggestPage } from "./components/SuggestPage.tsx";
 import {
     approveCategoryRequest,
     approveEventRequest,

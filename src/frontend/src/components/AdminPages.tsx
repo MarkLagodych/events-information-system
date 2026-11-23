@@ -10,7 +10,7 @@ import type {
 } from "../types.ts";
 import { formatEventDate } from "../services/eventMapper.ts";
 import { categoryPath } from "../services/category.ts";
-import { SectionHeading } from "./EventPages.tsx";
+import { SectionHeading } from "./EventBrowsePages.tsx";
 import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./ui.tsx";
 
 type ModerationPageProps = {
