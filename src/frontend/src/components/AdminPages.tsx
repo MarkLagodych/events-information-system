@@ -379,9 +379,16 @@ type UsersPageProps = {
     ) => void;
     onUpdateRole: (user: UserRecord, role: "USER" | "MODERATOR") => void;
     onToggleActive: (user: UserRecord) => void;
+    onUpdateProfile: (user: UserRecord, email: string, login: string) => void;
 };
 
-export function UsersPage({ users, onCreateUser, onUpdateRole, onToggleActive }: UsersPageProps) {
+export function UsersPage({
+    users,
+    onCreateUser,
+    onUpdateRole,
+    onToggleActive,
+    onUpdateProfile,
+}: UsersPageProps) {
     const [showNewUserForm, setShowNewUserForm] = useState(false);
     const [newUser, setNewUser] = useState({
         login: "",
@@ -389,6 +396,24 @@ export function UsersPage({ users, onCreateUser, onUpdateRole, onToggleActive }:
         password: "",
         role: "USER" as "USER" | "MODERATOR",
     });
+    const [editingUser, setEditingUser] = useState<UserRecord | null>(null);
+    const [profileDraft, setProfileDraft] = useState({ login: "", email: "" });
+
+    function openProfileEditor(user: UserRecord) {
+        setEditingUser(user);
+        setProfileDraft({ login: user.login, email: user.email });
+    }
+
+    function saveProfile(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        if (!editingUser) return;
+        onUpdateProfile(
+            editingUser,
+            profileDraft.email.trim(),
+            profileDraft.login.trim(),
+        );
+        setEditingUser(null);
+    }
 
     function addUser(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -484,6 +509,58 @@ export function UsersPage({ users, onCreateUser, onUpdateRole, onToggleActive }:
                     </form>
                 </div>
             )}
+            {editingUser && (
+                <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/50 p-4">
+                    <form
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="edit-profile-title"
+                        onSubmit={saveProfile}
+                        className={`${cardClass} w-full max-w-md space-y-4 p-6 shadow-2xl`}
+                    >
+                        <h2 id="edit-profile-title" className="text-xl font-black">
+                            Edit User Profile
+                        </h2>
+                        <Field label="Login">
+                            <input
+                                required
+                                value={profileDraft.login}
+                                onChange={(event) =>
+                                    setProfileDraft((prev) => ({
+                                        ...prev,
+                                        login: event.target.value,
+                                    }))
+                                }
+                                className={inputClass}
+                            />
+                        </Field>
+                        <Field label="Email">
+                            <input
+                                required
+                                type="email"
+                                value={profileDraft.email}
+                                onChange={(event) =>
+                                    setProfileDraft((prev) => ({
+                                        ...prev,
+                                        email: event.target.value,
+                                    }))
+                                }
+                                className={inputClass}
+                            />
+                        </Field>
+                        <div className="flex justify-end gap-3">
+                            <button
+                                type="button"
+                                onClick={() => setEditingUser(null)}
+                                className={buttonSecondary}
+                            >
+                                Cancel
+                            </button>
+                            <button className={buttonPrimary}>Save Changes</button>
+                        </div>
+                    </form>
+                </div>
+            )}
             <div className={`${cardClass} overflow-hidden`}>
                 <div className="overflow-x-auto">
                     <table className="w-full min-w-[720px] text-left text-sm">
@@ -538,12 +615,21 @@ export function UsersPage({ users, onCreateUser, onUpdateRole, onToggleActive }:
                                     </td>
                                     <td className="px-5 py-4">
                                         {user.role !== "ADMIN" && (
-                                            <button
-                                                onClick={() => onToggleActive(user)}
-                                                className={buttonSecondary}
-                                            >
-                                                {user.active ? "Block" : "Activate"}
-                                            </button>
+                                            <div className="flex flex-wrap gap-2">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => openProfileEditor(user)}
+                                                    className={buttonSecondary}
+                                                >
+                                                    Edit
+                                                </button>
+                                                <button
+                                                    onClick={() => onToggleActive(user)}
+                                                    className={buttonSecondary}
+                                                >
+                                                    {user.active ? "Block" : "Activate"}
+                                                </button>
+                                            </div>
                                         )}
                                     </td>
                                 </tr>

@@ -45,6 +45,7 @@ import {
     rejectVenueRequest,
     setUserActive,
     setUserRole,
+    updateUserProfile,
     submitEventComment,
     submitEventRating,
     updateComment,
@@ -1360,6 +1361,20 @@ function UsersSection({ users, onUsersUpdated, onFlash }: UsersSectionProps) {
         }
     }
 
+    async function changeUserProfile(target: UserRecord, email: string, login: string) {
+        try {
+            await updateUserProfile(target.id, { email, login });
+            onUsersUpdated(await getUsers());
+            onFlash("User profile updated.");
+        } catch (error) {
+            onFlash(
+                `Could not update user profile: ${
+                    error instanceof Error ? error.message : "Request failed."
+                }`,
+            );
+        }
+    }
+
     async function changeUserRole(target: UserRecord, nextRole: "USER" | "MODERATOR") {
         try {
             await setUserRole(target.id, nextRole);
@@ -1393,6 +1408,7 @@ function UsersSection({ users, onUsersUpdated, onFlash }: UsersSectionProps) {
             users={users}
             onCreateUser={createAdminUser}
             onUpdateRole={changeUserRole}
+            onUpdateProfile={changeUserProfile}
             onToggleActive={toggleUserActive}
         />
     );

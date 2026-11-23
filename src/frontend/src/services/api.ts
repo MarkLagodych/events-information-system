@@ -347,6 +347,16 @@ export async function setUserRole(id: string, role: "USER" | "MODERATOR") {
     });
 }
 
+export async function updateUserProfile(
+    id: string,
+    profile: { email?: string; login?: string },
+) {
+    await apiRequest(`/api/users/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(profile),
+    });
+}
+
 export async function setUserActive(id: string, active: boolean) {
     await apiRequest(`/api/users/${id}/active`, {
         method: "PATCH",
