@@ -1,4 +1,6 @@
 import type { BackendCategory, BackendEvent, BackendVenue, EventRecord } from "../types.ts";
+import { categoryPath } from "./category.ts";
+import type { CategoryRecord } from "../types.ts";
 
 export function toEventRecord(
     event: BackendEvent,
@@ -6,9 +8,22 @@ export function toEventRecord(
     venuesById: Map<number, BackendVenue>,
 ): EventRecord {
     const category = categoriesById.get(event.categoryId);
-    const parentCategory = category?.parentId == null
-        ? category
-        : categoriesById.get(category.parentId);
+    const frontendCategoriesById = new Map<number, CategoryRecord>();
+    categoriesById.forEach((item) => {
+        const children = [...categoriesById.values()]
+            .filter((candidate) => candidate.parentId === item.id)
+            .map((candidate) => candidate.id);
+        frontendCategoriesById.set(item.id, {
+            id: item.id,
+            name: item.name,
+            parent: item.parentId,
+            children,
+        });
+    });
+    const frontendCategory = frontendCategoriesById.get(event.categoryId);
+    const categoryName = frontendCategory
+        ? categoryPath(frontendCategory, frontendCategoriesById)
+        : "Uncategorized";
     const venue = venuesById.get(event.venueId);
     const ticketTypes = event.fees.map((fee) => ({
         id: fee.id,
@@ -24,8 +39,9 @@ export function toEventRecord(
     return {
         id: String(event.id),
         title: event.title,
-        category: parentCategory?.name ?? category?.name ?? "Uncategorized",
-        subcategory: category?.parentId == null ? null : category.name,
+        category: categoryName,
+        categoryId: event.categoryId,
+        subcategory: null,
         start: event.startsAt,
         end: event.endsAt,
         venue: venue?.name ?? "Unknown venue",

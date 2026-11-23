@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { formatEventDate } from "../services/eventMapper.ts";
+import { categoryPath } from "../services/category.ts";
 import type {
     CategoryRecord,
     EventCreateData,
@@ -90,14 +91,15 @@ export function EventsPage(
         error: string;
         query: string;
         setQuery: (query: string) => void;
-        category: string;
-        setCategory: (category: string) => void;
+        category: CategoryRecord | null;
+        setCategory: (category: CategoryRecord | null) => void;
         onOpen: (id: string) => void;
         onRegister: (event: EventRecord) => void;
         registeredIds: string[];
         pendingPaymentIds: string[];
     },
 ) {
+    const categoriesById = new Map(categories.map((item) => [item.id, item]));
     return (
         <>
             <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-700 via-emerald-600 to-violet-600 px-6 py-10 text-white shadow-xl sm:px-10 sm:py-14">
@@ -124,12 +126,19 @@ export function EventsPage(
                         placeholder="Search events, seminars, venues..."
                     />
                     <select
-                        value={category}
-                        onChange={(e) => setCategory(e.target.value)}
+                        value={category?.id ?? ""}
+                        onChange={(event) =>
+                            setCategory(
+                                categories.find((item) => item.id === Number(event.target.value)) ?? null,
+                            )}
                         className={inputClass}
                     >
-                        <option>All</option>
-                        {categories.map((item) => <option key={item.name}>{item.name}</option>)}
+                        <option value="">All categories</option>
+                        {categories.map((item) => (
+                            <option key={item.id} value={item.id}>
+                                {categoryPath(item, categoriesById)}
+                            </option>
+                        ))}
                     </select>
                 </div>
             </section>
@@ -150,9 +159,7 @@ export function EventsPage(
                         <div className="flex flex-1 flex-col p-5">
                             <div className="flex items-center justify-between gap-3">
                                 <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
-                                    {event.subcategory
-                                        ? `${event.category} · ${event.subcategory}`
-                                        : event.category}
+                                    {event.category}
                                 </span>
                                 {event.rating && (
                                     <span className="text-sm font-bold text-amber-600">
@@ -267,12 +274,6 @@ export function EventDetail(
                             <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
                                 {event.category}
                             </span>
-                            {event.subcategory &&
-                                (
-                                    <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">
-                                        {event.subcategory}
-                                    </span>
-                                )}
                             <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
                                 {event.status}
                             </span>
@@ -629,8 +630,8 @@ export function CreateEventPage(
 ) {
     type EventFormState = {
         title: string;
-        category: string;
-        subcategory: string;
+        category: CategoryRecord | null;
+        subcategory: CategoryRecord | null;
         start: string;
         end: string;
         venue: string;
@@ -641,8 +642,8 @@ export function CreateEventPage(
     };
     const [form, setForm] = useState<EventFormState>({
         title: "",
-        category: "",
-        subcategory: "",
+        category: null,
+        subcategory: null,
         start: "",
         end: "",
         venue: venues[0]?.name || "",
@@ -658,11 +659,16 @@ export function CreateEventPage(
         address: "",
         description: "",
         parent: "",
+        parentId: null as number | null,
     });
 
     const set = <K extends keyof EventFormState>(key: K, value: EventFormState[K]) =>
         setForm((prev) => ({ ...prev, [key]: value }));
-    const selectedCategory = categories.find((item) => item.name === form.category);
+    const selectedCategory = form.category;
+    const categoriesById = new Map(categories.map((item) => [item.id, item]));
+    const subcategories = selectedCategory
+        ? categories.filter((item) => selectedCategory.children.includes(item.id))
+        : [];
     const updateTicketType = (index: number, key: "name" | "price", value: string) =>
         setForm((prev) => ({
             ...prev,
@@ -684,7 +690,8 @@ export function CreateEventPage(
             name: "",
             address: "",
             description: "",
-            parent: categories[0]?.name || "",
+            parent: categories[0] ? categoryPath(categories[0], categoriesById) : "",
+            parentId: categories[0]?.id ?? null,
         });
     }
 
@@ -735,22 +742,26 @@ export function CreateEventPage(
                         <Field label="Category">
                             <select
                                 required
-                                value={form.category}
+                                value={form.category?.id ?? ""}
                                 onChange={(e) => {
-                                    const nextCategory = categories.find((item) =>
-                                        item.name === e.target.value
-                                    );
+                                    const nextCategory = categories.find(
+                                        (item) => item.id === Number(e.target.value),
+                                    ) ?? null;
                                     setForm((prev) => ({
                                         ...prev,
-                                        category: e.target.value,
-                                        subcategory: nextCategory?.children[0] || "",
+                                        category: nextCategory,
+                                        subcategory: categories.find(
+                                            (item) => nextCategory?.children.includes(item.id),
+                                        ) ?? null,
                                     }));
                                 }}
                                 className={inputClass}
                             >
                                 <option value="">Select a category</option>
                                 {categories.map((item) => (
-                                    <option key={item.name}>{item.name}</option>
+                                    <option key={item.id} value={item.id}>
+                                        {categoryPath(item, categoriesById)}
+                                    </option>
                                 ))}
                             </select>
                         </Field>
@@ -764,16 +775,23 @@ export function CreateEventPage(
                     </div>
                     <Field label="Subcategory">
                         <select
-                            required={Boolean(selectedCategory?.children.length)}
-                            value={form.subcategory}
-                            onChange={(e) => set("subcategory", e.target.value)}
+                            required={subcategories.length > 0}
+                            value={form.subcategory?.id ?? ""}
+                            onChange={(event) => set(
+                                "subcategory",
+                                subcategories.find(
+                                    (item) => item.id === Number(event.target.value),
+                                ) ?? null,
+                            )}
                             className={inputClass}
                         >
-                            {!selectedCategory?.children.length && (
+                            {!subcategories.length && (
                                 <option value="">No subcategories</option>
                             )}
-                            {selectedCategory?.children.map((child) => (
-                                <option key={child}>{child}</option>
+                            {subcategories.map((item) => (
+                                <option key={item.id} value={item.id}>
+                                    {categoryPath(item, categoriesById)}
+                                </option>
                             ))}
                         </select>
                     </Field>
@@ -955,13 +973,25 @@ export function CreateEventPage(
                             <Field label="Parent Category">
                                 <select
                                     required
-                                    value={suggestion.parent}
-                                    onChange={(event) =>
-                                        setSuggestionField("parent", event.target.value)}
+                                    value={suggestion.parentId ?? ""}
+                                    onChange={(event) => {
+                                        const parent = categories.find(
+                                            (item) => item.id === Number(event.target.value),
+                                        );
+                                        setSuggestion((prev) => ({
+                                            ...prev,
+                                            parent: parent
+                                                ? categoryPath(parent, categoriesById)
+                                                : "",
+                                            parentId: parent?.id ?? null,
+                                        }));
+                                    }}
                                     className={inputClass}
                                 >
                                     {categories.map((item) => (
-                                        <option key={item.name}>{item.name}</option>
+                                        <option key={item.id} value={item.id}>
+                                            {categoryPath(item, categoriesById)}
+                                        </option>
                                     ))}
                                 </select>
                             </Field>
@@ -1038,10 +1068,11 @@ export function SuggestPage({
     const [name, setName] = useState("");
     const [address, setAddress] = useState("");
     const [description, setDescription] = useState("");
-    const [parent, setParent] = useState(categories[0]?.name ?? "");
+    const [parent, setParent] = useState<CategoryRecord | null>(categories[0] ?? null);
+    const categoriesById = new Map(categories.map((item) => [item.id, item]));
 
     useEffect(() => {
-        if (!parent && categories.length) setParent(categories[0].name);
+        if (!parent && categories.length) setParent(categories[0]);
     }, [categories, parent]);
 
     function submit(event: FormEvent<HTMLFormElement>) {
@@ -1059,7 +1090,12 @@ export function SuggestPage({
                 : {
                     kind: subcategory ? "subcategory" : "category",
                     name: normalizedName,
-                    ...(subcategory ? { parent } : {}),
+                    ...(subcategory
+                        ? {
+                            parent: parent ? categoryPath(parent, categoriesById) : "",
+                            parentId: parent?.id,
+                        }
+                        : {}),
                 },
         );
         setName("");
@@ -1102,12 +1138,18 @@ export function SuggestPage({
                                 <Field label="Parent Category">
                                     <select
                                         required
-                                        value={parent}
-                                        onChange={(event) => setParent(event.target.value)}
+                                        value={parent?.id ?? ""}
+                                        onChange={(event) => setParent(
+                                            categories.find(
+                                                (item) => item.id === Number(event.target.value),
+                                            ) ?? null,
+                                        )}
                                         className={inputClass}
                                     >
                                         {categories.map((item) => (
-                                            <option key={item.name}>{item.name}</option>
+                                            <option key={item.id} value={item.id}>
+                                                {categoryPath(item, categoriesById)}
+                                            </option>
                                         ))}
                                     </select>
                                 </Field>
@@ -1178,7 +1220,11 @@ export function SuggestPage({
                                                 ? "Venue"
                                                 : "Category"}
                                         </p>
-                                        <h3 className="mt-1 font-black">{request.name}</h3>
+                                        <h3 className="mt-1 font-black">
+                                            {request.parent
+                                                ? `${request.parent} / ${request.name}`
+                                                : request.name}
+                                        </h3>
                                     </div>
                                     <span
                                         className={`rounded-full px-2.5 py-1 text-xs font-bold ${
@@ -1192,11 +1238,6 @@ export function SuggestPage({
                                         {request.status}
                                     </span>
                                 </div>
-                                {request.parent && (
-                                    <p className="mt-1 text-sm text-slate-600">
-                                        Under {request.parent}
-                                    </p>
-                                )}
                                 {request.address && (
                                     <p className="mt-1 text-sm text-slate-600">{request.address}</p>
                                 )}

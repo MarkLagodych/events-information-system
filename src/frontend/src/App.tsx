@@ -53,6 +53,7 @@ import {
     updateEventReview,
 } from "./services/api.ts";
 import { toEventRecord } from "./services/eventMapper.ts";
+import { categoryPath, flattenCategories } from "./services/category.ts";
 
 import type {
     AuthenticatedUser,
@@ -98,22 +99,27 @@ function mapCatalogData(publicData: PublicDataResponse) {
     const venuesById = new Map(
         publicData.venues.map((item) => [item.id, item]),
     );
+    const categoryRecords = publicData.categories.map((item) => ({
+        id: item.id,
+        name: item.name,
+        parent: item.parentId,
+        children: publicData.categories
+            .filter((candidate) => candidate.parentId === item.id)
+            .map((candidate) => candidate.id),
+    }));
+    const categoryRecordsById = new Map(
+        categoryRecords.map((item) => [item.id, item]),
+    );
     const categoryNames = new Map(
-        publicData.categories.map((item) => [item.id, item.name]),
+        categoryRecords.map((item) => [
+            item.id,
+            categoryPath(item, categoryRecordsById),
+        ]),
     );
-
     const categoryIds = Object.fromEntries(
-        publicData.categories.map((item) => [item.name, item.id]),
+        categoryRecords.map((item) => [categoryNames.get(item.id) ?? item.name, item.id]),
     );
-
-    const categories: CategoryRecord[] = publicData.categories
-        .filter((item) => item.parentId == null)
-        .map((parent) => ({
-            name: parent.name,
-            children: publicData.categories
-                .filter((child) => child.parentId === parent.id)
-                .map((child) => child.name),
-        }));
+    const categories = flattenCategories(categoryRecords);
 
     const venues: VenueRecord[] = publicData.venues.map((venue) => ({
         ...venue,
@@ -244,16 +250,14 @@ function resolveDisplayEvents(
 function filterVisibleEvents(
     displayEvents: EventRecord[],
     query: string,
-    category: string,
+    category: CategoryRecord | null,
     canModerate: boolean,
 ): EventRecord[] {
     const normalizedQuery = query.toLowerCase();
     return displayEvents.filter((event) => {
-        const text = `${event.title} ${event.category} ${
-            event.subcategory ?? ""
-        } ${event.venue} ${event.address} ${event.description}`.toLowerCase();
+        const text = `${event.title} ${event.category} ${event.venue} ${event.address} ${event.description}`.toLowerCase();
         const matchesQuery = text.includes(normalizedQuery);
-        const matchesCategory = category === "All" || event.category === category;
+        const matchesCategory = category == null || event.categoryId === category.id;
         const allowedByStatus = event.status === "Approved" || canModerate;
         return matchesQuery && matchesCategory && allowedByStatus;
     });
@@ -953,7 +957,7 @@ function useModerationAndSuggestions({
                 });
             } else {
                 const parentId = suggestion.kind === "subcategory"
-                    ? categoryIds[suggestion.parent ?? ""]
+                    ? suggestion.parentId
                     : null;
                 if (suggestion.kind === "subcategory" && parentId == null) {
                     throw new Error("Choose an existing parent category.");
@@ -1115,7 +1119,7 @@ function CreateEventSection({
     onFlash,
 }: CreateEventSectionProps) {
     async function handleCreate(data: EventCreateData) {
-        const categoryId = categoryIds[data.subcategory] ?? categoryIds[data.category];
+        const categoryId = data.subcategory?.id ?? data.category?.id;
         const venue = venues.find((item) => item.name === data.venue);
         if (!categoryId || !venue) {
             onFlash("Choose an available category and venue.");
@@ -1396,7 +1400,7 @@ interface AppContentProps {
     mySuggestionsError: string;
     myEventRequests: EventRecord[];
     query: string;
-    category: string;
+    category: CategoryRecord | null;
     registeredIds: string[];
     pendingPaymentIds: string[];
     calendarIds: string[];
@@ -1419,7 +1423,7 @@ interface AppContentProps {
     onRefreshModerationData: () => Promise<void>;
     onUsersUpdated: (users: UserRecord[]) => void;
     onQueryChange: (query: string) => void;
-    onCategoryChange: (category: string) => void;
+    onCategoryChange: (category: CategoryRecord | null) => void;
     onFlash: (message: string) => void;
 }
 
@@ -1622,7 +1626,7 @@ function AppContent({
 export function App() {
     const [page, setPage] = useState("events");
     const [query, setQuery] = useState("");
-    const [category, setCategory] = useState("All");
+    const [category, setCategory] = useState<CategoryRecord | null>(null);
     const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
     const [mobileMenu, setMobileMenu] = useState(false);
 

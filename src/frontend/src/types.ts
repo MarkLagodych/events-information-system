@@ -4,6 +4,7 @@ export type SuggestionDraft = {
     address?: string;
     description?: string;
     parent?: string;
+    parentId?: number | null;
 };
 
 export type Suggestion = SuggestionDraft & {
@@ -22,7 +23,7 @@ export type PendingSuggestion = {
 };
 export type CategoryEditor = {
     mode: "add-category" | "add-subcategory";
-    parent: string;
+    parent: number | null;
 };
 
 export type TicketType = { id?: number; name: string; price: string };
@@ -39,6 +40,7 @@ export type EventRecord = {
     id: string;
     title: string;
     category: string;
+    categoryId: number;
     subcategory: string | null;
     start: string;
     end: string;
@@ -59,8 +61,8 @@ export type EventRecord = {
 
 export type EventCreateData = {
     title: string;
-    category: string;
-    subcategory: string;
+    category: CategoryRecord | null;
+    subcategory: CategoryRecord | null;
     start: string;
     end: string;
     venue: string;
@@ -71,7 +73,12 @@ export type EventCreateData = {
     price?: string;
 };
 
-export type CategoryRecord = { name: string; children: string[] };
+export type CategoryRecord = {
+    id: number;
+    name: string;
+    parent: number | null;
+    children: number[];
+};
 export type VenueRecord = {
     id: number;
     name: string;

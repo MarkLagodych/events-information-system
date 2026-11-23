@@ -9,6 +9,7 @@ import type {
     VenueRecord,
 } from "../types.ts";
 import { formatEventDate } from "../services/eventMapper.ts";
+import { categoryPath } from "../services/category.ts";
 import { SectionHeading } from "./EventPages.tsx";
 import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./ui.tsx";
 
@@ -137,12 +138,11 @@ export function ModerationPage({
                                         ? "Subcategory"
                                         : "Category"}
                                 </p>
-                                <h3 className="mt-1 font-black">{suggestion.name}</h3>
-                                {suggestion.parent && (
-                                    <p className="text-sm text-slate-600">
-                                        Under {suggestion.parent}
-                                    </p>
-                                )}
+                                <h3 className="mt-1 font-black">
+                                    {suggestion.parent
+                                        ? `${suggestion.parent} / ${suggestion.name}`
+                                        : suggestion.name}
+                                </h3>
                                 {suggestion.address && (
                                     <p className="text-sm text-slate-600">{suggestion.address}</p>
                                 )}
@@ -236,16 +236,16 @@ export function ModerationPage({
 
 type CategoriesPageProps = {
     categories: CategoryRecord[];
-    categoryIds: Record<string, number>;
     onCreateCategory: (name: string, parentId: number | null) => void;
 };
 
-export function CategoriesPage({ categories, categoryIds, onCreateCategory }: CategoriesPageProps) {
-    const [openCategory, setOpenCategory] = useState<string | null>(null);
+export function CategoriesPage({ categories, onCreateCategory }: CategoriesPageProps) {
+    const [openCategory, setOpenCategory] = useState<number | null>(null);
     const [editor, setEditor] = useState<CategoryEditor | null>(null);
     const [categoryName, setCategoryName] = useState("");
+    const categoriesById = new Map(categories.map((item) => [item.id, item]));
 
-    function openEditor(mode: CategoryEditor["mode"], parent = "") {
+    function openEditor(mode: CategoryEditor["mode"], parent: number | null = null) {
         setEditor({ mode, parent });
         setCategoryName("");
     }
@@ -254,9 +254,7 @@ export function CategoriesPage({ categories, categoryIds, onCreateCategory }: Ca
         event.preventDefault();
         const name = categoryName.trim();
         if (!name || !editor) return;
-        const parentId = editor.mode === "add-subcategory"
-            ? categoryIds[editor.parent] ?? null
-            : null;
+        const parentId = editor.mode === "add-subcategory" ? editor.parent : null;
         if (editor.mode === "add-subcategory" && parentId == null) return;
         onCreateCategory(name, parentId);
         if (editor.mode === "add-subcategory") setOpenCategory(editor.parent);
@@ -277,31 +275,34 @@ export function CategoriesPage({ categories, categoryIds, onCreateCategory }: Ca
             />
             <div className="grid gap-5">
                 {categories.map((category) => (
-                    <section key={category.name} className={`${cardClass} overflow-hidden`}>
+                    <section key={category.id} className={`${cardClass} overflow-hidden`}>
                         <button
                             onClick={() =>
                                 setOpenCategory((prev) =>
-                                    prev === category.name ? null : category.name
+                                    prev === category.id ? null : category.id
                                 )}
-                            aria-expanded={openCategory === category.name}
+                            aria-expanded={openCategory === category.id}
                             className="flex w-full items-center justify-between px-6 py-5 text-left font-black"
                         >
-                            {category.name}
+                            {categoryPath(category, categoriesById)}
                             <span aria-hidden="true">
-                                {openCategory === category.name ? "−" : "+"}
+                                {openCategory === category.id ? "−" : "+"}
                             </span>
                         </button>
-                        {openCategory === category.name && (
+                        {openCategory === category.id && (
                             <div className="border-t border-slate-200 px-6 py-5">
                                 <div className="flex flex-wrap gap-2">
-                                    {category.children.map((child) => (
-                                        <span
-                                            key={child}
-                                            className="rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-semibold text-slate-700"
-                                        >
-                                            {child}
-                                        </span>
-                                    ))}
+                                    {category.children.map((childId) => {
+                                        const child = categoriesById.get(childId);
+                                        return child ? (
+                                            <span
+                                                key={child.id}
+                                                className="rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-semibold text-slate-700"
+                                            >
+                                                {categoryPath(child, categoriesById)}
+                                            </span>
+                                        ) : null;
+                                    })}
                                     {category.children.length === 0 && (
                                         <p className="text-sm text-slate-500">
                                             No subcategories yet.
@@ -310,7 +311,7 @@ export function CategoriesPage({ categories, categoryIds, onCreateCategory }: Ca
                                 </div>
                                 <button
                                     onClick={() =>
-                                        openEditor("add-subcategory", category.name)}
+                                        openEditor("add-subcategory", category.id)}
                                     className={`${buttonSecondary} mt-5`}
                                 >
                                     Add Subcategory
@@ -334,7 +335,11 @@ export function CategoriesPage({ categories, categoryIds, onCreateCategory }: Ca
                         </h2>
                         {editor.mode === "add-subcategory" && (
                             <p className="text-sm text-slate-600">
-                                Parent category: {editor.parent}
+                                Parent category: {editor.parent == null
+                                    ? ""
+                                    : categoriesById.get(editor.parent)
+                                    ? categoryPath(categoriesById.get(editor.parent)!, categoriesById)
+                                    : ""}
                             </p>
                         )}
                         <Field
