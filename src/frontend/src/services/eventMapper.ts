@@ -13,7 +13,7 @@ export function toEventRecord(
     const ticketTypes = event.fees.map((fee) => ({
         id: fee.id,
         name: fee.name,
-        price: fee.price === 0 ? "Free" : `CZK ${fee.price.toLocaleString("en-US")}`,
+        price: `CZK ${fee.price.toLocaleString("en-US")}`,
     }));
 
     return {
@@ -30,7 +30,7 @@ export function toEventRecord(
         ticketTypes,
         price: ticketTypes.length
             ? ticketTypes.map((ticket) => `${ticket.name}: ${ticket.price}`).join(" · ")
-            : "Free",
+            : "Free to register",
         status: event.status.charAt(0) + event.status.slice(1).toLowerCase(),
         organizer: "Organizer",
         description: event.description,

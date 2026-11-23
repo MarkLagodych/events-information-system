@@ -233,7 +233,9 @@ export function RegistrationModal({
                         Register for {event.title}
                     </h2>
                     <p className="mt-1 text-sm text-slate-500">
-                        Choose an admission type to continue.
+                        {event.ticketTypes.length > 0
+                            ? "Choose an admission type to continue."
+                            : "Free to register (no ticket categories)."}
                     </p>
                 </div>
                 {event.ticketTypes.length > 0 && (

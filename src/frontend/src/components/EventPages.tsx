@@ -577,7 +577,7 @@ export function CreateEventPage(
         venue: venues[0]?.name || "",
         address: venues[0]?.address || "",
         capacity: 100 as number | string,
-        ticketTypes: [{ name: "General admission", price: "Free" }],
+        ticketTypes: [],
         description: "",
     });
     const [suggestionType, setSuggestionType] = useState<SuggestionDraft["kind"] | null>(null);
@@ -773,6 +773,11 @@ export function CreateEventPage(
                                 + Add Ticket Type
                             </button>
                         </div>
+                        {form.ticketTypes.length === 0 && (
+                            <p className="text-sm text-slate-500">
+                                Free to register (no ticket categories)
+                            </p>
+                        )}
                         {form.ticketTypes.map((ticket, index) => (
                             <div
                                 key={index}
@@ -797,7 +802,7 @@ export function CreateEventPage(
                                         onChange={(event) =>
                                             updateTicketType(index, "price", event.target.value)}
                                         className={inputClass}
-                                        placeholder="Free or 250 CZK"
+                                        placeholder="250 CZK"
                                     />
                                 </Field>
                                 <button
@@ -811,7 +816,6 @@ export function CreateEventPage(
                                         }))}
                                     className={`${buttonSecondary} sm:col-span-2`}
                                     aria-label={`Remove ticket type ${index + 1}`}
-                                    disabled={form.ticketTypes.length === 1}
                                 >
                                     Remove
                                 </button>

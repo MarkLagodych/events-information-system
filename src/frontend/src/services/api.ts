@@ -147,11 +147,11 @@ export async function cancelEventRegistration(registrationId: number) {
 export async function createEvent(data: EventCreateData, categoryId: number, venueId: number) {
     const fees = data.ticketTypes.map((ticket) => {
         const normalizedPrice = ticket.price.replace(/,/g, "").replace(/^CZK\s*/i, "").trim();
-        const price = normalizedPrice.toLowerCase() === "free" ? 0 : Number(normalizedPrice);
+        const price = Number(normalizedPrice);
         return { name: ticket.name, price };
     });
     if (fees.some((fee) => !Number.isFinite(fee.price) || fee.price < 0)) {
-        throw new Error("Ticket prices must be a non-negative number or Free.");
+        throw new Error("Ticket prices must be a non-negative number.");
     }
 
     await apiRequest("/api/event-requests", {
