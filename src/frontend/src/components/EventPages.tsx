@@ -1186,7 +1186,6 @@ export function CreateEventPage(
                     <div className="md:col-span-2">
                         <Field label="Description">
                             <textarea
-                                required
                                 value={form.description}
                                 onChange={(e) => set("description", e.target.value)}
                                 className={`${inputClass} min-h-32`}
