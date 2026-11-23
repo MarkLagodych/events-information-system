@@ -299,6 +299,15 @@ function useAuthSession(
     const [registrationIds, setRegistrationIds] = useState<Record<string, number>>({});
     const [pendingPaymentIds, setPendingPaymentIds] = useState<string[]>([]);
 
+    function clearAuthState() {
+        clearSavedToken();
+        setUser(null);
+        setRegisteredIds([]);
+        setCalendarIds([]);
+        setRegistrationIds({});
+        setPendingPaymentIds([]);
+    }
+
     const loadMyRegistrations = useCallback(async (token: string) => {
         const [registrations, publicData] = await Promise.all([
             getMyRegistrations(token),
@@ -343,6 +352,9 @@ function useAuthSession(
                         setUser(currentUser);
                         void loadMyRegistrations(savedToken).catch((error: Error) => {
                             if (mounted) {
+                                if (/401|unauthorized/i.test(error.message)) {
+                                    clearAuthState();
+                                }
                                 flash(`Could not load your registrations: ${error.message}`);
                             }
                         });
@@ -382,6 +394,9 @@ function useAuthSession(
             const session = await authenticateWithApi(mode, credentials);
             setUser(session.user);
             void loadMyRegistrations(session.token).catch((error: Error) => {
+                if (/401|unauthorized/i.test(error.message)) {
+                    clearAuthState();
+                }
                 flash(`Could not load your registrations: ${error.message}`);
             });
             onNavigate("events");
@@ -724,6 +739,9 @@ function useEventRegistration({
         }
         if (pendingPaymentIds.includes(event.id)) {
             return flash("Payment pending. You can register after the administrator confirms it.");
+        }
+        if (new Date(event.start).getTime() <= Date.now()) {
+            return flash("Registration is closed for this event.");
         }
         if (event.capacity != null && event.attendees >= event.capacity) {
             return flash("This event has reached its capacity.");
@@ -1614,6 +1632,7 @@ function AppContent({
             onRegister={onRegisterForEvent}
             registeredIds={registeredIds}
             pendingPaymentIds={pendingPaymentIds}
+            currentTime={currentTime}
         />
     );
 }

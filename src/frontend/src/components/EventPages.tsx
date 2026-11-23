@@ -84,6 +84,7 @@ export function EventsPage(
         onRegister,
         registeredIds,
         pendingPaymentIds,
+        currentTime,
     }: {
         events: EventRecord[];
         categories: CategoryRecord[];
@@ -97,6 +98,7 @@ export function EventsPage(
         onRegister: (event: EventRecord) => void;
         registeredIds: string[];
         pendingPaymentIds: string[];
+        currentTime: number;
     },
 ) {
     const categoriesById = new Map(categories.map((item) => [item.id, item]));
@@ -185,7 +187,8 @@ export function EventsPage(
                             <div className="mt-auto flex items-center justify-between gap-3 pt-5">
                                 <strong className="text-sm text-slate-900">{event.price}</strong>
                                 <button
-                                    disabled={pendingPaymentIds.includes(event.id) ||
+                                    disabled={new Date(event.start).getTime() <= currentTime ||
+                                        pendingPaymentIds.includes(event.id) ||
                                         (!registeredIds.includes(event.id) &&
                                         event.capacity != null &&
                                         event.attendees >= event.capacity)}
@@ -196,6 +199,8 @@ export function EventsPage(
                                         ? "Unregister"
                                         : pendingPaymentIds.includes(event.id)
                                         ? "Payment pending"
+                                        : new Date(event.start).getTime() <= currentTime
+                                        ? "Registration closed"
                                         : event.capacity != null &&
                                                 event.attendees >= event.capacity
                                         ? "Sold Out"
@@ -319,13 +324,19 @@ export function EventDetail(
                     <div className={`${cardClass} space-y-3 p-6`}>
                         <button
                             onClick={onRegister}
-                            disabled={paymentPending || (!registered && eventFull)}
+                            disabled={
+                                paymentPending ||
+                                new Date(event.start).getTime() <= currentTime ||
+                                (!registered && eventFull)
+                            }
                             className={`${buttonPrimary} w-full`}
                         >
                             {registered
                                 ? "Unregister"
                                 : paymentPending
                                 ? "Payment pending"
+                                : new Date(event.start).getTime() <= currentTime
+                                ? "Registration closed"
                                 : eventFull
                                 ? "Sold Out"
                                 : "Register for event"}

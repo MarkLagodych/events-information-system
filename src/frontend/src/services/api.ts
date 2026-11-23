@@ -44,7 +44,9 @@ export async function apiRequest<T>(
             clearSavedToken();
         }
         throw new Error(
-            payload?.error?.message ?? `Request failed with status ${response.status}.`,
+            payload?.error?.message
+                ? `${response.status}: ${payload.error.message}`
+                : `Request failed with status ${response.status}.`,
         );
     }
     if (!payload) {
