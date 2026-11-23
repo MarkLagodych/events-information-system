@@ -166,7 +166,7 @@ export function AppHeader({
                             <MobileNav onClick={() => onNavigate("users")}>Users</MobileNav>
                         )}
                         {isAdmin && (
-                        <MobileNav onClick={() => onNavigate("payments")}>Payments</MobileNav>
+                            <MobileNav onClick={() => onNavigate("payments")}>Payments</MobileNav>
                         )}
                         {user
                             ? (
@@ -188,7 +188,8 @@ export function AppHeader({
                                         Sign in
                                     </button>
                                     <button
-                                        onClick={() => onNavigate("register")}
+                                        onClick={() =>
+                                            onNavigate("register")}
                                         className={buttonPrimary}
                                     >
                                         Register

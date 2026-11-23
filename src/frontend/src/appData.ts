@@ -25,11 +25,7 @@ import {
     updateEventReview,
 } from "./services/api.ts";
 import { toEventRecord } from "./services/eventMapper.ts";
-import {
-    categoryAndDescendantIds,
-    categoryPath,
-    flattenCategories,
-} from "./services/category.ts";
+import { categoryAndDescendantIds, categoryPath, flattenCategories } from "./services/category.ts";
 
 import type {
     AuthenticatedUser,
@@ -237,8 +233,8 @@ export function filterVisibleEvents(
             `${event.title} ${event.category} ${event.venue} ${event.address} ${event.description}`
                 .toLowerCase();
         const matchesQuery = text.includes(normalizedQuery);
-        const matchesCategory = matchingCategoryIds == null
-            || matchingCategoryIds.has(event.categoryId);
+        const matchesCategory = matchingCategoryIds == null ||
+            matchingCategoryIds.has(event.categoryId);
         const allowedByStatus = event.status === "Approved" || canModerate;
         return matchesQuery && matchesCategory && allowedByStatus;
     });
@@ -1001,4 +997,3 @@ export function useModerationAndSuggestions({
 interface NoticeBannerProps {
     notice: string;
 }
-

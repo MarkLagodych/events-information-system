@@ -4,8 +4,8 @@
         "indentWidth": 4
     },
     "lint": {
-    "rules": {
-      "exclude": ["jsx-button-has-type", "no-window", "no-window-prefix"]
+        "rules": {
+            "exclude": ["jsx-button-has-type", "no-window", "no-window-prefix"]
+        }
     }
-  }
 }

@@ -1,10 +1,7 @@
 import type { ReactNode } from "react";
 import { formatEventDate } from "../services/eventMapper.ts";
 import { categoryPath } from "../services/category.ts";
-import type {
-    CategoryRecord,
-    EventRecord,
-} from "../types.ts";
+import type { CategoryRecord, EventRecord } from "../types.ts";
 import { buttonPrimary, cardClass, inputClass } from "./ui.tsx";
 
 export function NavButton(
@@ -128,7 +125,8 @@ export function EventsPage(
                         value={category?.id ?? ""}
                         onChange={(event) =>
                             setCategory(
-                                categories.find((item) => item.id === Number(event.target.value)) ?? null,
+                                categories.find((item) => item.id === Number(event.target.value)) ??
+                                    null,
                             )}
                         className={inputClass}
                     >
@@ -145,7 +143,9 @@ export function EventsPage(
             <div className="mt-10 flex items-end justify-between gap-4">
                 <div>
                     <h2 className="text-2xl font-black">Upcoming Events</h2>
-                    <p className="mt-1 text-sm text-slate-500">{upcomingEvents.length} events found</p>
+                    <p className="mt-1 text-sm text-slate-500">
+                        {upcomingEvents.length} events found
+                    </p>
                 </div>
             </div>
 
@@ -187,8 +187,8 @@ export function EventsPage(
                                     disabled={new Date(event.start).getTime() <= currentTime ||
                                         pendingPaymentIds.includes(event.id) ||
                                         (!registeredIds.includes(event.id) &&
-                                        event.capacity != null &&
-                                        event.attendees >= event.capacity)}
+                                            event.capacity != null &&
+                                            event.attendees >= event.capacity)}
                                     onClick={() => onRegister(event)}
                                     className={buttonPrimary}
                                 >
@@ -224,4 +224,3 @@ export function EventsPage(
         </>
     );
 }
-

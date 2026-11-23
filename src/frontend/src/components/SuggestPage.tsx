@@ -94,11 +94,13 @@ export function SuggestPage({
                                     <select
                                         required
                                         value={parent?.id ?? ""}
-                                        onChange={(event) => setParent(
-                                            categories.find(
-                                                (item) => item.id === Number(event.target.value),
-                                            ) ?? null,
-                                        )}
+                                        onChange={(event) =>
+                                            setParent(
+                                                categories.find(
+                                                    (item) =>
+                                                        item.id === Number(event.target.value),
+                                                ) ?? null,
+                                            )}
                                         className={inputClass}
                                     >
                                         {categories.map((item) => (
@@ -221,4 +223,3 @@ export function SuggestPage({
         </>
     );
 }
-

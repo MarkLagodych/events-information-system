@@ -75,13 +75,14 @@ export function App() {
     );
     const selectedEvent = displayEvents.find((event) => event.id === selectedEventId);
     const visibleEvents = useMemo(
-        () => filterVisibleEvents(
-            displayEvents,
-            query,
-            category,
-            catalog.categories,
-            auth.canModerate,
-        ),
+        () =>
+            filterVisibleEvents(
+                displayEvents,
+                query,
+                category,
+                catalog.categories,
+                auth.canModerate,
+            ),
         [displayEvents, query, category, catalog.categories, auth.canModerate],
     );
 

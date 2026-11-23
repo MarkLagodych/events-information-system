@@ -283,7 +283,11 @@ export function CreateEventPage(
                                             aria-label={`Ticket type ${index + 1} price`}
                                             value={ticket.price}
                                             onChange={(event) =>
-                                                updateTicketType(index, "price", event.target.value)}
+                                                updateTicketType(
+                                                    index,
+                                                    "price",
+                                                    event.target.value,
+                                                )}
                                             className={inputClass}
                                             placeholder="250"
                                         />
@@ -437,4 +441,3 @@ export function CreateEventPage(
         </>
     );
 }
-

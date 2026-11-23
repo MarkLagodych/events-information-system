@@ -125,9 +125,7 @@ export function MyEventsPage(
             advancePaymentRequired: editForm.advancePaymentRequired,
             ticketTypes: fees.map((fee) => ({
                 name: fee.name,
-                price: fee.price === 0
-                    ? "Free"
-                    : `${fee.price.toLocaleString("en-US")} €`,
+                price: fee.price === 0 ? "Free" : `${fee.price.toLocaleString("en-US")} €`,
             })),
             description: editForm.description,
         });
@@ -264,8 +262,10 @@ export function MyEventsPage(
                                     required
                                     value={editForm.title}
                                     onChange={(event) =>
-                                        setEditForm((prev) => ({ ...prev, title: event.target.value }))
-                                    }
+                                        setEditForm((prev) => ({
+                                            ...prev,
+                                            title: event.target.value,
+                                        }))}
                                     className={inputClass}
                                 />
                             </Field>
@@ -277,13 +277,15 @@ export function MyEventsPage(
                                         setEditForm((prev) => ({
                                             ...prev,
                                             categoryId: Number(event.target.value),
-                                        }))
-                                    }
+                                        }))}
                                     className={inputClass}
                                 >
                                     {categories.map((category) => (
                                         <option key={category.id} value={category.id}>
-                                            {categoryPath(category, new Map(categories.map((item) => [item.id, item])))}
+                                            {categoryPath(
+                                                category,
+                                                new Map(categories.map((item) => [item.id, item])),
+                                            )}
                                         </option>
                                     ))}
                                 </select>
@@ -294,8 +296,10 @@ export function MyEventsPage(
                                     type="datetime-local"
                                     value={editForm.start}
                                     onChange={(event) =>
-                                        setEditForm((prev) => ({ ...prev, start: event.target.value }))
-                                    }
+                                        setEditForm((prev) => ({
+                                            ...prev,
+                                            start: event.target.value,
+                                        }))}
                                     className={inputClass}
                                 />
                             </Field>
@@ -305,8 +309,10 @@ export function MyEventsPage(
                                     type="datetime-local"
                                     value={editForm.end}
                                     onChange={(event) =>
-                                        setEditForm((prev) => ({ ...prev, end: event.target.value }))
-                                    }
+                                        setEditForm((prev) => ({
+                                            ...prev,
+                                            end: event.target.value,
+                                        }))}
                                     className={inputClass}
                                 />
                             </Field>
@@ -318,12 +324,15 @@ export function MyEventsPage(
                                         setEditForm((prev) => ({
                                             ...prev,
                                             venueId: Number(event.target.value),
-                                        }))
-                                    }
+                                        }))}
                                     className={inputClass}
                                 >
-                                    {venues.filter((venue) => venue.status === "Approved").map((venue) => (
-                                        <option key={venue.id} value={venue.id}>{venue.name}</option>
+                                    {venues.filter((venue) => venue.status === "Approved").map((
+                                        venue,
+                                    ) => (
+                                        <option key={venue.id} value={venue.id}>
+                                            {venue.name}
+                                        </option>
                                     ))}
                                 </select>
                             </Field>
@@ -333,8 +342,10 @@ export function MyEventsPage(
                                     min="1"
                                     value={editForm.capacity}
                                     onChange={(event) =>
-                                        setEditForm((prev) => ({ ...prev, capacity: event.target.value }))
-                                    }
+                                        setEditForm((prev) => ({
+                                            ...prev,
+                                            capacity: event.target.value,
+                                        }))}
                                     className={inputClass}
                                     placeholder="Leave empty for unlimited"
                                 />
@@ -347,8 +358,7 @@ export function MyEventsPage(
                                         setEditForm((prev) => ({
                                             ...prev,
                                             advancePaymentRequired: event.target.checked,
-                                        }))
-                                    }
+                                        }))}
                                 />
                                 <span className="text-sm font-bold text-slate-700">
                                     Require advance payment
@@ -359,13 +369,15 @@ export function MyEventsPage(
                                     Ticket Categories and Prices
                                 </span>
                                 {editForm.ticketTypes.map((ticket, index) => (
-                                    <div key={index} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
+                                    <div
+                                        key={index}
+                                        className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]"
+                                    >
                                         <input
                                             required
                                             value={ticket.name}
                                             onChange={(event) =>
-                                                updateEditTicket(index, "name", event.target.value)
-                                            }
+                                                updateEditTicket(index, "name", event.target.value)}
                                             className={inputClass}
                                             aria-label={`Ticket ${index + 1} name`}
                                         />
@@ -379,8 +391,11 @@ export function MyEventsPage(
                                                     ? "0"
                                                     : ticket.price.replace(/[^0-9.,]/g, "")}
                                                 onChange={(event) =>
-                                                    updateEditTicket(index, "price", event.target.value)
-                                                }
+                                                    updateEditTicket(
+                                                        index,
+                                                        "price",
+                                                        event.target.value,
+                                                    )}
                                                 className={inputClass}
                                             />
                                             <span className="font-bold">€</span>
@@ -390,9 +405,10 @@ export function MyEventsPage(
                                             onClick={() =>
                                                 setEditForm((prev) => ({
                                                     ...prev,
-                                                    ticketTypes: prev.ticketTypes.filter((_, i) => i !== index),
-                                                }))
-                                            }
+                                                    ticketTypes: prev.ticketTypes.filter((_, i) =>
+                                                        i !== index
+                                                    ),
+                                                }))}
                                             className={buttonSecondary}
                                         >
                                             Remove
@@ -404,9 +420,11 @@ export function MyEventsPage(
                                     onClick={() =>
                                         setEditForm((prev) => ({
                                             ...prev,
-                                            ticketTypes: [...prev.ticketTypes, { name: "", price: "0" }],
-                                        }))
-                                    }
+                                            ticketTypes: [...prev.ticketTypes, {
+                                                name: "",
+                                                price: "0",
+                                            }],
+                                        }))}
                                     className={buttonSecondary}
                                 >
                                     + Add Ticket Type
@@ -415,14 +433,12 @@ export function MyEventsPage(
                             <div className="md:col-span-2">
                                 <Field label="Description">
                                     <textarea
-                                        required
                                         value={editForm.description}
                                         onChange={(event) =>
                                             setEditForm((prev) => ({
                                                 ...prev,
                                                 description: event.target.value,
-                                            }))
-                                        }
+                                            }))}
                                         className={`${inputClass} min-h-28`}
                                     />
                                 </Field>
@@ -446,4 +462,3 @@ export function MyEventsPage(
         </>
     );
 }
-

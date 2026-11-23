@@ -102,17 +102,17 @@ export function EventDetail(
                         <p className="mt-2 text-sm text-slate-500">
                             {event.capacity == null
                                 ? `${event.attendees} registered · Unlimited capacity`
-                                : `${Math.max(0, event.capacity - event.attendees)} spots available`}
+                                : `${
+                                    Math.max(0, event.capacity - event.attendees)
+                                } spots available`}
                         </p>
                     </div>
                     <div className={`${cardClass} space-y-3 p-6`}>
                         <button
                             onClick={onRegister}
-                            disabled={
-                                paymentPending ||
+                            disabled={paymentPending ||
                                 new Date(event.start).getTime() <= currentTime ||
-                                (!registered && eventFull)
-                            }
+                                (!registered && eventFull)}
                             className={`${buttonPrimary} w-full`}
                         >
                             {registered
@@ -190,24 +190,27 @@ export function EventDetail(
                                             {review.comment}
                                         </p>
                                     )}
-                                    {review.authorId === currentUserId && review.reviewId != null && (
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                const value = window.prompt(
-                                                    "Edit rating (1-5)",
-                                                    String(review.rating ?? 5),
-                                                );
-                                                const rating = Number(value);
-                                                if (value != null && rating >= 1 && rating <= 5) {
-                                                    onEditReview(review.reviewId!, rating);
-                                                }
-                                            }}
-                                            className={`${buttonSecondary} mt-3`}
-                                        >
-                                            Edit Rating
-                                        </button>
-                                    )}
+                                    {review.authorId === currentUserId && review.reviewId != null &&
+                                        (
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    const value = window.prompt(
+                                                        "Edit rating (1-5)",
+                                                        String(review.rating ?? 5),
+                                                    );
+                                                    const rating = Number(value);
+                                                    if (
+                                                        value != null && rating >= 1 && rating <= 5
+                                                    ) {
+                                                        onEditReview(review.reviewId!, rating);
+                                                    }
+                                                }}
+                                                className={`${buttonSecondary} mt-3`}
+                                            >
+                                                Edit Rating
+                                            </button>
+                                        )}
                                     {(canModerate || review.authorId === currentUserId) &&
                                         review.commentId != null && (
                                         <div className="mt-3 flex gap-2">
@@ -220,7 +223,10 @@ export function EventDetail(
                                                             review.comment,
                                                         );
                                                         if (body != null && body.trim()) {
-                                                            onEditComment(review.commentId!, body.trim());
+                                                            onEditComment(
+                                                                review.commentId!,
+                                                                body.trim(),
+                                                            );
                                                         }
                                                     }}
                                                     className={buttonSecondary}
@@ -229,7 +235,8 @@ export function EventDetail(
                                                 </button>
                                             )}
                                             <button
-                                                onClick={() => onRemoveReview(review.id)}
+                                                onClick={() =>
+                                                    onRemoveReview(review.id)}
                                                 className={buttonSecondary}
                                             >
                                                 Remove Comment
@@ -248,4 +255,3 @@ export function EventDetail(
         </div>
     );
 }
-
