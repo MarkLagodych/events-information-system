@@ -238,9 +238,9 @@ export function EventDetail(
     const [reviewComment, setReviewComment] = useState("");
     const eventEnded = currentTime > 0 && new Date(event.end).getTime() < currentTime;
     const eventFull = event.capacity != null && event.attendees >= event.capacity;
-    const fill = event.capacity
+    const fill = event.capacity != null && event.capacity > 0
         ? Math.min(100, Math.round(event.attendees / event.capacity * 100))
-        : 30;
+        : 0;
     return (
         <div>
             <button
@@ -286,19 +286,22 @@ export function EventDetail(
                             Capacity
                         </p>
                         <p className="mt-2 text-3xl font-black">
-                            {event.attendees}
-                            {event.capacity ? ` / ${event.capacity}` : ""}
+                            {event.capacity == null
+                                ? "Unlimited"
+                                : `${event.attendees} / ${event.capacity}`}
                         </p>
-                        <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-100">
-                            <div
-                                className="h-full rounded-full bg-emerald-600"
-                                style={{ width: `${fill}%` }}
-                            />
-                        </div>
+                        {event.capacity != null && (
+                            <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-100">
+                                <div
+                                    className="h-full rounded-full bg-emerald-600"
+                                    style={{ width: `${fill}%` }}
+                                />
+                            </div>
+                        )}
                         <p className="mt-2 text-sm text-slate-500">
-                            {event.capacity
-                                ? `${Math.max(0, event.capacity - event.attendees)} spots available`
-                                : "Unlimited capacity"}
+                            {event.capacity == null
+                                ? `${event.attendees} registered · Unlimited capacity`
+                                : `${Math.max(0, event.capacity - event.attendees)} spots available`}
                         </p>
                     </div>
                     <div className={`${cardClass} space-y-3 p-6`}>
