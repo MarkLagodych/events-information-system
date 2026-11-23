@@ -91,6 +91,14 @@ export function AppHeader({
                             Users
                         </NavButton>
                     )}
+                    {isAdmin && (
+                        <NavButton
+                            active={page === "payments"}
+                            onClick={() => onNavigate("payments")}
+                        >
+                            Payments
+                        </NavButton>
+                    )}
                 </nav>
 
                 <div className="hidden items-center gap-2 md:flex">
@@ -156,6 +164,9 @@ export function AppHeader({
                         )}
                         {isAdmin && (
                             <MobileNav onClick={() => onNavigate("users")}>Users</MobileNav>
+                        )}
+                        {isAdmin && (
+                        <MobileNav onClick={() => onNavigate("payments")}>Payments</MobileNav>
                         )}
                         {user
                             ? (

@@ -120,6 +120,19 @@ export async function getEventRegistrations(eventId: string) {
     return response.data?.details ?? [];
 }
 
+export async function getAllEventRegistrations() {
+    const response = await apiRequest<BackendEventRegistration[]>(
+        "/api/event-registrations?mine=false",
+    );
+    return response.data?.details ?? [];
+}
+
+export async function confirmEventRegistrationPayment(registrationId: number) {
+    await apiRequest(`/api/event-registrations/${registrationId}`, {
+        method: "PATCH",
+    });
+}
+
 export async function getEventRegistrationCount(eventId: string) {
     const response = await apiRequest<BackendEventRegistrationCount>(
         `/api/events/${eventId}/registrations/count`,

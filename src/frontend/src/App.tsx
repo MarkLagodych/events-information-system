@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AuthPage } from "./components/AuthPage.tsx";
 import { ModerationPage, UsersPage } from "./components/AdminPages.tsx";
+import { PaymentPage } from "./components/PaymentPage.tsx";
 import {
     CalendarPage,
     CreateEventPage,
@@ -23,6 +24,8 @@ import {
     createUser as createUserRequest,
     createVenueRequest,
     deleteComment,
+    confirmEventRegistrationPayment,
+    getAllEventRegistrations,
     getCurrentUser,
     getEventFeedback,
     getEventRegistrationCount,
@@ -48,6 +51,7 @@ import { toEventRecord } from "./services/eventMapper.ts";
 
 import type {
     AuthenticatedUser,
+    BackendEventRegistration,
     CategoryRecord,
     EventCreateData,
     EventRecord,
@@ -1149,6 +1153,54 @@ function ModerationSection({
     );
 }
 
+interface PaymentsSectionProps {
+    events: EventRecord[];
+    onFlash: (message: string) => void;
+}
+
+function PaymentsSection({ events, onFlash }: PaymentsSectionProps) {
+    const [registrations, setRegistrations] = useState<BackendEventRegistration[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    const refreshPayments = useCallback(async () => {
+        setLoading(true);
+        try {
+            setRegistrations(await getAllEventRegistrations());
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        refreshPayments().catch((error: Error) => {
+            onFlash(`Could not load payments: ${error.message}`);
+        });
+    }, [refreshPayments, onFlash]);
+
+    async function confirmPayment(registrationId: number) {
+        try {
+            await confirmEventRegistrationPayment(registrationId);
+            await refreshPayments();
+            onFlash("Payment confirmed.");
+        } catch (error) {
+            onFlash(
+                `Could not confirm payment: ${
+                    error instanceof Error ? error.message : "Request failed."
+                }`,
+            );
+        }
+    }
+
+    return (
+        <PaymentPage
+            registrations={registrations}
+            loading={loading}
+            events={events}
+            onConfirmPayment={(registrationId) => void confirmPayment(registrationId)}
+        />
+    );
+}
+
 interface UsersSectionProps {
     users: UserRecord[];
     onUsersUpdated: (users: UserRecord[]) => void;
@@ -1218,6 +1270,7 @@ interface AppContentProps {
     user: AuthenticatedUser | null;
     isRegistered: boolean;
     canModerate: boolean;
+    isAdmin: boolean;
     authBusy: boolean;
     authError: string;
     events: EventRecord[];
@@ -1264,6 +1317,7 @@ function AppContent({
     user,
     isRegistered,
     canModerate,
+    isAdmin,
     authBusy,
     authError,
     events,
@@ -1385,6 +1439,10 @@ function AppContent({
                 onFlash={onFlash}
             />
         );
+    }
+
+    if (page === "payments" && isAdmin) {
+        return <PaymentsSection events={events} onFlash={onFlash} />;
     }
 
     if (page === "users") {
@@ -1510,6 +1568,7 @@ export function App() {
                     user={auth.user}
                     isRegistered={auth.isRegistered}
                     canModerate={auth.canModerate}
+                    isAdmin={auth.isAdmin}
                     authBusy={auth.authBusy}
                     authError={auth.authError}
                     events={catalog.events}
