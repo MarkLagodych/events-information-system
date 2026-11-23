@@ -183,7 +183,7 @@ public class UserService {
     private void adminCountConventionCheck(UserRole newRole) {
         if (newRole.equals(UserRole.ADMIN)) {
             throw new IllegalFieldValueException(
-                "Only one admin can exists."
+                "Only one admin can exist."
             );
         }
     }
