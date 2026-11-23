@@ -27,12 +27,12 @@ export function toEventRecord(
     const ticketTypes = event.fees.map((fee) => ({
         id: fee.id,
         name: fee.name,
-        price: fee.price === 0
-            ? "Free"
-            : `${fee.price.toLocaleString("en-US", {
+        price: fee.price === 0 ? "Free" : `${
+            fee.price.toLocaleString("en-US", {
                 minimumFractionDigits: Number.isInteger(fee.price) ? 0 : 2,
                 maximumFractionDigits: 2,
-            })} €`,
+            })
+        } €`,
     }));
 
     return {

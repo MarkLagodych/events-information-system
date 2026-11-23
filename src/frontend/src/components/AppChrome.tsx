@@ -1,5 +1,5 @@
 import type { AuthenticatedUser, EventRecord } from "../types.ts";
-import { MobileNav, NavButton } from "./EventPages.tsx";
+import { MobileNav, NavButton } from "./EventBrowsePages.tsx";
 import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./ui.tsx";
 
 type AppHeaderProps = {
@@ -166,7 +166,7 @@ export function AppHeader({
                             <MobileNav onClick={() => onNavigate("users")}>Users</MobileNav>
                         )}
                         {isAdmin && (
-                        <MobileNav onClick={() => onNavigate("payments")}>Payments</MobileNav>
+                            <MobileNav onClick={() => onNavigate("payments")}>Payments</MobileNav>
                         )}
                         {user
                             ? (
@@ -188,7 +188,8 @@ export function AppHeader({
                                         Sign in
                                     </button>
                                     <button
-                                        onClick={() => onNavigate("register")}
+                                        onClick={() =>
+                                            onNavigate("register")}
                                         className={buttonPrimary}
                                     >
                                         Register

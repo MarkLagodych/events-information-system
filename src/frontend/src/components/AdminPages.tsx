@@ -10,7 +10,7 @@ import type {
 } from "../types.ts";
 import { formatEventDate } from "../services/eventMapper.ts";
 import { categoryPath } from "../services/category.ts";
-import { SectionHeading } from "./EventPages.tsx";
+import { SectionHeading } from "./EventBrowsePages.tsx";
 import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./ui.tsx";
 
 type ModerationPageProps = {
@@ -299,14 +299,16 @@ export function CategoriesPage({ categories, onCreateCategory }: CategoriesPageP
                                 <div className="flex flex-wrap gap-2">
                                     {category.children.map((childId) => {
                                         const child = categoriesById.get(childId);
-                                        return child ? (
-                                            <span
-                                                key={child.id}
-                                                className="rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-semibold text-slate-700"
-                                            >
-                                                {categoryPath(child, categoriesById)}
-                                            </span>
-                                        ) : null;
+                                        return child
+                                            ? (
+                                                <span
+                                                    key={child.id}
+                                                    className="rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-semibold text-slate-700"
+                                                >
+                                                    {categoryPath(child, categoriesById)}
+                                                </span>
+                                            )
+                                            : null;
                                     })}
                                     {category.children.length === 0 && (
                                         <p className="text-sm text-slate-500">
@@ -315,8 +317,7 @@ export function CategoriesPage({ categories, onCreateCategory }: CategoriesPageP
                                     )}
                                 </div>
                                 <button
-                                    onClick={() =>
-                                        openEditor("add-subcategory", category.id)}
+                                    onClick={() => openEditor("add-subcategory", category.id)}
                                     className={`${buttonSecondary} mt-5`}
                                 >
                                     Add Subcategory
@@ -340,10 +341,12 @@ export function CategoriesPage({ categories, onCreateCategory }: CategoriesPageP
                         </h2>
                         {editor.mode === "add-subcategory" && (
                             <p className="text-sm text-slate-600">
-                                Parent category: {editor.parent == null
-                                    ? ""
-                                    : categoriesById.get(editor.parent)
-                                    ? categoryPath(categoriesById.get(editor.parent)!, categoriesById)
+                                Parent category:{" "}
+                                {editor.parent == null ? "" : categoriesById.get(editor.parent)
+                                    ? categoryPath(
+                                        categoriesById.get(editor.parent)!,
+                                        categoriesById,
+                                    )
                                     : ""}
                             </p>
                         )}
@@ -534,8 +537,7 @@ export function UsersPage({
                                     setProfileDraft((prev) => ({
                                         ...prev,
                                         login: event.target.value,
-                                    }))
-                                }
+                                    }))}
                                 className={inputClass}
                             />
                         </Field>
@@ -548,8 +550,7 @@ export function UsersPage({
                                     setProfileDraft((prev) => ({
                                         ...prev,
                                         email: event.target.value,
-                                    }))
-                                }
+                                    }))}
                                 className={inputClass}
                             />
                         </Field>
