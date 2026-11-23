@@ -77,6 +77,8 @@ export function AuthPage({ mode, busy, error, onModeChange, onSubmit }: AuthPage
                     <input
                         required
                         type="password"
+                        minLength={8}
+                        maxLength={72}
                         autoComplete={registering ? "new-password" : "current-password"}
                         value={password}
                         onChange={(event) => setPassword(event.target.value)}
