@@ -82,6 +82,7 @@ export function EventsPage(
         onOpen,
         onRegister,
         registeredIds,
+        pendingPaymentIds,
     }: {
         events: EventRecord[];
         categories: CategoryRecord[];
@@ -94,6 +95,7 @@ export function EventsPage(
         onOpen: (id: string) => void;
         onRegister: (event: EventRecord) => void;
         registeredIds: string[];
+        pendingPaymentIds: string[];
     },
 ) {
     return (
@@ -176,14 +178,17 @@ export function EventsPage(
                             <div className="mt-auto flex items-center justify-between gap-3 pt-5">
                                 <strong className="text-sm text-slate-900">{event.price}</strong>
                                 <button
-                                    disabled={!registeredIds.includes(event.id) &&
+                                    disabled={pendingPaymentIds.includes(event.id) ||
+                                        (!registeredIds.includes(event.id) &&
                                         event.capacity != null &&
-                                        event.attendees >= event.capacity}
+                                        event.attendees >= event.capacity)}
                                     onClick={() => onRegister(event)}
                                     className={buttonPrimary}
                                 >
                                     {registeredIds.includes(event.id)
                                         ? "Unregister"
+                                        : pendingPaymentIds.includes(event.id)
+                                        ? "Payment pending"
                                         : event.capacity != null &&
                                                 event.attendees >= event.capacity
                                         ? "Sold Out"
@@ -215,6 +220,7 @@ export function EventDetail(
     {
         event,
         registered,
+        paymentPending,
         onBack,
         onRegister,
         canModerate,
@@ -225,6 +231,7 @@ export function EventDetail(
     }: {
         event: EventRecord;
         registered: boolean;
+        paymentPending: boolean;
         onBack: () => void;
         onRegister: () => void;
         canModerate: boolean;
@@ -307,11 +314,13 @@ export function EventDetail(
                     <div className={`${cardClass} space-y-3 p-6`}>
                         <button
                             onClick={onRegister}
-                            disabled={!registered && eventFull}
+                            disabled={paymentPending || (!registered && eventFull)}
                             className={`${buttonPrimary} w-full`}
                         >
                             {registered
                                 ? "Unregister"
+                                : paymentPending
+                                ? "Payment pending"
                                 : eventFull
                                 ? "Sold Out"
                                 : "Register for event"}

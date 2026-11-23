@@ -287,10 +287,30 @@ function useAuthSession(
     const [registeredIds, setRegisteredIds] = useState<string[]>([]);
     const [calendarIds, setCalendarIds] = useState<string[]>([]);
     const [registrationIds, setRegistrationIds] = useState<Record<string, number>>({});
+    const [pendingPaymentIds, setPendingPaymentIds] = useState<string[]>([]);
 
     const loadMyRegistrations = useCallback(async (token: string) => {
-        const registrations = await getMyRegistrations(token);
-        const ids = registrations.map((registration) => registration.eventId);
+        const [registrations, publicData] = await Promise.all([
+            getMyRegistrations(token),
+            loadPublicData(),
+        ]);
+        const paidEventFeeIds = new Set(
+            publicData.events.flatMap((event) =>
+                event.fees
+                    .filter((fee) => fee.price > 0)
+                    .map((fee) => fee.id)
+            )
+        );
+        const pendingIds = registrations
+            .filter((registration) =>
+                registration.eventFeeId != null &&
+                registration.paymentConfirmedAt == null &&
+                paidEventFeeIds.has(registration.eventFeeId)
+            )
+            .map((registration) => registration.eventId);
+        const ids = registrations
+            .filter((registration) => !pendingIds.includes(registration.eventId))
+            .map((registration) => registration.eventId);
         const idsByEvent = Object.fromEntries(
             registrations.map((registration) => [
                 registration.eventId,
@@ -300,6 +320,7 @@ function useAuthSession(
         setRegisteredIds(ids);
         setCalendarIds(ids);
         setRegistrationIds(idsByEvent);
+        setPendingPaymentIds(pendingIds);
     }, []);
 
     useEffect(() => {
@@ -363,6 +384,7 @@ function useAuthSession(
         setRegisteredIds([]);
         setCalendarIds([]);
         setRegistrationIds({});
+        setPendingPaymentIds([]);
         onNavigate("events");
         flash("Signed out.");
     }
@@ -383,6 +405,8 @@ function useAuthSession(
         setCalendarIds,
         registrationIds,
         setRegistrationIds,
+        pendingPaymentIds,
+        setPendingPaymentIds,
         authenticate,
         signOut,
     };
@@ -615,9 +639,11 @@ interface UseEventRegistrationParams {
     isRegistered: boolean;
     registeredIds: string[];
     registrationIds: Record<string, number>;
+    pendingPaymentIds: string[];
     setRegisteredIds: React.Dispatch<React.SetStateAction<string[]>>;
     setCalendarIds: React.Dispatch<React.SetStateAction<string[]>>;
     setRegistrationIds: React.Dispatch<React.SetStateAction<Record<string, number>>>;
+    setPendingPaymentIds: React.Dispatch<React.SetStateAction<string[]>>;
     setEvents: React.Dispatch<React.SetStateAction<EventRecord[]>>;
     refreshEventAttendees: (eventIds: string[]) => Promise<void>;
     flash: (message: string) => void;
@@ -628,9 +654,11 @@ function useEventRegistration({
     isRegistered,
     registeredIds,
     registrationIds,
+    pendingPaymentIds,
     setRegisteredIds,
     setCalendarIds,
     setRegistrationIds,
+    setPendingPaymentIds,
     setEvents,
     refreshEventAttendees,
     flash,
@@ -653,6 +681,9 @@ function useEventRegistration({
         }
         if (registeredIds.includes(event.id)) {
             return cancelRegistration(event.id);
+        }
+        if (pendingPaymentIds.includes(event.id)) {
+            return flash("Payment pending. You can register after the administrator confirms it.");
         }
         if (event.capacity != null && event.attendees >= event.capacity) {
             return flash("This event has reached its capacity.");
@@ -726,24 +757,44 @@ function useEventRegistration({
             );
             return;
         }
-        setRegisteredIds((prev) => [...prev, registrationEvent.id]);
-        setCalendarIds((prev) =>
-            prev.includes(registrationEvent.id) ? prev : [...prev, registrationEvent.id]
-        );
-        setEvents((prev) =>
-            prev.map((event) =>
-                event.id === registrationEvent.id
-                    ? { ...event, attendees: event.attendees + 1 }
-                    : event
-            )
-        );
-        void refreshEventAttendees([registrationEvent.id]).catch((error: Error) => {
-            flash(
-                `Registration saved, but attendee count could not be refreshed: ${error.message}`,
+        if (paymentRequired) {
+            setPendingPaymentIds((prev) =>
+                prev.includes(registrationEvent.id)
+                    ? prev
+                    : [...prev, registrationEvent.id]
             );
-        });
+        } else {
+            setRegisteredIds((prev) =>
+                prev.includes(registrationEvent.id)
+                    ? prev
+                    : [...prev, registrationEvent.id]
+            );
+            setCalendarIds((prev) =>
+                prev.includes(registrationEvent.id)
+                    ? prev
+                    : [...prev, registrationEvent.id]
+            );
+        }
+        if (!paymentRequired) {
+            setEvents((prev) =>
+                prev.map((event) =>
+                    event.id === registrationEvent.id
+                        ? { ...event, attendees: event.attendees + 1 }
+                        : event
+                )
+            );
+            void refreshEventAttendees([registrationEvent.id]).catch((error: Error) => {
+                flash(
+                    `Registration saved, but attendee count could not be refreshed: ${error.message}`,
+                );
+            });
+        }
         setRegistrationEventId(null);
-        flash("Registration confirmed. The event was added to your calendar.");
+        flash(
+            paymentRequired
+                ? "Payment pending. The event will be added after administrator approval."
+                : "Registration confirmed. The event was added to your calendar.",
+        );
     }
 
     return {
@@ -966,6 +1017,7 @@ function AuthSection({
 interface EventDetailSectionProps {
     event: EventRecord;
     registered: boolean;
+    paymentPending: boolean;
     currentTime: number;
     canModerate: boolean;
     currentUserId?: string; // UUID
@@ -978,6 +1030,7 @@ interface EventDetailSectionProps {
 function EventDetailSection({
     event,
     registered,
+    paymentPending,
     currentTime,
     canModerate,
     currentUserId,
@@ -990,6 +1043,7 @@ function EventDetailSection({
         <EventDetail
             event={event}
             registered={registered}
+            paymentPending={paymentPending}
             currentTime={currentTime}
             onBack={onBack}
             onRegister={() => onRegister(event)}
@@ -1291,6 +1345,7 @@ interface AppContentProps {
     query: string;
     category: string;
     registeredIds: string[];
+    pendingPaymentIds: string[];
     calendarIds: string[];
     currentTime: number;
     onClearAuthError: () => void;
@@ -1338,6 +1393,7 @@ function AppContent({
     query,
     category,
     registeredIds,
+    pendingPaymentIds,
     calendarIds,
     currentTime,
     onClearAuthError,
@@ -1373,6 +1429,7 @@ function AppContent({
             <EventDetailSection
                 event={selectedEvent}
                 registered={registeredIds.includes(selectedEvent.id)}
+                paymentPending={pendingPaymentIds.includes(selectedEvent.id)}
                 currentTime={currentTime}
                 canModerate={canModerate}
                 currentUserId={user?.id}
@@ -1468,6 +1525,7 @@ function AppContent({
             onOpen={onSelectEvent}
             onRegister={onRegisterForEvent}
             registeredIds={registeredIds}
+            pendingPaymentIds={pendingPaymentIds}
         />
     );
 }
@@ -1506,9 +1564,11 @@ export function App() {
         isRegistered: auth.isRegistered,
         registeredIds: auth.registeredIds,
         registrationIds: auth.registrationIds,
+        pendingPaymentIds: auth.pendingPaymentIds,
         setRegisteredIds: auth.setRegisteredIds,
         setCalendarIds: auth.setCalendarIds,
         setRegistrationIds: auth.setRegistrationIds,
+        setPendingPaymentIds: auth.setPendingPaymentIds,
         setEvents: catalog.setEvents,
         refreshEventAttendees: catalog.refreshEventAttendees,
         flash,
@@ -1589,6 +1649,7 @@ export function App() {
                     query={query}
                     category={category}
                     registeredIds={auth.registeredIds}
+                    pendingPaymentIds={auth.pendingPaymentIds}
                     calendarIds={auth.calendarIds}
                     currentTime={currentTime}
                     onClearAuthError={() => auth.setAuthError("")}

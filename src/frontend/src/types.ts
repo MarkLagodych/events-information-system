@@ -137,7 +137,12 @@ export type BackendEventRequest = BackendEvent & {
     reviewedById: string | null;
 };
 export type BackendUser = UserRecord;
-export type BackendRegistration = { id: number; eventId: number };
+export type BackendRegistration = {
+    id: number;
+    eventId: number;
+    eventFeeId: number | null;
+    paymentConfirmedAt: string | null;
+};
 export type BackendEventRegistration = {
     id: number;
     registeredAt: string;

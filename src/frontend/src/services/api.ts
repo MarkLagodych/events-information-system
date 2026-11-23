@@ -110,6 +110,8 @@ export async function getMyRegistrations(token: string) {
     return (response.data?.details ?? []).map((registration) => ({
         eventId: String(registration.eventId),
         registrationId: registration.id,
+        eventFeeId: registration.eventFeeId,
+        paymentConfirmedAt: registration.paymentConfirmedAt,
     }));
 }
 
