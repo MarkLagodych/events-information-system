@@ -102,6 +102,9 @@ export function EventsPage(
     },
 ) {
     const categoriesById = new Map(categories.map((item) => [item.id, item]));
+    const upcomingEvents = events.filter(
+        (event) => new Date(event.start).getTime() > currentTime,
+    );
     return (
         <>
             <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-700 via-emerald-600 to-violet-600 px-6 py-10 text-white shadow-xl sm:px-10 sm:py-14">
@@ -148,12 +151,12 @@ export function EventsPage(
             <div className="mt-10 flex items-end justify-between gap-4">
                 <div>
                     <h2 className="text-2xl font-black">Upcoming Events</h2>
-                    <p className="mt-1 text-sm text-slate-500">{events.length} events found</p>
+                    <p className="mt-1 text-sm text-slate-500">{upcomingEvents.length} events found</p>
                 </div>
             </div>
 
             <div className="mt-5 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-                {events.map((event) => (
+                {upcomingEvents.map((event) => (
                     <article
                         key={event.id}
                         className={`${cardClass} flex overflow-hidden flex-col transition hover:-translate-y-1 hover:shadow-lg`}
@@ -212,7 +215,7 @@ export function EventsPage(
                 ))}
             </div>
 
-            {events.length === 0 && (
+            {upcomingEvents.length === 0 && (
                 <div className={`mt-6 p-10 text-center ${cardClass}`}>
                     <p className="text-lg font-bold">
                         {loading
@@ -917,6 +920,7 @@ export function CreateEventPage(
         end: string;
         venue: string;
         address: string;
+        venueId: number | null;
         capacity: number | string;
         ticketTypes: TicketType[];
         description: string;
@@ -927,6 +931,7 @@ export function CreateEventPage(
         start: "",
         end: "",
         venue: venues[0]?.name || "",
+        venueId: venues[0]?.id ?? null,
         address: venues[0]?.address || "",
         capacity: 100 as number | string,
         ticketTypes: [],
@@ -1068,13 +1073,22 @@ export function CreateEventPage(
                         <Field label="Venue">
                             <select
                                 required
-                                value={form.venue}
-                                onChange={(e) => set("venue", e.target.value)}
+                                value={form.venueId ?? ""}
+                                onChange={(e) => {
+                                    const venueId = Number(e.target.value);
+                                    const venue = venues.find((item) => item.id === venueId);
+                                    setForm((prev) => ({
+                                        ...prev,
+                                        venueId,
+                                        venue: venue?.name ?? "",
+                                        address: venue?.address ?? prev.address,
+                                    }));
+                                }}
                                 className={inputClass}
                             >
                                 <option value="">Select a venue</option>
                                 {approvedVenues.map((venue) => (
-                                    <option key={venue.id}>{venue.name}</option>
+                                    <option key={venue.id} value={venue.id}>{venue.name}</option>
                                 ))}
                             </select>
                         </Field>

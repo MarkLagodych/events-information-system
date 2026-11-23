@@ -65,6 +65,7 @@ export type EventCreateData = {
     start: string;
     end: string;
     venue: string;
+    venueId: number | null;
     capacity: number | null;
     ticketTypes: TicketType[];
     description: string;

@@ -1141,13 +1141,14 @@ function CreateEventSection({
 }: CreateEventSectionProps) {
     async function handleCreate(data: EventCreateData) {
         const categoryId = data.category?.id;
-        const venue = venues.find((item) => item.name === data.venue);
-        if (!categoryId || !venue) {
+        const venueId = data.venueId;
+        const venue = venues.find((item) => item.id === venueId);
+        if (!categoryId || !venueId || !venue) {
             onFlash("Choose an available category and venue.");
             return;
         }
         try {
-            await createEventRequest(data, categoryId, venue.id);
+            await createEventRequest(data, categoryId, venueId);
             const publicData = await loadPublicData();
             onEventsUpdated(mapCatalogData(publicData).events);
             onFlash("Event created and submitted for approval.");
