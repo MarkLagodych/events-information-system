@@ -108,7 +108,11 @@ export type ApiResponse<T> = {
     error?: { message?: string; details?: unknown };
 };
 
-export type BackendCategory = { id: number; name: string; parentId: number | null };
+export type BackendCategory = {
+    id: number;
+    name: string;
+    parentId: number | null;
+};
 export type BackendEvent = {
     id: number;
     title: string;

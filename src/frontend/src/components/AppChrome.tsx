@@ -1,6 +1,12 @@
 import type { AuthenticatedUser, EventRecord } from "../types.ts";
 import { MobileNav, NavButton } from "./EventBrowsePages.tsx";
-import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./ui.tsx";
+import {
+    buttonPrimary,
+    buttonSecondary,
+    cardClass,
+    Field,
+    inputClass,
+} from "./ui.tsx";
 
 type AppHeaderProps = {
     page: string;
@@ -40,7 +46,10 @@ export function AppHeader({
                     Eventis
                 </button>
                 <nav className="hidden items-center gap-1 lg:flex">
-                    <NavButton active={page === "events"} onClick={() => onNavigate("events")}>
+                    <NavButton
+                        active={page === "events"}
+                        onClick={() => onNavigate("events")}
+                    >
                         Events
                     </NavButton>
                     {isRegistered && (
@@ -108,7 +117,10 @@ export function AppHeader({
                                 <span className="text-sm font-semibold text-slate-600">
                                     {user.login} · {role}
                                 </span>
-                                <button onClick={onSignOut} className={buttonSecondary}>
+                                <button
+                                    onClick={onSignOut}
+                                    className={buttonSecondary}
+                                >
                                     Sign out
                                 </button>
                             </>
@@ -142,20 +154,28 @@ export function AppHeader({
             {mobileMenu && (
                 <div className="border-t border-slate-200 bg-white px-4 py-6 lg:hidden">
                     <div className="grid gap-4">
-                        <MobileNav onClick={() => onNavigate("events")}>Events</MobileNav>
+                        <MobileNav onClick={() => onNavigate("events")}>
+                            Events
+                        </MobileNav>
                         {isRegistered && (
                             <MobileNav onClick={() => onNavigate("calendar")}>
                                 My Calendar
                             </MobileNav>
                         )}
                         {isRegistered && (
-                            <MobileNav onClick={() => onNavigate("my-events")}>My Events</MobileNav>
+                            <MobileNav onClick={() => onNavigate("my-events")}>
+                                My Events
+                            </MobileNav>
                         )}
                         {isRegistered && (
-                            <MobileNav onClick={() => onNavigate("create")}>Create Event</MobileNav>
+                            <MobileNav onClick={() => onNavigate("create")}>
+                                Create Event
+                            </MobileNav>
                         )}
                         {isRegistered && (
-                            <MobileNav onClick={() => onNavigate("suggest")}>Suggest</MobileNav>
+                            <MobileNav onClick={() => onNavigate("suggest")}>
+                                Suggest
+                            </MobileNav>
                         )}
                         {canModerate && (
                             <MobileNav onClick={() => onNavigate("moderation")}>
@@ -163,10 +183,14 @@ export function AppHeader({
                             </MobileNav>
                         )}
                         {isAdmin && (
-                            <MobileNav onClick={() => onNavigate("users")}>Users</MobileNav>
+                            <MobileNav onClick={() => onNavigate("users")}>
+                                Users
+                            </MobileNav>
                         )}
                         {isAdmin && (
-                            <MobileNav onClick={() => onNavigate("payments")}>Payments</MobileNav>
+                            <MobileNav onClick={() => onNavigate("payments")}>
+                                Payments
+                            </MobileNav>
                         )}
                         {user
                             ? (
@@ -174,7 +198,10 @@ export function AppHeader({
                                     <span className="text-sm font-semibold text-slate-600">
                                         {user.login} · {role}
                                     </span>
-                                    <button onClick={onSignOut} className={buttonSecondary}>
+                                    <button
+                                        onClick={onSignOut}
+                                        className={buttonSecondary}
+                                    >
                                         Sign out
                                     </button>
                                 </div>
@@ -188,8 +215,7 @@ export function AppHeader({
                                         Sign in
                                     </button>
                                     <button
-                                        onClick={() =>
-                                            onNavigate("register")}
+                                        onClick={() => onNavigate("register")}
                                         className={buttonPrimary}
                                     >
                                         Register
@@ -243,7 +269,8 @@ export function RegistrationModal({
                     </p>
                     {event.advancePaymentRequired && (
                         <p className="mt-2 text-sm font-bold text-amber-700">
-                            Advance payment is required and must be confirmed by an administrator.
+                            Advance payment is required and must be confirmed by
+                            an administrator.
                         </p>
                     )}
                 </div>
@@ -252,12 +279,15 @@ export function RegistrationModal({
                         <select
                             required
                             value={ticketType}
-                            onChange={(formEvent) => onTicketTypeChange(formEvent.target.value)}
+                            onChange={(formEvent) =>
+                                onTicketTypeChange(formEvent.target.value)}
                             className={inputClass}
                         >
                             {event.ticketTypes.map((ticket) => (
                                 <option key={ticket.name} value={ticket.name}>
-                                    {ticket.name} · {ticket.price.trim().toLowerCase() === "free"
+                                    {ticket.name} ·{" "}
+                                    {ticket.price.trim().toLowerCase() ===
+                                            "free"
                                         ? "Free admission"
                                         : ticket.price}
                                 </option>
@@ -266,7 +296,11 @@ export function RegistrationModal({
                     </Field>
                 )}
                 <div className="flex justify-end gap-3">
-                    <button type="button" onClick={onCancel} className={buttonSecondary}>
+                    <button
+                        type="button"
+                        onClick={onCancel}
+                        className={buttonSecondary}
+                    >
                         Cancel
                     </button>
                     <button

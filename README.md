@@ -1,6 +1,7 @@
 # Events Information System
 
 Authors:
+
 - Patrik Bajzík (260266, xbajzip00)
 - Mark Lagodych (272020, xlagodm00)
 - Frederik Heck (260441, xheckfr00)
@@ -13,34 +14,33 @@ See the [Moodle course](https://moodle.vut.cz/mod/page/view.php?id=707585).
 
 > For a simpler containerized build with Docker, see [Deploy](#deploy).
 
-Install [Deno 2](https://deno.com/) and [Java 25](https://www.oracle.com/java/technologies/downloads).
+Install [Deno 2](https://deno.com/) and
+[Java 25](https://www.oracle.com/java/technologies/downloads).
 
 1. **Build:**
    ```sh
    ./gradlew bootJar
    ```
-    - On Windows:
-      ```cmd
-      gradlew.bat bootJar
-      ```
-2. **Set up the run configuration:**
-   Duplicate [config/template-application.properties](./config/template-application.properties)
-   and rename it to `application.properties`.
-   Fill in all the secrets.
-3. **Set up the database:**
-   Look up the parameters in [template-postgres.env](./config/template-postgres.env)
-   and create a PostgreSQL database accordingly.
+   - On Windows:
+     ```cmd
+     gradlew.bat bootJar
+     ```
+2. **Set up the run configuration:** Duplicate
+   [config/template-application.properties](./config/template-application.properties)
+   and rename it to `application.properties`. Fill in all the secrets.
+3. **Set up the database:** Look up the parameters in
+   [template-postgres.env](./config/template-postgres.env) and create a
+   PostgreSQL database accordingly.
 4. **Run:**
-    ```sh
-    java -jar build/libs/eventsis-0.0.1.jar
-    ```
+   ```sh
+   java -jar build/libs/eventsis-0.0.1.jar
+   ```
 
 ## Deploy
 
-1. **Configure:**
-   In the [config](./config) directory, duplicate all the `template-*` files
-   and remove the `template-` prefix.
-   Fill in all the secrets.
+1. **Configure:** In the [config](./config) directory, duplicate all the
+   `template-*` files and remove the `template-` prefix. Fill in all the
+   secrets.
 2. **Build the image:**
    ```sh
    docker compose build
@@ -54,12 +54,16 @@ docker compose up -d
 
 ### Remote deployment
 
-The image depends on the following files. They need to be copied to the deployment server.
+The image depends on the following files. They need to be copied to the
+deployment server.
+
 - `docker-compose.yaml`
 - `config/postgres.env`
 - `config/application.properties`
 
-Additionally, if you are using HTTPS, you also need the SSL certificate and private key files:
+Additionally, if you are using HTTPS, you also need the SSL certificate and
+private key files:
+
 - `fullchain.pem`
 - `private.key`
 
@@ -83,22 +87,25 @@ docker compose up -d --no-build
 
 ## Develop
 
-1. Start the frontend build daemon (watches for file changes and recompiles on the fly):
-    ```sh
-    cd src/frontend
-    deno run dev
-    ```
+1. Start the frontend build daemon (watches for file changes and recompiles on
+   the fly):
+   ```sh
+   cd src/frontend
+   deno run dev
+   ```
 2. Run the backend:
-    ```sh
-    ./gradlew bootRun
-    ```
+   ```sh
+   ./gradlew bootRun
+   ```
 
-Every time you change something in the frontend, simply reload the page in the browser.
+Every time you change something in the frontend, simply reload the page in the
+browser.
 
 ### Static assets
 
-Place all static assets in [`src/main/resources/static`](./src/main/resources/static/) so that they
-get included in the final JAR file.
+Place all static assets in
+[`src/main/resources/static`](./src/main/resources/static/) so that they get
+included in the final JAR file.
 
 ### Useful VSCode extensions
 
@@ -107,6 +114,7 @@ get included in the final JAR file.
 - [Todo Tree](https://marketplace.visualstudio.com/items?itemName=Gruntfuggly.todo-tree)
 
 Also, for backend development:
+
 - [Java & Gradle support](https://marketplace.visualstudio.com/items?itemName=vscjava.vscode-java-pack)
 - [Spotless Java formatter integration](https://marketplace.visualstudio.com/items?itemName=richardwillis.vscode-spotless-gradle)
 

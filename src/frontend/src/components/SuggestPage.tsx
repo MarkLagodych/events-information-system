@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { categoryPath } from "../services/category.ts";
-import type { CategoryRecord, PendingSuggestion, SuggestionDraft } from "../types.ts";
+import type {
+    CategoryRecord,
+    PendingSuggestion,
+    SuggestionDraft,
+} from "../types.ts";
 import { buttonPrimary, cardClass, Field, inputClass } from "./ui.tsx";
 import { SectionHeading } from "./EventBrowsePages.tsx";
 
@@ -23,7 +27,9 @@ export function SuggestPage({
     const [name, setName] = useState("");
     const [address, setAddress] = useState("");
     const [description, setDescription] = useState("");
-    const [parent, setParent] = useState<CategoryRecord | null>(categories[0] ?? null);
+    const [parent, setParent] = useState<CategoryRecord | null>(
+        categories[0] ?? null,
+    );
     const categoriesById = new Map(categories.map((item) => [item.id, item]));
 
     useEffect(() => {
@@ -47,7 +53,9 @@ export function SuggestPage({
                     name: normalizedName,
                     ...(subcategory
                         ? {
-                            parent: parent ? categoryPath(parent, categoriesById) : "",
+                            parent: parent
+                                ? categoryPath(parent, categoriesById)
+                                : "",
                             parentId: parent?.id,
                         }
                         : {}),
@@ -67,12 +75,17 @@ export function SuggestPage({
                 action={null}
             />
             <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-                <form onSubmit={submit} className={`${cardClass} space-y-5 p-6`}>
+                <form
+                    onSubmit={submit}
+                    className={`${cardClass} space-y-5 p-6`}
+                >
                     <Field label="What would you like to suggest?">
                         <select
                             value={kind}
                             onChange={(event) =>
-                                setKind(event.target.value as "venue" | "category")}
+                                setKind(
+                                    event.target.value as "venue" | "category",
+                                )}
                             className={inputClass}
                         >
                             <option value="venue">Venue</option>
@@ -85,7 +98,8 @@ export function SuggestPage({
                                 <input
                                     type="checkbox"
                                     checked={subcategory}
-                                    onChange={(event) => setSubcategory(event.target.checked)}
+                                    onChange={(event) =>
+                                        setSubcategory(event.target.checked)}
                                 />
                                 Add a subcategory under an existing category
                             </label>
@@ -98,14 +112,24 @@ export function SuggestPage({
                                             setParent(
                                                 categories.find(
                                                     (item) =>
-                                                        item.id === Number(event.target.value),
+                                                        item.id ===
+                                                            Number(
+                                                                event.target
+                                                                    .value,
+                                                            ),
                                                 ) ?? null,
                                             )}
                                         className={inputClass}
                                     >
                                         {categories.map((item) => (
-                                            <option key={item.id} value={item.id}>
-                                                {categoryPath(item, categoriesById)}
+                                            <option
+                                                key={item.id}
+                                                value={item.id}
+                                            >
+                                                {categoryPath(
+                                                    item,
+                                                    categoriesById,
+                                                )}
                                             </option>
                                         ))}
                                     </select>
@@ -133,7 +157,8 @@ export function SuggestPage({
                                 <input
                                     required
                                     value={address}
-                                    onChange={(event) => setAddress(event.target.value)}
+                                    onChange={(event) =>
+                                        setAddress(event.target.value)}
                                     className={inputClass}
                                 />
                             </Field>
@@ -141,7 +166,8 @@ export function SuggestPage({
                                 <textarea
                                     required
                                     value={description}
-                                    onChange={(event) => setDescription(event.target.value)}
+                                    onChange={(event) =>
+                                        setDescription(event.target.value)}
                                     className={`${inputClass} min-h-24`}
                                 />
                             </Field>
@@ -151,11 +177,16 @@ export function SuggestPage({
                 </form>
 
                 <section className={`${cardClass} p-6`}>
-                    <h2 className="text-xl font-black">Your Pending Requests</h2>
+                    <h2 className="text-xl font-black">
+                        Your Pending Requests
+                    </h2>
                     <p className="mt-1 text-sm text-slate-500">
-                        Only your requests awaiting moderator review are shown here.
+                        Only your requests awaiting moderator review are shown
+                        here.
                     </p>
-                    {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
+                    {error && (
+                        <p className="mt-4 text-sm text-red-600">{error}</p>
+                    )}
                     <div className="mt-4 space-y-3">
                         {requests.map((request) => (
                             <article
@@ -196,11 +227,15 @@ export function SuggestPage({
                                     </span>
                                 </div>
                                 {request.address && (
-                                    <p className="mt-1 text-sm text-slate-600">{request.address}</p>
+                                    <p className="mt-1 text-sm text-slate-600">
+                                        {request.address}
+                                    </p>
                                 )}
                                 {request.status === "Rejected" && (
                                     <div className="mt-3 rounded-lg border border-rose-200 bg-white/70 p-3 text-sm">
-                                        <p className="font-bold text-rose-700">Rejected</p>
+                                        <p className="font-bold text-rose-700">
+                                            Rejected
+                                        </p>
                                         <p className="mt-1 text-rose-700">
                                             {request.rejectionReason?.trim() ||
                                                 "The moderator did not provide a rejection reason."}
@@ -215,7 +250,9 @@ export function SuggestPage({
                             </p>
                         )}
                         {loading && (
-                            <p className="py-5 text-sm text-slate-500">Loading your requests...</p>
+                            <p className="py-5 text-sm text-slate-500">
+                                Loading your requests...
+                            </p>
                         )}
                     </div>
                 </section>

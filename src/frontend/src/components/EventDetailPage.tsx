@@ -1,12 +1,22 @@
 import { useState } from "react";
 import { formatEventDate } from "../services/eventMapper.ts";
 import type { EventRecord } from "../types.ts";
-import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./ui.tsx";
+import {
+    buttonPrimary,
+    buttonSecondary,
+    cardClass,
+    Field,
+    inputClass,
+} from "./ui.tsx";
 
-export function Info({ title, value }: { title: string; value: string | number }) {
+export function Info(
+    { title, value }: { title: string; value: string | number },
+) {
     return (
         <div className="rounded-2xl bg-slate-50 p-4">
-            <p className="text-xs font-bold uppercase tracking-wide text-slate-400">{title}</p>
+            <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+                {title}
+            </p>
             <p className="mt-1 font-semibold text-slate-800">{value}</p>
         </div>
     );
@@ -43,8 +53,10 @@ export function EventDetail(
 ) {
     const [reviewRating, setReviewRating] = useState("5");
     const [reviewComment, setReviewComment] = useState("");
-    const eventEnded = currentTime > 0 && new Date(event.end).getTime() < currentTime;
-    const eventFull = event.capacity != null && event.attendees >= event.capacity;
+    const eventEnded = currentTime > 0 &&
+        new Date(event.end).getTime() < currentTime;
+    const eventFull = event.capacity != null &&
+        event.attendees >= event.capacity;
     const fill = event.capacity != null && event.capacity > 0
         ? Math.min(100, Math.round(event.attendees / event.capacity * 100))
         : 0;
@@ -67,12 +79,22 @@ export function EventDetail(
                                 {event.status}
                             </span>
                         </div>
-                        <h1 className="mt-4 text-3xl font-black sm:text-4xl">{event.title}</h1>
-                        <p className="mt-5 leading-7 text-slate-600">{event.description}</p>
+                        <h1 className="mt-4 text-3xl font-black sm:text-4xl">
+                            {event.title}
+                        </h1>
+                        <p className="mt-5 leading-7 text-slate-600">
+                            {event.description}
+                        </p>
                         <div className="mt-8 grid gap-4 sm:grid-cols-2">
                             <Info title="Event ID" value={event.id} />
-                            <Info title="Start" value={formatEventDate(event.start)} />
-                            <Info title="End" value={formatEventDate(event.end)} />
+                            <Info
+                                title="Start"
+                                value={formatEventDate(event.start)}
+                            />
+                            <Info
+                                title="End"
+                                value={formatEventDate(event.end)}
+                            />
                             <Info title="Venue" value={event.venue} />
                             <Info title="Address" value={event.address} />
                             <Info title="Organizer" value={event.organizer} />
@@ -103,7 +125,10 @@ export function EventDetail(
                             {event.capacity == null
                                 ? `${event.attendees} registered · Unlimited capacity`
                                 : `${
-                                    Math.max(0, event.capacity - event.attendees)
+                                    Math.max(
+                                        0,
+                                        event.capacity - event.attendees,
+                                    )
                                 } spots available`}
                         </p>
                     </div>
@@ -111,7 +136,8 @@ export function EventDetail(
                         <button
                             onClick={onRegister}
                             disabled={paymentPending ||
-                                new Date(event.start).getTime() <= currentTime ||
+                                new Date(event.start).getTime() <=
+                                    currentTime ||
                                 (!registered && eventFull)}
                             className={`${buttonPrimary} w-full`}
                         >
@@ -133,7 +159,10 @@ export function EventDetail(
                                 onSubmit={(formEvent) => {
                                     formEvent.preventDefault();
                                     if (!reviewComment.trim()) return;
-                                    onSubmitReview(Number(reviewRating), reviewComment.trim());
+                                    onSubmitReview(
+                                        Number(reviewRating),
+                                        reviewComment.trim(),
+                                    );
                                     setReviewComment("");
                                 }}
                                 className="mt-4 space-y-3"
@@ -142,7 +171,9 @@ export function EventDetail(
                                     <select
                                         value={reviewRating}
                                         onChange={(formEvent) =>
-                                            setReviewRating(formEvent.target.value)}
+                                            setReviewRating(
+                                                formEvent.target.value,
+                                            )}
                                         className={inputClass}
                                     >
                                         <option value="5">5 stars</option>
@@ -157,11 +188,15 @@ export function EventDetail(
                                         required
                                         value={reviewComment}
                                         onChange={(formEvent) =>
-                                            setReviewComment(formEvent.target.value)}
+                                            setReviewComment(
+                                                formEvent.target.value,
+                                            )}
                                         className={`${inputClass} min-h-24`}
                                     />
                                 </Field>
-                                <button className={buttonPrimary}>Post Review</button>
+                                <button className={buttonPrimary}>
+                                    Post Review
+                                </button>
                             </form>
                         )}
                         {!eventEnded && (
@@ -176,7 +211,10 @@ export function EventDetail(
                         )}
                         <div className="mt-4 space-y-3">
                             {event.reviews.map((review) => (
-                                <article key={review.id} className="rounded-xl bg-slate-50 p-4">
+                                <article
+                                    key={review.id}
+                                    className="rounded-xl bg-slate-50 p-4"
+                                >
                                     <div className="flex items-center justify-between gap-3">
                                         <strong>{review.author}</strong>
                                         {review.rating != null && (
@@ -190,20 +228,30 @@ export function EventDetail(
                                             {review.comment}
                                         </p>
                                     )}
-                                    {review.authorId === currentUserId && review.reviewId != null &&
+                                    {review.authorId === currentUserId &&
+                                        review.reviewId != null &&
                                         (
                                             <button
                                                 type="button"
                                                 onClick={() => {
                                                     const value = window.prompt(
                                                         "Edit rating (1-5)",
-                                                        String(review.rating ?? 5),
+                                                        String(
+                                                            review.rating ?? 5,
+                                                        ),
                                                     );
-                                                    const rating = Number(value);
+                                                    const rating = Number(
+                                                        value,
+                                                    );
                                                     if (
-                                                        value != null && rating >= 1 && rating <= 5
+                                                        value != null &&
+                                                        rating >= 1 &&
+                                                        rating <= 5
                                                     ) {
-                                                        onEditReview(review.reviewId!, rating);
+                                                        onEditReview(
+                                                            review.reviewId!,
+                                                            rating,
+                                                        );
                                                     }
                                                 }}
                                                 className={`${buttonSecondary} mt-3`}
@@ -211,20 +259,27 @@ export function EventDetail(
                                                 Edit Rating
                                             </button>
                                         )}
-                                    {(canModerate || review.authorId === currentUserId) &&
+                                    {(canModerate ||
+                                        review.authorId === currentUserId) &&
                                         review.commentId != null && (
                                         <div className="mt-3 flex gap-2">
-                                            {review.authorId === currentUserId && (
+                                            {review.authorId ===
+                                                    currentUserId && (
                                                 <button
                                                     type="button"
                                                     onClick={() => {
-                                                        const body = window.prompt(
-                                                            "Edit comment",
-                                                            review.comment,
-                                                        );
-                                                        if (body != null && body.trim()) {
+                                                        const body = window
+                                                            .prompt(
+                                                                "Edit comment",
+                                                                review.comment,
+                                                            );
+                                                        if (
+                                                            body != null &&
+                                                            body.trim()
+                                                        ) {
                                                             onEditComment(
-                                                                review.commentId!,
+                                                                review
+                                                                    .commentId!,
                                                                 body.trim(),
                                                             );
                                                         }
@@ -246,7 +301,9 @@ export function EventDetail(
                                 </article>
                             ))}
                             {event.reviews.length === 0 && (
-                                <p className="mt-3 text-sm text-slate-500">No reviews yet.</p>
+                                <p className="mt-3 text-sm text-slate-500">
+                                    No reviews yet.
+                                </p>
                             )}
                         </div>
                     </div>

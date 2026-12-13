@@ -11,13 +11,17 @@ export function categoryPath(
     while (current && !visited.has(current.id)) {
         visited.add(current.id);
         names.unshift(current.name);
-        current = current.parent == null ? undefined : categoriesById.get(current.parent);
+        current = current.parent == null
+            ? undefined
+            : categoriesById.get(current.parent);
     }
 
     return names.join(" / ");
 }
 
-export function flattenCategories(categories: CategoryRecord[]): CategoryRecord[] {
+export function flattenCategories(
+    categories: CategoryRecord[],
+): CategoryRecord[] {
     return [...categories].sort((a, b) => a.name.localeCompare(b.name));
 }
 

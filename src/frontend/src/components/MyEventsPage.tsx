@@ -2,8 +2,19 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { formatEventDate } from "../services/eventMapper.ts";
 import { categoryPath } from "../services/category.ts";
-import type { CategoryRecord, EventRecord, TicketType, VenueRecord } from "../types.ts";
-import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./ui.tsx";
+import type {
+    CategoryRecord,
+    EventRecord,
+    TicketType,
+    VenueRecord,
+} from "../types.ts";
+import {
+    buttonPrimary,
+    buttonSecondary,
+    cardClass,
+    Field,
+    inputClass,
+} from "./ui.tsx";
 import { SectionHeading } from "./EventBrowsePages.tsx";
 
 export function CalendarPage(
@@ -36,7 +47,9 @@ export function CalendarPage(
                     </button>
                 ))}
                 {events.length === 0 && (
-                    <div className={`${cardClass} p-10 text-center text-slate-500`}>
+                    <div
+                        className={`${cardClass} p-10 text-center text-slate-500`}
+                    >
                         There are no events in your calendar yet.
                     </div>
                 )}
@@ -80,7 +93,8 @@ export function MyEventsPage(
     function openEdit(event: EventRecord) {
         if (
             event.attendees > 0 ||
-            (event.status !== "Rejected" && new Date(event.start).getTime() <= Date.now())
+            (event.status !== "Rejected" &&
+                new Date(event.start).getTime() <= Date.now())
         ) {
             return;
         }
@@ -99,7 +113,11 @@ export function MyEventsPage(
         });
     }
 
-    function updateEditTicket(index: number, key: "name" | "price", value: string) {
+    function updateEditTicket(
+        index: number,
+        key: "name" | "price",
+        value: string,
+    ) {
         setEditForm((prev) => ({
             ...prev,
             ticketTypes: prev.ticketTypes.map((ticket, ticketIndex) =>
@@ -120,7 +138,11 @@ export function MyEventsPage(
                 .trim();
             return { name: ticket.name.trim(), price: Number(normalizedPrice) };
         });
-        if (fees.some((fee) => !fee.name || !Number.isFinite(fee.price) || fee.price < 0)) return;
+        if (
+            fees.some((fee) =>
+                !fee.name || !Number.isFinite(fee.price) || fee.price < 0
+            )
+        ) return;
         onEdit({
             ...editingEvent,
             title,
@@ -128,11 +150,15 @@ export function MyEventsPage(
             start: new Date(editForm.start).toISOString(),
             end: new Date(editForm.end).toISOString(),
             venueId: editForm.venueId,
-            capacity: editForm.capacity === "" ? null : Number(editForm.capacity),
+            capacity: editForm.capacity === ""
+                ? null
+                : Number(editForm.capacity),
             advancePaymentRequired: editForm.advancePaymentRequired,
             ticketTypes: fees.map((fee) => ({
                 name: fee.name,
-                price: fee.price === 0 ? "Free" : `${fee.price.toLocaleString("en-US")} €`,
+                price: fee.price === 0
+                    ? "Free"
+                    : `${fee.price.toLocaleString("en-US")} €`,
             })),
             description: editForm.description,
         });
@@ -144,7 +170,8 @@ export function MyEventsPage(
     }
 
     function canEditEvent(event: EventRecord): boolean {
-        return event.attendees === 0 && new Date(event.start).getTime() > Date.now();
+        return event.attendees === 0 &&
+            new Date(event.start).getTime() > Date.now();
     }
 
     return (
@@ -168,7 +195,9 @@ export function MyEventsPage(
                         }`}
                     >
                         <div className="flex flex-wrap items-center gap-3">
-                            <h2 className="min-w-0 flex-1 font-black">{request.title}</h2>
+                            <h2 className="min-w-0 flex-1 font-black">
+                                {request.title}
+                            </h2>
                             <span
                                 className={`rounded-full px-2.5 py-1 text-xs font-bold ${
                                     request.status === "Approved"
@@ -186,7 +215,9 @@ export function MyEventsPage(
                         </p>
                         {request.status === "Rejected" && (
                             <div className="mt-3 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm">
-                                <p className="font-bold text-rose-700">Rejected</p>
+                                <p className="font-bold text-rose-700">
+                                    Rejected
+                                </p>
                                 <p className="mt-1 text-rose-700">
                                     {request.rejectionReason?.trim() ||
                                         "The moderator did not provide a rejection reason."}
@@ -223,8 +254,9 @@ export function MyEventsPage(
                         <div className="min-w-0 flex-1">
                             <h2 className="font-black">{event.title}</h2>
                             <p className="mt-1 text-sm text-slate-500">
-                                {event.id} · {formatEventDate(event.start)} · {event.attendees}{" "}
-                                attendees
+                                {event.id} · {formatEventDate(event.start)} ·
+                                {" "}
+                                {event.attendees} attendees
                             </p>
                         </div>
                         <span
@@ -236,7 +268,10 @@ export function MyEventsPage(
                         >
                             {event.status}
                         </span>
-                        <button onClick={() => onOpen(event.id)} className={buttonSecondary}>
+                        <button
+                            onClick={() => onOpen(event.id)}
+                            className={buttonSecondary}
+                        >
                             View Event
                         </button>
                         {canEditEvent(event) && (
@@ -258,7 +293,9 @@ export function MyEventsPage(
                     </article>
                 ))}
                 {events.length === 0 && (
-                    <div className={`${cardClass} p-10 text-center text-slate-500`}>
+                    <div
+                        className={`${cardClass} p-10 text-center text-slate-500`}
+                    >
                         You have not created any events yet.
                     </div>
                 )}
@@ -272,7 +309,10 @@ export function MyEventsPage(
                         onSubmit={submitEdit}
                         className={`${cardClass} max-h-[90vh] w-full max-w-2xl overflow-y-auto p-6 shadow-2xl`}
                     >
-                        <h2 id="edit-event-title" className="text-xl font-black">
+                        <h2
+                            id="edit-event-title"
+                            className="text-xl font-black"
+                        >
                             Edit Event
                         </h2>
                         <div className="mt-5 grid gap-4 md:grid-cols-2">
@@ -295,15 +335,24 @@ export function MyEventsPage(
                                     onChange={(event) =>
                                         setEditForm((prev) => ({
                                             ...prev,
-                                            categoryId: Number(event.target.value),
+                                            categoryId: Number(
+                                                event.target.value,
+                                            ),
                                         }))}
                                     className={inputClass}
                                 >
                                     {categories.map((category) => (
-                                        <option key={category.id} value={category.id}>
+                                        <option
+                                            key={category.id}
+                                            value={category.id}
+                                        >
                                             {categoryPath(
                                                 category,
-                                                new Map(categories.map((item) => [item.id, item])),
+                                                new Map(
+                                                    categories.map((
+                                                        item,
+                                                    ) => [item.id, item]),
+                                                ),
                                             )}
                                         </option>
                                     ))}
@@ -346,7 +395,9 @@ export function MyEventsPage(
                                         }))}
                                     className={inputClass}
                                 >
-                                    {venues.filter((venue) => venue.status === "Approved").map((
+                                    {venues.filter((venue) =>
+                                        venue.status === "Approved"
+                                    ).map((
                                         venue,
                                     ) => (
                                         <option key={venue.id} value={venue.id}>
@@ -376,7 +427,8 @@ export function MyEventsPage(
                                     onChange={(event) =>
                                         setEditForm((prev) => ({
                                             ...prev,
-                                            advancePaymentRequired: event.target.checked,
+                                            advancePaymentRequired:
+                                                event.target.checked,
                                         }))}
                                 />
                                 <span className="text-sm font-bold text-slate-700">
@@ -396,9 +448,15 @@ export function MyEventsPage(
                                             required
                                             value={ticket.name}
                                             onChange={(event) =>
-                                                updateEditTicket(index, "name", event.target.value)}
+                                                updateEditTicket(
+                                                    index,
+                                                    "name",
+                                                    event.target.value,
+                                                )}
                                             className={inputClass}
-                                            aria-label={`Ticket ${index + 1} name`}
+                                            aria-label={`Ticket ${
+                                                index + 1
+                                            } name`}
                                         />
                                         <div className="flex items-center gap-2">
                                             <input
@@ -408,7 +466,10 @@ export function MyEventsPage(
                                                 step="0.01"
                                                 value={ticket.price === "Free"
                                                     ? "0"
-                                                    : ticket.price.replace(/[^0-9.,]/g, "")}
+                                                    : ticket.price.replace(
+                                                        /[^0-9.,]/g,
+                                                        "",
+                                                    )}
                                                 onChange={(event) =>
                                                     updateEditTicket(
                                                         index,
@@ -424,9 +485,11 @@ export function MyEventsPage(
                                             onClick={() =>
                                                 setEditForm((prev) => ({
                                                     ...prev,
-                                                    ticketTypes: prev.ticketTypes.filter((_, i) =>
-                                                        i !== index
-                                                    ),
+                                                    ticketTypes: prev
+                                                        .ticketTypes.filter((
+                                                            _,
+                                                            i,
+                                                        ) => i !== index),
                                                 }))}
                                             className={buttonSecondary}
                                         >

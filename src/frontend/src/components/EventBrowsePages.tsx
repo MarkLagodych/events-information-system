@@ -5,7 +5,11 @@ import type { CategoryRecord, EventRecord } from "../types.ts";
 import { buttonPrimary, cardClass, inputClass } from "./ui.tsx";
 
 export function NavButton(
-    { active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode },
+    { active, onClick, children }: {
+        active: boolean;
+        onClick: () => void;
+        children: ReactNode;
+    },
 ) {
     return (
         <button
@@ -21,7 +25,9 @@ export function NavButton(
     );
 }
 
-export function MobileNav({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+export function MobileNav(
+    { onClick, children }: { onClick: () => void; children: ReactNode },
+) {
     return (
         <button
             onClick={onClick}
@@ -54,7 +60,8 @@ export function SectionHeading({
                 <h1 className="text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
                     {title}
                 </h1>
-                {text && <p className="mt-2 max-w-3xl text-slate-600">{text}</p>}
+                {text && <p className="mt-2 max-w-3xl text-slate-600">{text}
+                </p>}
             </div>
             {action}
         </div>
@@ -105,13 +112,15 @@ export function EventsPage(
                         Events, all in one place
                     </h1>
                     <p className="mt-4 max-w-2xl text-lg text-emerald-100">
-                        Search by event, venue, or category, then add events to your personal
-                        calendar.
+                        Search by event, venue, or category, then add events to
+                        your personal calendar.
                     </p>
                 </div>
             </section>
 
-            <section className={`relative -mt-5 mx-3 p-4 sm:mx-8 sm:p-5 ${cardClass}`}>
+            <section
+                className={`relative -mt-5 mx-3 p-4 sm:mx-8 sm:p-5 ${cardClass}`}
+            >
                 <div className="grid gap-3 md:grid-cols-[1fr_220px]">
                     <input
                         value={query}
@@ -123,7 +132,9 @@ export function EventsPage(
                         value={category?.id ?? ""}
                         onChange={(event) =>
                             setCategory(
-                                categories.find((item) => item.id === Number(event.target.value)) ??
+                                categories.find((item) =>
+                                    item.id === Number(event.target.value)
+                                ) ??
                                     null,
                             )}
                         className={inputClass}
@@ -180,9 +191,12 @@ export function EventsPage(
                                 </p>
                             </div>
                             <div className="mt-auto flex items-center justify-between gap-3 pt-5">
-                                <strong className="text-sm text-slate-900">{event.price}</strong>
+                                <strong className="text-sm text-slate-900">
+                                    {event.price}
+                                </strong>
                                 <button
-                                    disabled={new Date(event.start).getTime() <= currentTime ||
+                                    disabled={new Date(event.start).getTime() <=
+                                            currentTime ||
                                         pendingPaymentIds.includes(event.id) ||
                                         (!registeredIds.includes(event.id) &&
                                             event.capacity != null &&
@@ -194,10 +208,12 @@ export function EventsPage(
                                         ? "Unregister"
                                         : pendingPaymentIds.includes(event.id)
                                         ? "Payment pending"
-                                        : new Date(event.start).getTime() <= currentTime
+                                        : new Date(event.start).getTime() <=
+                                                currentTime
                                         ? "Registration closed"
                                         : event.capacity != null &&
-                                                event.attendees >= event.capacity
+                                                event.attendees >=
+                                                    event.capacity
                                         ? "Sold Out"
                                         : "Register"}
                                 </button>
@@ -216,7 +232,9 @@ export function EventsPage(
                             ? "Events could not be loaded."
                             : "No events are available yet."}
                     </p>
-                    {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+                    {error && (
+                        <p className="mt-2 text-sm text-red-600">{error}</p>
+                    )}
                 </div>
             )}
         </>

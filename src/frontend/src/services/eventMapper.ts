@@ -1,4 +1,9 @@
-import type { BackendCategory, BackendEvent, BackendVenue, EventRecord } from "../types.ts";
+import type {
+    BackendCategory,
+    BackendEvent,
+    BackendVenue,
+    EventRecord,
+} from "../types.ts";
 import { categoryPath } from "./category.ts";
 import type { CategoryRecord } from "../types.ts";
 
@@ -50,7 +55,8 @@ export function toEventRecord(
         advancePaymentRequired: event.advancePaymentRequired,
         ticketTypes,
         price: ticketTypes.length
-            ? ticketTypes.map((ticket) => `${ticket.name}: ${ticket.price}`).join(" · ")
+            ? ticketTypes.map((ticket) => `${ticket.name}: ${ticket.price}`)
+                .join(" · ")
             : "Free to register",
         status: event.status.charAt(0) + event.status.slice(1).toLowerCase(),
         organizer: "Organizer",

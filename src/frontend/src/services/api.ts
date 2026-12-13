@@ -45,7 +45,9 @@ export async function apiRequest<T>(
         }
         const error = payload?.error;
         const details = Array.isArray(error?.details)
-            ? error.details.filter((detail): detail is string => typeof detail === "string")
+            ? error.details.filter((detail): detail is string =>
+                typeof detail === "string"
+            )
             : [];
         const message = details.length > 0
             ? details.join(" ")
@@ -60,11 +62,12 @@ export async function apiRequest<T>(
 }
 
 export async function loadPublicData() {
-    const [categoriesResponse, venuesResponse, eventsResponse] = await Promise.all([
-        apiRequest<BackendCategory[]>("/api/categories"),
-        apiRequest<BackendVenue[]>("/api/venues"),
-        apiRequest<BackendEvent[]>("/api/events"),
-    ]);
+    const [categoriesResponse, venuesResponse, eventsResponse] = await Promise
+        .all([
+            apiRequest<BackendCategory[]>("/api/categories"),
+            apiRequest<BackendVenue[]>("/api/venues"),
+            apiRequest<BackendEvent[]>("/api/events"),
+        ]);
 
     return {
         categories: categoriesResponse.data?.details ?? [],
@@ -92,9 +95,12 @@ export async function authenticate(
         throw new Error("The backend did not return an authentication token.");
     }
 
-    const profileResponse = await apiRequest<AuthenticatedUser>("/api/users/me", {
-        headers: { Authorization: `Bearer ${token}` },
-    });
+    const profileResponse = await apiRequest<AuthenticatedUser>(
+        "/api/users/me",
+        {
+            headers: { Authorization: `Bearer ${token}` },
+        },
+    );
     const user = profileResponse.data?.details;
     if (!user) throw new Error("The backend did not return a user profile.");
 
@@ -162,7 +168,10 @@ export async function getEventRegistrationCount(eventId: string) {
     return response.data?.details?.count ?? 0;
 }
 
-export async function registerForEvent(eventId: string, eventFeeId: number | null) {
+export async function registerForEvent(
+    eventId: string,
+    eventFeeId: number | null,
+) {
     const response = await apiRequest<{ id: number }>(
         `/api/events/${eventId}/registrations`,
         {
@@ -179,7 +188,11 @@ export async function cancelEventRegistration(registrationId: number) {
     });
 }
 
-export async function createEvent(data: EventCreateData, categoryId: number, venueId: number) {
+export async function createEvent(
+    data: EventCreateData,
+    categoryId: number,
+    venueId: number,
+) {
     const fees = data.ticketTypes.map((ticket) => {
         const normalizedPrice = ticket.price.replace(/,/g, ".").trim();
         const price = Number(normalizedPrice);
@@ -207,9 +220,15 @@ export async function createEvent(data: EventCreateData, categoryId: number, ven
 
 export async function loadModerationQueue() {
     const [events, venues, categories] = await Promise.all([
-        apiRequest<BackendEventRequest[]>("/api/event-requests?mine=false&status=PENDING"),
-        apiRequest<BackendVenueRequest[]>("/api/venue-requests?mine=false&status=PENDING"),
-        apiRequest<BackendCategoryRequest[]>("/api/category-requests?mine=false&status=PENDING"),
+        apiRequest<BackendEventRequest[]>(
+            "/api/event-requests?mine=false&status=PENDING",
+        ),
+        apiRequest<BackendVenueRequest[]>(
+            "/api/venue-requests?mine=false&status=PENDING",
+        ),
+        apiRequest<BackendCategoryRequest[]>(
+            "/api/category-requests?mine=false&status=PENDING",
+        ),
     ]);
 
     return {
@@ -222,7 +241,9 @@ export async function loadModerationQueue() {
 export async function getMySuggestionRequests() {
     const [venues, categories] = await Promise.all([
         apiRequest<BackendVenueRequest[]>("/api/venue-requests?mine=true"),
-        apiRequest<BackendCategoryRequest[]>("/api/category-requests?mine=true"),
+        apiRequest<BackendCategoryRequest[]>(
+            "/api/category-requests?mine=true",
+        ),
     ]);
 
     return {
@@ -306,7 +327,10 @@ export async function createVenueRequest(venue: {
     });
 }
 
-export async function createCategoryRequest(name: string, parentId: number | null) {
+export async function createCategoryRequest(
+    name: string,
+    parentId: number | null,
+) {
     await apiRequest("/api/category-requests", {
         method: "POST",
         body: JSON.stringify({ name, parentId }),
@@ -314,10 +338,15 @@ export async function createCategoryRequest(name: string, parentId: number | nul
 }
 
 export async function approveCategoryRequest(id: number) {
-    await apiRequest(`/api/category-requests/${id}/approve`, { method: "POST" });
+    await apiRequest(`/api/category-requests/${id}/approve`, {
+        method: "POST",
+    });
 }
 
-export async function rejectCategoryRequest(id: number, rejectionReason: string) {
+export async function rejectCategoryRequest(
+    id: number,
+    rejectionReason: string,
+) {
     await apiRequest(`/api/category-requests/${id}/reject`, {
         method: "POST",
         body: JSON.stringify({ rejectionReason }),
@@ -330,7 +359,9 @@ export async function getUsers() {
 }
 
 export async function getUserLogin(userId: string): Promise<string | null> {
-    const response = await apiRequest<UserRecord>(`/api/users/${userId}/public`);
+    const response = await apiRequest<UserRecord>(
+        `/api/users/${userId}/public`,
+    );
     return response.data?.details?.login ?? null;
 }
 
@@ -340,7 +371,10 @@ export async function createUser(user: {
     password: string;
     role: "USER" | "MODERATOR";
 }) {
-    await apiRequest("/api/users", { method: "POST", body: JSON.stringify(user) });
+    await apiRequest("/api/users", {
+        method: "POST",
+        body: JSON.stringify(user),
+    });
 }
 
 export async function setUserRole(id: string, role: "USER" | "MODERATOR") {

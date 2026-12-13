@@ -11,7 +11,13 @@ import type {
 import { formatEventDate } from "../services/eventMapper.ts";
 import { categoryPath } from "../services/category.ts";
 import { SectionHeading } from "./EventBrowsePages.tsx";
-import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./ui.tsx";
+import {
+    buttonPrimary,
+    buttonSecondary,
+    cardClass,
+    Field,
+    inputClass,
+} from "./ui.tsx";
 
 type ModerationPageProps = {
     events: EventRecord[];
@@ -36,7 +42,11 @@ export function ModerationPage({
     onUpdateVenue,
 }: ModerationPageProps) {
     const [editingVenue, setEditingVenue] = useState<VenueRecord | null>(null);
-    const [venueDraft, setVenueDraft] = useState({ name: "", address: "", description: "" });
+    const [venueDraft, setVenueDraft] = useState({
+        name: "",
+        address: "",
+        description: "",
+    });
 
     function editVenue(venue: VenueRecord) {
         setEditingVenue(venue);
@@ -52,7 +62,11 @@ export function ModerationPage({
         const name = venueDraft.name.trim();
         const address = venueDraft.address.trim();
         if (!editingVenue || !name || !address) return;
-        onUpdateVenue(editingVenue, { name, address, description: venueDraft.description.trim() });
+        onUpdateVenue(editingVenue, {
+            name,
+            address,
+            description: venueDraft.description.trim(),
+        });
         setEditingVenue(null);
     }
 
@@ -66,14 +80,22 @@ export function ModerationPage({
             />
             <div className="grid gap-6 xl:grid-cols-2">
                 <section className={`${cardClass} p-6`}>
-                    <h2 className="text-xl font-black">Events Pending Approval</h2>
+                    <h2 className="text-xl font-black">
+                        Events Pending Approval
+                    </h2>
                     <div className="mt-4 space-y-3">
                         {events.map((event) => (
-                            <div key={event.id} className="rounded-2xl bg-slate-50 p-4">
+                            <div
+                                key={event.id}
+                                className="rounded-2xl bg-slate-50 p-4"
+                            >
                                 <div className="flex-1">
-                                    <h3 className="font-black">{event.title}</h3>
+                                    <h3 className="font-black">
+                                        {event.title}
+                                    </h3>
                                     <p className="mt-1 text-sm text-slate-500">
-                                        {event.organizer} · {formatEventDate(event.start)}
+                                        {event.organizer} ·{" "}
+                                        {formatEventDate(event.start)}
                                     </p>
                                     {event.advancePaymentRequired && (
                                         <p className="mt-1 text-xs font-bold text-amber-700">
@@ -83,15 +105,13 @@ export function ModerationPage({
                                 </div>
                                 <div className="mt-4 flex gap-2">
                                     <button
-                                        onClick={() =>
-                                            onApproveEvent(event.id)}
+                                        onClick={() => onApproveEvent(event.id)}
                                         className={buttonPrimary}
                                     >
                                         Approve
                                     </button>
                                     <button
-                                        onClick={() =>
-                                            onRejectEvent(event.id)}
+                                        onClick={() => onRejectEvent(event.id)}
                                         className={buttonSecondary}
                                     >
                                         Reject
@@ -111,12 +131,16 @@ export function ModerationPage({
                     <h2 className="text-xl font-black">Approved Venues</h2>
                     <div className="mt-4 space-y-3">
                         {venues.map((venue) => (
-                            <div key={venue.id} className="rounded-2xl bg-slate-50 p-4">
+                            <div
+                                key={venue.id}
+                                className="rounded-2xl bg-slate-50 p-4"
+                            >
                                 <h3 className="font-black">{venue.name}</h3>
-                                <p className="mt-1 text-sm text-slate-500">{venue.address}</p>
+                                <p className="mt-1 text-sm text-slate-500">
+                                    {venue.address}
+                                </p>
                                 <button
-                                    onClick={() =>
-                                        editVenue(venue)}
+                                    onClick={() => editVenue(venue)}
                                     className={`${buttonSecondary} mt-4`}
                                 >
                                     Edit Venue
@@ -132,10 +156,15 @@ export function ModerationPage({
                 </section>
 
                 <section className={`${cardClass} p-6 xl:col-span-2`}>
-                    <h2 className="text-xl font-black">Venue and Category Requests</h2>
+                    <h2 className="text-xl font-black">
+                        Venue and Category Requests
+                    </h2>
                     <div className="mt-4 grid gap-3 md:grid-cols-2">
                         {suggestions.map((suggestion) => (
-                            <div key={suggestion.id} className="rounded-xl bg-slate-50 p-4">
+                            <div
+                                key={suggestion.id}
+                                className="rounded-xl bg-slate-50 p-4"
+                            >
                                 <p className="text-xs font-bold uppercase text-emerald-700">
                                     {suggestion.kind === "venue"
                                         ? "Venue"
@@ -149,19 +178,27 @@ export function ModerationPage({
                                         : suggestion.name}
                                 </h3>
                                 {suggestion.address && (
-                                    <p className="text-sm text-slate-600">{suggestion.address}</p>
+                                    <p className="text-sm text-slate-600">
+                                        {suggestion.address}
+                                    </p>
                                 )}
                                 <div className="mt-4 flex gap-2">
                                     <button
                                         onClick={() =>
-                                            onReviewSuggestion(suggestion, true)}
+                                            onReviewSuggestion(
+                                                suggestion,
+                                                true,
+                                            )}
                                         className={buttonPrimary}
                                     >
                                         Approve
                                     </button>
                                     <button
                                         onClick={() =>
-                                            onReviewSuggestion(suggestion, false)}
+                                            onReviewSuggestion(
+                                                suggestion,
+                                                false,
+                                            )}
                                         className={buttonSecondary}
                                     >
                                         Reject
@@ -186,7 +223,12 @@ export function ModerationPage({
                         onSubmit={saveVenue}
                         className={`${cardClass} w-full max-w-md space-y-4 p-6 shadow-2xl`}
                     >
-                        <h2 id="edit-venue-title" className="text-xl font-black">Edit Venue</h2>
+                        <h2
+                            id="edit-venue-title"
+                            className="text-xl font-black"
+                        >
+                            Edit Venue
+                        </h2>
                         <Field label="Venue Name">
                             <input
                                 required
@@ -230,7 +272,9 @@ export function ModerationPage({
                             >
                                 Cancel
                             </button>
-                            <button className={buttonPrimary}>Save Venue</button>
+                            <button className={buttonPrimary}>
+                                Save Venue
+                            </button>
                         </div>
                     </form>
                 </div>
@@ -244,13 +288,18 @@ type CategoriesPageProps = {
     onCreateCategory: (name: string, parentId: number | null) => void;
 };
 
-export function CategoriesPage({ categories, onCreateCategory }: CategoriesPageProps) {
+export function CategoriesPage(
+    { categories, onCreateCategory }: CategoriesPageProps,
+) {
     const [openCategory, setOpenCategory] = useState<number | null>(null);
     const [editor, setEditor] = useState<CategoryEditor | null>(null);
     const [categoryName, setCategoryName] = useState("");
     const categoriesById = new Map(categories.map((item) => [item.id, item]));
 
-    function openEditor(mode: CategoryEditor["mode"], parent: number | null = null) {
+    function openEditor(
+        mode: CategoryEditor["mode"],
+        parent: number | null = null,
+    ) {
         setEditor({ mode, parent });
         setCategoryName("");
     }
@@ -259,7 +308,9 @@ export function CategoriesPage({ categories, onCreateCategory }: CategoriesPageP
         event.preventDefault();
         const name = categoryName.trim();
         if (!name || !editor) return;
-        const parentId = editor.mode === "add-subcategory" ? editor.parent : null;
+        const parentId = editor.mode === "add-subcategory"
+            ? editor.parent
+            : null;
         if (editor.mode === "add-subcategory" && parentId == null) return;
         onCreateCategory(name, parentId);
         if (editor.mode === "add-subcategory") setOpenCategory(editor.parent);
@@ -273,14 +324,20 @@ export function CategoriesPage({ categories, onCreateCategory }: CategoriesPageP
                 title="Event Categories"
                 text="Submit new categories or subcategories for approval. Existing categories are read-only."
                 action={
-                    <button onClick={() => openEditor("add-category")} className={buttonPrimary}>
+                    <button
+                        onClick={() => openEditor("add-category")}
+                        className={buttonPrimary}
+                    >
                         + Add Category
                     </button>
                 }
             />
             <div className="grid gap-5">
                 {categories.map((category) => (
-                    <section key={category.id} className={`${cardClass} overflow-hidden`}>
+                    <section
+                        key={category.id}
+                        className={`${cardClass} overflow-hidden`}
+                    >
                         <button
                             onClick={() =>
                                 setOpenCategory((prev) =>
@@ -298,14 +355,19 @@ export function CategoriesPage({ categories, onCreateCategory }: CategoriesPageP
                             <div className="border-t border-slate-200 px-6 py-5">
                                 <div className="flex flex-wrap gap-2">
                                     {category.children.map((childId) => {
-                                        const child = categoriesById.get(childId);
+                                        const child = categoriesById.get(
+                                            childId,
+                                        );
                                         return child
                                             ? (
                                                 <span
                                                     key={child.id}
                                                     className="rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-semibold text-slate-700"
                                                 >
-                                                    {categoryPath(child, categoriesById)}
+                                                    {categoryPath(
+                                                        child,
+                                                        categoriesById,
+                                                    )}
                                                 </span>
                                             )
                                             : null;
@@ -317,7 +379,11 @@ export function CategoriesPage({ categories, onCreateCategory }: CategoriesPageP
                                     )}
                                 </div>
                                 <button
-                                    onClick={() => openEditor("add-subcategory", category.id)}
+                                    onClick={() =>
+                                        openEditor(
+                                            "add-subcategory",
+                                            category.id,
+                                        )}
                                     className={`${buttonSecondary} mt-5`}
                                 >
                                     Add Subcategory
@@ -336,13 +402,19 @@ export function CategoriesPage({ categories, onCreateCategory }: CategoriesPageP
                         onSubmit={saveCategory}
                         className={`${cardClass} w-full max-w-md space-y-4 p-6 shadow-2xl`}
                     >
-                        <h2 id="category-editor-title" className="text-xl font-black">
-                            {editor.mode === "add-category" ? "Add Category" : "Add Subcategory"}
+                        <h2
+                            id="category-editor-title"
+                            className="text-xl font-black"
+                        >
+                            {editor.mode === "add-category"
+                                ? "Add Category"
+                                : "Add Subcategory"}
                         </h2>
                         {editor.mode === "add-subcategory" && (
                             <p className="text-sm text-slate-600">
-                                Parent category:{" "}
-                                {editor.parent == null ? "" : categoriesById.get(editor.parent)
+                                Parent category: {editor.parent == null
+                                    ? ""
+                                    : categoriesById.get(editor.parent)
                                     ? categoryPath(
                                         categoriesById.get(editor.parent)!,
                                         categoriesById,
@@ -359,7 +431,8 @@ export function CategoriesPage({ categories, onCreateCategory }: CategoriesPageP
                                 autoFocus
                                 required
                                 value={categoryName}
-                                onChange={(event) => setCategoryName(event.target.value)}
+                                onChange={(event) =>
+                                    setCategoryName(event.target.value)}
                                 className={inputClass}
                             />
                         </Field>
@@ -371,7 +444,9 @@ export function CategoriesPage({ categories, onCreateCategory }: CategoriesPageP
                             >
                                 Cancel
                             </button>
-                            <button className={buttonPrimary}>Submit for Approval</button>
+                            <button className={buttonPrimary}>
+                                Submit for Approval
+                            </button>
                         </div>
                     </form>
                 </div>
@@ -383,7 +458,12 @@ export function CategoriesPage({ categories, onCreateCategory }: CategoriesPageP
 type UsersPageProps = {
     users: UserRecord[];
     onCreateUser: (
-        user: { login: string; email: string; password: string; role: "USER" | "MODERATOR" },
+        user: {
+            login: string;
+            email: string;
+            password: string;
+            role: "USER" | "MODERATOR";
+        },
     ) => void;
     onUpdateRole: (user: UserRecord, role: "USER" | "MODERATOR") => void;
     onToggleActive: (user: UserRecord) => void;
@@ -442,7 +522,10 @@ export function UsersPage({
                 title="User Management"
                 text="Manage user access and account status. The Administrator role cannot be assigned here."
                 action={
-                    <button onClick={() => setShowNewUserForm(true)} className={buttonPrimary}>
+                    <button
+                        onClick={() => setShowNewUserForm(true)}
+                        className={buttonPrimary}
+                    >
                         + Add User
                     </button>
                 }
@@ -456,13 +539,18 @@ export function UsersPage({
                         onSubmit={addUser}
                         className={`${cardClass} w-full max-w-md space-y-4 p-6 shadow-2xl`}
                     >
-                        <h2 id="new-user-title" className="text-xl font-black">Add User</h2>
+                        <h2 id="new-user-title" className="text-xl font-black">
+                            Add User
+                        </h2>
                         <Field label="Login">
                             <input
                                 required
                                 value={newUser.login}
                                 onChange={(event) =>
-                                    setNewUser((prev) => ({ ...prev, login: event.target.value }))}
+                                    setNewUser((prev) => ({
+                                        ...prev,
+                                        login: event.target.value,
+                                    }))}
                                 className={inputClass}
                             />
                         </Field>
@@ -472,7 +560,10 @@ export function UsersPage({
                                 type="email"
                                 value={newUser.email}
                                 onChange={(event) =>
-                                    setNewUser((prev) => ({ ...prev, email: event.target.value }))}
+                                    setNewUser((prev) => ({
+                                        ...prev,
+                                        email: event.target.value,
+                                    }))}
                                 className={inputClass}
                             />
                         </Field>
@@ -496,7 +587,9 @@ export function UsersPage({
                                 onChange={(event) =>
                                     setNewUser((prev) => ({
                                         ...prev,
-                                        role: event.target.value as "USER" | "MODERATOR",
+                                        role: event.target.value as
+                                            | "USER"
+                                            | "MODERATOR",
                                     }))}
                                 className={inputClass}
                             >
@@ -512,7 +605,9 @@ export function UsersPage({
                             >
                                 Cancel
                             </button>
-                            <button className={buttonPrimary}>Create User</button>
+                            <button className={buttonPrimary}>
+                                Create User
+                            </button>
                         </div>
                     </form>
                 </div>
@@ -526,7 +621,10 @@ export function UsersPage({
                         onSubmit={saveProfile}
                         className={`${cardClass} w-full max-w-md space-y-4 p-6 shadow-2xl`}
                     >
-                        <h2 id="edit-profile-title" className="text-xl font-black">
+                        <h2
+                            id="edit-profile-title"
+                            className="text-xl font-black"
+                        >
                             Edit User Profile
                         </h2>
                         <Field label="Login">
@@ -562,7 +660,9 @@ export function UsersPage({
                             >
                                 Cancel
                             </button>
-                            <button className={buttonPrimary}>Save Changes</button>
+                            <button className={buttonPrimary}>
+                                Save Changes
+                            </button>
                         </div>
                     </form>
                 </div>
@@ -582,8 +682,12 @@ export function UsersPage({
                         <tbody className="divide-y divide-slate-200">
                             {users.map((user) => (
                                 <tr key={user.id}>
-                                    <td className="px-5 py-4 font-bold">{user.login}</td>
-                                    <td className="px-5 py-4 text-slate-500">{user.email}</td>
+                                    <td className="px-5 py-4 font-bold">
+                                        {user.login}
+                                    </td>
+                                    <td className="px-5 py-4 text-slate-500">
+                                        {user.email}
+                                    </td>
                                     <td className="px-5 py-4">
                                         {user.role === "ADMIN"
                                             ? (
@@ -597,14 +701,19 @@ export function UsersPage({
                                                     onChange={(event) =>
                                                         onUpdateRole(
                                                             user,
-                                                            event.target.value as
-                                                                | "USER"
-                                                                | "MODERATOR",
+                                                            event.target
+                                                                .value as
+                                                                    | "USER"
+                                                                    | "MODERATOR",
                                                         )}
                                                     className="rounded-lg border border-slate-300 px-2 py-1.5"
                                                 >
-                                                    <option value="USER">Registered User</option>
-                                                    <option value="MODERATOR">Moderator</option>
+                                                    <option value="USER">
+                                                        Registered User
+                                                    </option>
+                                                    <option value="MODERATOR">
+                                                        Moderator
+                                                    </option>
                                                 </select>
                                             )}
                                     </td>
@@ -624,16 +733,20 @@ export function UsersPage({
                                             <div className="flex flex-wrap gap-2">
                                                 <button
                                                     type="button"
-                                                    onClick={() => openProfileEditor(user)}
+                                                    onClick={() =>
+                                                        openProfileEditor(user)}
                                                     className={buttonSecondary}
                                                 >
                                                     Edit
                                                 </button>
                                                 <button
-                                                    onClick={() => onToggleActive(user)}
+                                                    onClick={() =>
+                                                        onToggleActive(user)}
                                                     className={buttonSecondary}
                                                 >
-                                                    {user.active ? "Block" : "Activate"}
+                                                    {user.active
+                                                        ? "Block"
+                                                        : "Activate"}
                                                 </button>
                                             </div>
                                         )}

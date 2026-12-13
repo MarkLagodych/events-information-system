@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { Navigate, Route, Routes } from "react-router";
 import { AuthPage } from "./components/AuthPage.tsx";
 import { ModerationPage, UsersPage } from "./components/AdminPages.tsx";
 import { PaymentPage } from "./components/PaymentPage.tsx";
@@ -108,7 +109,11 @@ interface EventDetailSectionProps {
     currentUserId?: string; // UUID
     onBack: () => void;
     onRegister: (event: EventRecord) => void;
-    onSubmitReview: (eventId: string, rating: number, comment: string) => Promise<void>;
+    onSubmitReview: (
+        eventId: string,
+        rating: number,
+        comment: string,
+    ) => Promise<void>;
     onRemoveReview: (eventId: string, reviewId: string) => Promise<void>;
     onEditComment: (commentId: number, body: string) => Promise<void>;
     onEditReview: (reviewId: number, rating: number) => Promise<void>;
@@ -214,7 +219,9 @@ function ModerationSection({
     async function decideEventRequest(id: string, approved: boolean) {
         let rejectionReason = "";
         if (!approved) {
-            const reason = window.prompt("Enter a reason for rejecting this event request:");
+            const reason = window.prompt(
+                "Enter a reason for rejecting this event request:",
+            );
             if (reason == null) return;
             rejectionReason = reason.trim();
             if (!rejectionReason) {
@@ -239,7 +246,9 @@ function ModerationSection({
     async function reviewSuggestion(suggestion: Suggestion, approved: boolean) {
         let rejectionReason = "";
         if (!approved) {
-            const reason = window.prompt("Enter a reason for rejecting this request:");
+            const reason = window.prompt(
+                "Enter a reason for rejecting this request:",
+            );
             if (reason == null) return;
             rejectionReason = reason.trim();
             if (!rejectionReason) {
@@ -250,11 +259,17 @@ function ModerationSection({
         try {
             if (suggestion.requestType === "venue") {
                 if (approved) await approveVenueRequest(suggestion.requestId);
-                else await rejectVenueRequest(suggestion.requestId, rejectionReason);
+                else {await rejectVenueRequest(
+                        suggestion.requestId,
+                        rejectionReason,
+                    );}
             } else if (approved) {
                 await approveCategoryRequest(suggestion.requestId);
             } else {
-                await rejectCategoryRequest(suggestion.requestId, rejectionReason);
+                await rejectCategoryRequest(
+                    suggestion.requestId,
+                    rejectionReason,
+                );
             }
             await onRefreshModerationData();
             onFlash(approved ? "Request approved." : "Request rejected.");
@@ -303,7 +318,9 @@ interface PaymentsSectionProps {
 }
 
 function PaymentsSection({ events, onFlash }: PaymentsSectionProps) {
-    const [registrations, setRegistrations] = useState<BackendEventRegistration[]>([]);
+    const [registrations, setRegistrations] = useState<
+        BackendEventRegistration[]
+    >([]);
     const [paidFeeIds, setPaidFeeIds] = useState<Set<number>>(new Set());
     const [loading, setLoading] = useState(true);
 
@@ -388,7 +405,11 @@ function UsersSection({ users, onUsersUpdated, onFlash }: UsersSectionProps) {
         }
     }
 
-    async function changeUserProfile(target: UserRecord, email: string, login: string) {
+    async function changeUserProfile(
+        target: UserRecord,
+        email: string,
+        login: string,
+    ) {
         try {
             await updateUserProfile(target.id, { email, login });
             onUsersUpdated(await getUsers());
@@ -402,7 +423,10 @@ function UsersSection({ users, onUsersUpdated, onFlash }: UsersSectionProps) {
         }
     }
 
-    async function changeUserRole(target: UserRecord, nextRole: "USER" | "MODERATOR") {
+    async function changeUserRole(
+        target: UserRecord,
+        nextRole: "USER" | "MODERATOR",
+    ) {
         try {
             await setUserRole(target.id, nextRole);
             onUsersUpdated(await getUsers());
@@ -442,7 +466,6 @@ function UsersSection({ users, onUsersUpdated, onFlash }: UsersSectionProps) {
 }
 
 interface AppContentProps {
-    page: string;
     user: AuthenticatedUser | null;
     isRegistered: boolean;
     canModerate: boolean;
@@ -477,7 +500,11 @@ interface AppContentProps {
     ) => Promise<void>;
     onSelectEvent: (eventId: string | null) => void;
     onRegisterForEvent: (event: EventRecord) => void;
-    onSubmitReview: (eventId: string, rating: number, comment: string) => Promise<void>;
+    onSubmitReview: (
+        eventId: string,
+        rating: number,
+        comment: string,
+    ) => Promise<void>;
     onRemoveReview: (eventId: string, reviewId: string) => Promise<void>;
     onEditComment: (commentId: number, body: string) => Promise<void>;
     onEditReview: (reviewId: number, rating: number) => Promise<void>;
@@ -492,7 +519,6 @@ interface AppContentProps {
 }
 
 export function AppContent({
-    page,
     user,
     isRegistered,
     canModerate,
@@ -580,118 +606,7 @@ export function AppContent({
             .catch((error: Error) => onFlash(`Could not update event: ${error.message}`));
     }
 
-    if (page === "login" || page === "register") {
-        return (
-            <AuthSection
-                mode={page}
-                busy={authBusy}
-                error={authError}
-                onClearError={onClearAuthError}
-                onNavigate={onNavigate}
-                onAuthenticate={onAuthenticate}
-            />
-        );
-    }
-
-    if (selectedEvent) {
-        return (
-            <EventDetailSection
-                event={selectedEvent}
-                registered={registeredIds.includes(selectedEvent.id)}
-                paymentPending={pendingPaymentIds.includes(selectedEvent.id)}
-                currentTime={currentTime}
-                canModerate={canModerate}
-                currentUserId={user?.id}
-                onBack={() => onSelectEvent(null)}
-                onRegister={onRegisterForEvent}
-                onSubmitReview={onSubmitReview}
-                onRemoveReview={onRemoveReview}
-                onEditComment={onEditComment}
-                onEditReview={onEditReview}
-            />
-        );
-    }
-
-    if (page === "calendar") {
-        return (
-            <CalendarPage
-                events={events.filter((event) => calendarIds.includes(event.id))}
-                onOpen={onSelectEvent}
-            />
-        );
-    }
-
-    if (page === "suggest" && isRegistered) {
-        return (
-            <SuggestPage
-                categories={categories}
-                requests={mySuggestions}
-                loading={mySuggestionsLoading}
-                error={mySuggestionsError}
-                onSubmit={(suggestion) => void onSubmitSuggestion(suggestion)}
-            />
-        );
-    }
-
-    if (page === "my-events") {
-        return (
-            <MyEventsPage
-                events={events.filter((event) =>
-                    event.owner === user?.id &&
-                    !myEventRequests.some((request) =>
-                        request.id === event.id && request.status === "Pending"
-                    )
-                )}
-                requests={myEventRequests}
-                venues={venues}
-                categories={categories}
-                onOpen={onSelectEvent}
-                onEdit={onEditEvent}
-                onDelete={onDeleteEvent}
-            />
-        );
-    }
-
-    if (page === "create") {
-        return (
-            <CreateEventSection
-                venues={venues}
-                categories={categories}
-                onSuggest={onSubmitSuggestion}
-                onEventsUpdated={onEventsUpdated}
-                onNavigate={onNavigate}
-                onFlash={onFlash}
-            />
-        );
-    }
-
-    if (page === "moderation") {
-        return (
-            <ModerationSection
-                pendingEvents={pendingEvents}
-                venues={venues}
-                suggestions={suggestions}
-                onRefreshModerationData={onRefreshModerationData}
-                onFlash={onFlash}
-            />
-        );
-    }
-
-    if (page === "payments" && isAdmin) {
-        return <PaymentsSection events={events} onFlash={onFlash} />;
-    }
-
-    if (page === "users") {
-        return (
-            <UsersSection
-                users={users}
-                onUsersUpdated={onUsersUpdated}
-                onFlash={onFlash}
-            />
-        );
-    }
-
-    return (
+    const eventsPage = (
         <EventsPage
             events={visibleEvents}
             categories={categories}
@@ -707,5 +622,148 @@ export function AppContent({
             pendingPaymentIds={pendingPaymentIds}
             currentTime={currentTime}
         />
+    );
+
+    return (
+        <Routes>
+            <Route path="/" element={eventsPage} />
+            <Route path="/spa/events" element={eventsPage} />
+            <Route
+                path="/spa/events/:eventId"
+                element={selectedEvent
+                    ? (
+                        <EventDetailSection
+                            event={selectedEvent}
+                            registered={registeredIds.includes(
+                                selectedEvent.id,
+                            )}
+                            paymentPending={pendingPaymentIds.includes(
+                                selectedEvent.id,
+                            )}
+                            currentTime={currentTime}
+                            canModerate={canModerate}
+                            currentUserId={user?.id}
+                            onBack={() => onSelectEvent(null)}
+                            onRegister={onRegisterForEvent}
+                            onSubmitReview={onSubmitReview}
+                            onRemoveReview={onRemoveReview}
+                            onEditComment={onEditComment}
+                            onEditReview={onEditReview}
+                        />
+                    )
+                    : eventsPage}
+            />
+            <Route
+                path="/spa/login"
+                element={
+                    <AuthSection
+                        mode="login"
+                        busy={authBusy}
+                        error={authError}
+                        onClearError={onClearAuthError}
+                        onNavigate={onNavigate}
+                        onAuthenticate={onAuthenticate}
+                    />
+                }
+            />
+            <Route
+                path="/spa/register"
+                element={
+                    <AuthSection
+                        mode="register"
+                        busy={authBusy}
+                        error={authError}
+                        onClearError={onClearAuthError}
+                        onNavigate={onNavigate}
+                        onAuthenticate={onAuthenticate}
+                    />
+                }
+            />
+            <Route
+                path="/spa/calendar"
+                element={
+                    <CalendarPage
+                        events={events.filter((event) => calendarIds.includes(event.id))}
+                        onOpen={onSelectEvent}
+                    />
+                }
+            />
+            <Route
+                path="/spa/suggest"
+                element={isRegistered
+                    ? (
+                        <SuggestPage
+                            categories={categories}
+                            requests={mySuggestions}
+                            loading={mySuggestionsLoading}
+                            error={mySuggestionsError}
+                            onSubmit={(suggestion) => void onSubmitSuggestion(suggestion)}
+                        />
+                    )
+                    : eventsPage}
+            />
+            <Route
+                path="/spa/my-events"
+                element={
+                    <MyEventsPage
+                        events={events.filter((event) =>
+                            event.owner === user?.id &&
+                            !myEventRequests.some((request) =>
+                                request.id === event.id &&
+                                request.status === "Pending"
+                            )
+                        )}
+                        requests={myEventRequests}
+                        venues={venues}
+                        categories={categories}
+                        onOpen={onSelectEvent}
+                        onEdit={onEditEvent}
+                        onDelete={onDeleteEvent}
+                    />
+                }
+            />
+            <Route
+                path="/spa/create"
+                element={
+                    <CreateEventSection
+                        venues={venues}
+                        categories={categories}
+                        onSuggest={onSubmitSuggestion}
+                        onEventsUpdated={onEventsUpdated}
+                        onNavigate={onNavigate}
+                        onFlash={onFlash}
+                    />
+                }
+            />
+            <Route
+                path="/spa/moderation"
+                element={
+                    <ModerationSection
+                        pendingEvents={pendingEvents}
+                        venues={venues}
+                        suggestions={suggestions}
+                        onRefreshModerationData={onRefreshModerationData}
+                        onFlash={onFlash}
+                    />
+                }
+            />
+            <Route
+                path="/spa/payments"
+                element={isAdmin
+                    ? <PaymentsSection events={events} onFlash={onFlash} />
+                    : eventsPage}
+            />
+            <Route
+                path="/spa/users"
+                element={
+                    <UsersSection
+                        users={users}
+                        onUsersUpdated={onUsersUpdated}
+                        onFlash={onFlash}
+                    />
+                }
+            />
+            <Route path="*" element={<Navigate to="/spa/events" replace />} />
+        </Routes>
     );
 }

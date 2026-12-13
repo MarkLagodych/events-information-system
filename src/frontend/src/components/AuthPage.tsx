@@ -10,7 +10,9 @@ type AuthPageProps = {
     onSubmit: (credentials: Credentials) => void;
 };
 
-export function AuthPage({ mode, busy, error, onModeChange, onSubmit }: AuthPageProps) {
+export function AuthPage(
+    { mode, busy, error, onModeChange, onSubmit }: AuthPageProps,
+) {
     const [identifier, setIdentifier] = useState("");
     const [email, setEmail] = useState("");
     const [login, setLogin] = useState("");
@@ -47,7 +49,8 @@ export function AuthPage({ mode, busy, error, onModeChange, onSubmit }: AuthPage
                                     type="email"
                                     autoComplete="email"
                                     value={email}
-                                    onChange={(event) => setEmail(event.target.value)}
+                                    onChange={(event) =>
+                                        setEmail(event.target.value)}
                                     className={inputClass}
                                 />
                             </Field>
@@ -56,7 +59,8 @@ export function AuthPage({ mode, busy, error, onModeChange, onSubmit }: AuthPage
                                     required
                                     autoComplete="username"
                                     value={login}
-                                    onChange={(event) => setLogin(event.target.value)}
+                                    onChange={(event) =>
+                                        setLogin(event.target.value)}
                                     className={inputClass}
                                 />
                             </Field>
@@ -68,7 +72,8 @@ export function AuthPage({ mode, busy, error, onModeChange, onSubmit }: AuthPage
                                 required
                                 autoComplete="username"
                                 value={identifier}
-                                onChange={(event) => setIdentifier(event.target.value)}
+                                onChange={(event) =>
+                                    setIdentifier(event.target.value)}
                                 className={inputClass}
                             />
                         </Field>
@@ -79,26 +84,36 @@ export function AuthPage({ mode, busy, error, onModeChange, onSubmit }: AuthPage
                         type="password"
                         minLength={8}
                         maxLength={72}
-                        autoComplete={registering ? "new-password" : "current-password"}
+                        autoComplete={registering
+                            ? "new-password"
+                            : "current-password"}
                         value={password}
                         onChange={(event) => setPassword(event.target.value)}
                         className={inputClass}
                     />
                 </Field>
                 {error && (
-                    <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
+                    <p
+                        role="alert"
+                        className="rounded-xl bg-red-50 p-3 text-sm text-red-700"
+                    >
                         {error}
                     </p>
                 )}
                 <button disabled={busy} className={`${buttonPrimary} w-full`}>
-                    {busy ? "Please wait..." : registering ? "Create account" : "Sign in"}
+                    {busy
+                        ? "Please wait..."
+                        : registering
+                        ? "Create account"
+                        : "Sign in"}
                 </button>
             </form>
             <p className="mt-5 text-center text-sm text-slate-500">
                 {registering ? "Already registered?" : "New to Eventis?"}{" "}
                 <button
                     type="button"
-                    onClick={() => onModeChange(registering ? "login" : "register")}
+                    onClick={() =>
+                        onModeChange(registering ? "login" : "register")}
                     className="font-bold text-emerald-700 hover:underline"
                 >
                     {registering ? "Sign in" : "Create an account"}

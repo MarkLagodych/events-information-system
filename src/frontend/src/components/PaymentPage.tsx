@@ -30,12 +30,15 @@ export function PaymentPage({
     );
 
     function getPaymentDetails(registration: BackendEventRegistration) {
-        const event = events.find((item) => item.id === String(registration.eventId));
+        const event = events.find((item) =>
+            item.id === String(registration.eventId)
+        );
         const ticket = event?.ticketTypes.find(
             (item) => item.id === registration.eventFeeId,
         );
         return {
-            eventTitle: event?.title || registration.eventTitle || `Event #${registration.eventId}`,
+            eventTitle: event?.title || registration.eventTitle ||
+                `Event #${registration.eventId}`,
             eventStart: event?.start,
             ticketName: ticket?.name,
             amount: ticket?.price === "Free" ? null : ticket?.price,
@@ -62,12 +65,16 @@ export function PaymentPage({
                                         <th className="px-5 py-4">Ticket</th>
                                         <th className="px-5 py-4">Amount</th>
                                         <th className="px-5 py-4">Status</th>
-                                        <th className="px-5 py-4 text-right">Action</th>
+                                        <th className="px-5 py-4 text-right">
+                                            Action
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-200">
                                     {pendingPayments.map((registration) => {
-                                        const details = getPaymentDetails(registration);
+                                        const details = getPaymentDetails(
+                                            registration,
+                                        );
                                         return (
                                             <tr key={registration.id}>
                                                 <td className="px-5 py-4">
@@ -81,15 +88,20 @@ export function PaymentPage({
                                                     </span>
                                                     {details.eventStart && (
                                                         <span className="mt-1 block text-xs text-slate-500">
-                                                            {formatEventDate(details.eventStart)}
+                                                            {formatEventDate(
+                                                                details
+                                                                    .eventStart,
+                                                            )}
                                                         </span>
                                                     )}
                                                 </td>
                                                 <td className="px-5 py-4 text-slate-600">
-                                                    {details.ticketName || "Paid ticket"}
+                                                    {details.ticketName ||
+                                                        "Paid ticket"}
                                                 </td>
                                                 <td className="px-5 py-4 font-black text-slate-900">
-                                                    {details.amount || "Amount unavailable"}
+                                                    {details.amount ||
+                                                        "Amount unavailable"}
                                                 </td>
                                                 <td className="px-5 py-4">
                                                     <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-700">
@@ -100,7 +112,9 @@ export function PaymentPage({
                                                     <button
                                                         type="button"
                                                         onClick={() =>
-                                                            onConfirmPayment(registration.id)}
+                                                            onConfirmPayment(
+                                                                registration.id,
+                                                            )}
                                                         className={buttonPrimary}
                                                     >
                                                         Confirm Payment

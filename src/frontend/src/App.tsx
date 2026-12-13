@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
+import { useLocation, useMatch, useNavigate } from "react-router";
 import { AppHeader, RegistrationModal } from "./components/AppChrome.tsx";
 import {
     filterVisibleEvents,
@@ -16,21 +17,33 @@ import type { CategoryRecord } from "./types.ts";
 import "./App.css";
 
 export function App() {
-    const [page, setPage] = useState("events");
+    const location = useLocation();
+    const routerNavigate = useNavigate();
+    const eventMatch = useMatch("/spa/events/:eventId");
     const [query, setQuery] = useState("");
     const [category, setCategory] = useState<CategoryRecord | null>(null);
-    const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
     const [mobileMenu, setMobileMenu] = useState(false);
 
     const { notice, flash } = useNotice();
     const currentTime = useCurrentTime();
 
+    // URL `/spa/abc/def` -> page `abc`, fall back to `events`
+    const page = location.pathname === "/" ? "events" : location.pathname.split("/")[2] ?? "events";
+
+    const selectedEventId = eventMatch?.params.eventId ?? null;
+
     const navigate = useCallback((nextPage: string) => {
-        setPage(nextPage);
-        setSelectedEventId(null);
+        const path = `/spa/${nextPage}`;
+        routerNavigate(path);
         setMobileMenu(false);
         window.scrollTo({ top: 0, behavior: "smooth" });
-    }, []);
+    }, [routerNavigate]);
+
+    const selectEvent = useCallback((eventId: string | null) => {
+        routerNavigate(
+            eventId ? `/spa/events/${encodeURIComponent(eventId)}` : "/spa/events",
+        );
+    }, [routerNavigate]);
 
     const auth = useAuthSession(flash, navigate);
     const { users, setUsers } = useAdminUsers(auth.isAdmin, page, flash);
@@ -110,7 +123,6 @@ export function App() {
             />
             <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
                 <AppContent
-                    page={page}
                     user={auth.user}
                     isRegistered={auth.isRegistered}
                     canModerate={auth.canModerate}
@@ -140,7 +152,7 @@ export function App() {
                     onClearAuthError={() => auth.setAuthError("")}
                     onNavigate={navigate}
                     onAuthenticate={auth.authenticate}
-                    onSelectEvent={setSelectedEventId}
+                    onSelectEvent={selectEvent}
                     onRegisterForEvent={registration.registerForEvent}
                     onSubmitReview={catalog.submitEventReview}
                     onRemoveReview={catalog.removeEventReview}

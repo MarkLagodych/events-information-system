@@ -25,7 +25,11 @@ import {
     updateEventReview,
 } from "./services/api.ts";
 import { toEventRecord } from "./services/eventMapper.ts";
-import { categoryAndDescendantIds, categoryPath, flattenCategories } from "./services/category.ts";
+import {
+    categoryAndDescendantIds,
+    categoryPath,
+    flattenCategories,
+} from "./services/category.ts";
 
 import type {
     AuthenticatedUser,
@@ -40,7 +44,9 @@ import type {
 
 type PublicDataResponse = Awaited<ReturnType<typeof loadPublicData>>;
 type ModerationQueueResponse = Awaited<ReturnType<typeof loadModerationQueue>>;
-type MySuggestionRequestsResponse = Awaited<ReturnType<typeof getMySuggestionRequests>>;
+type MySuggestionRequestsResponse = Awaited<
+    ReturnType<typeof getMySuggestionRequests>
+>;
 type EventFeedbackResponse = Awaited<ReturnType<typeof getEventFeedback>>;
 
 export function formatStatus(status: string): string {
@@ -87,7 +93,9 @@ export function mapCatalogData(publicData: PublicDataResponse) {
         ]),
     );
     const categoryIds = Object.fromEntries(
-        categoryRecords.map((item) => [categoryNames.get(item.id) ?? item.name, item.id]),
+        categoryRecords.map((
+            item,
+        ) => [categoryNames.get(item.id) ?? item.name, item.id]),
     );
     const categories = flattenCategories(categoryRecords);
 
@@ -129,9 +137,13 @@ export function mapModerationSuggestions(
             id: `category-${item.id}`,
             requestId: item.id,
             requestType: "category" as const,
-            kind: item.parentId == null ? ("category" as const) : ("subcategory" as const),
+            kind: item.parentId == null
+                ? ("category" as const)
+                : ("subcategory" as const),
             name: item.name,
-            parent: item.parentId == null ? undefined : categoryNames.get(item.parentId),
+            parent: item.parentId == null
+                ? undefined
+                : categoryNames.get(item.parentId),
         })),
     ];
 }
@@ -156,7 +168,9 @@ export function mapMySuggestions(
         })),
         ...requests.categories.map((item) => ({
             id: `category-${item.id}`,
-            kind: item.parentId == null ? ("category" as const) : ("subcategory" as const),
+            kind: item.parentId == null
+                ? ("category" as const)
+                : ("subcategory" as const),
             name: item.name,
             parent: item.parentId == null
                 ? undefined
@@ -173,7 +187,9 @@ export function mapEventFeedback(
     loginById: Map<string, string>,
 ) {
     const resolveAuthor = (authorId: string) =>
-        authorId === user?.id ? user.login : loginById.get(authorId) ?? "Attendee";
+        authorId === user?.id
+            ? user.login
+            : loginById.get(authorId) ?? "Attendee";
 
     const feedback = [
         ...reviews.map((review) => ({
@@ -195,7 +211,9 @@ export function mapEventFeedback(
         })),
     ];
 
-    const ratings = feedback.flatMap((item) => (item.rating == null ? [] : [item.rating]));
+    const ratings = feedback.flatMap((
+        item,
+    ) => (item.rating == null ? [] : [item.rating]));
     const rating = ratings.length
         ? ratings.reduce((total, value) => total + value, 0) / ratings.length
         : null;
@@ -273,7 +291,9 @@ export function useAuthSession(
     const [authError, setAuthError] = useState("");
     const [registeredIds, setRegisteredIds] = useState<string[]>([]);
     const [calendarIds, setCalendarIds] = useState<string[]>([]);
-    const [registrationIds, setRegistrationIds] = useState<Record<string, number>>({});
+    const [registrationIds, setRegistrationIds] = useState<
+        Record<string, number>
+    >({});
     const [pendingPaymentIds, setPendingPaymentIds] = useState<string[]>([]);
 
     function clearAuthState() {
@@ -307,7 +327,9 @@ export function useAuthSession(
             )
             .map((registration) => registration.eventId);
         const ids = registrations
-            .filter((registration) => !pendingIds.includes(registration.eventId))
+            .filter((registration) =>
+                !pendingIds.includes(registration.eventId)
+            )
             .map((registration) => registration.eventId);
         const idsByEvent = Object.fromEntries(
             registrations.map((registration) => [
@@ -329,14 +351,20 @@ export function useAuthSession(
                 .then((currentUser) => {
                     if (mounted && currentUser) {
                         setUser(currentUser);
-                        void loadMyRegistrations(savedToken).catch((error: Error) => {
-                            if (mounted) {
-                                if (/401|unauthorized/i.test(error.message)) {
-                                    clearAuthState();
+                        void loadMyRegistrations(savedToken).catch(
+                            (error: Error) => {
+                                if (mounted) {
+                                    if (
+                                        /401|unauthorized/i.test(error.message)
+                                    ) {
+                                        clearAuthState();
+                                    }
+                                    flash(
+                                        `Could not load your registrations: ${error.message}`,
+                                    );
                                 }
-                                flash(`Could not load your registrations: ${error.message}`);
-                            }
-                        });
+                            },
+                        );
                     }
                 })
                 .catch((error: Error) => {
@@ -347,7 +375,9 @@ export function useAuthSession(
                     setRegistrationIds({});
                     setPendingPaymentIds([]);
                     if (mounted) {
-                        flash(`Your saved session could not be restored: ${error.message}`);
+                        flash(
+                            `Your saved session could not be restored: ${error.message}`,
+                        );
                     }
                 });
         }
@@ -379,9 +409,17 @@ export function useAuthSession(
                 flash(`Could not load your registrations: ${error.message}`);
             });
             onNavigate("events");
-            flash(mode === "login" ? "Signed in successfully." : "Account created successfully.");
+            flash(
+                mode === "login"
+                    ? "Signed in successfully."
+                    : "Account created successfully.",
+            );
         } catch (error) {
-            setAuthError(error instanceof Error ? error.message : "Authentication failed.");
+            setAuthError(
+                error instanceof Error
+                    ? error.message
+                    : "Authentication failed.",
+            );
         } finally {
             setAuthBusy(false);
         }
@@ -425,14 +463,20 @@ export function useAuthSession(
     };
 }
 
-export function useAdminUsers(isAdmin: boolean, page: string, flash: (message: string) => void) {
+export function useAdminUsers(
+    isAdmin: boolean,
+    page: string,
+    flash: (message: string) => void,
+) {
     const [users, setUsers] = useState<UserRecord[]>([]);
 
     useEffect(() => {
         if (isAdmin && page === "users") {
             getUsers()
                 .then(setUsers)
-                .catch((error: Error) => flash(`Could not load users: ${error.message}`));
+                .catch((error: Error) =>
+                    flash(`Could not load users: ${error.message}`)
+                );
         }
     }, [page, isAdmin, flash]);
 
@@ -477,7 +521,9 @@ export function useCatalogData({
             if (preserveAttendees) {
                 setEvents((previousEvents) => {
                     const attendeesById = new Map(
-                        previousEvents.map((event) => [event.id, event.attendees]),
+                        previousEvents.map((
+                            event,
+                        ) => [event.id, event.attendees]),
                     );
                     return mapped.events.map((event) => ({
                         ...event,
@@ -489,14 +535,17 @@ export function useCatalogData({
             }
 
             void resolveUserLogins(
-                mapped.events.flatMap((event) => event.owner ? [event.owner] : []),
+                mapped.events.flatMap((event) =>
+                    event.owner ? [event.owner] : []
+                ),
             ).then((loginById) => {
                 setEvents((previousEvents) =>
                     previousEvents.map((event) =>
                         event.owner
                             ? {
                                 ...event,
-                                organizer: loginById.get(event.owner) ?? event.organizer,
+                                organizer: loginById.get(event.owner) ??
+                                    event.organizer,
                             }
                             : event
                     )
@@ -518,7 +567,9 @@ export function useCatalogData({
             .catch((error: Error) => {
                 if (mounted) {
                     setEventsError(error.message);
-                    flash(`Could not load events and event data: ${error.message}`);
+                    flash(
+                        `Could not load events and event data: ${error.message}`,
+                    );
                 }
             })
             .finally(() => {
@@ -543,7 +594,8 @@ export function useCatalogData({
         );
         setEvents((prev) =>
             prev.map((event) => {
-                const count = counts.find(([eventId]) => eventId === event.id)?.[1];
+                const count = counts.find(([eventId]) => eventId === event.id)
+                    ?.[1];
                 return count == null ? event : { ...event, attendees: count };
             })
         );
@@ -551,9 +603,11 @@ export function useCatalogData({
 
     useEffect(() => {
         if (events.length === 0) return;
-        void refreshEventAttendees(events.map((event) => event.id)).catch((error: Error) => {
-            flash(`Could not load attendee counts: ${error.message}`);
-        });
+        void refreshEventAttendees(events.map((event) => event.id)).catch(
+            (error: Error) => {
+                flash(`Could not load attendee counts: ${error.message}`);
+            },
+        );
     }, [isRegistered, canModerate, events.length, page]);
 
     const refreshEventFeedback = useCallback(
@@ -570,7 +624,9 @@ export function useCatalogData({
             );
             setEvents((prev) =>
                 prev.map((event) =>
-                    event.id === eventId ? { ...event, reviews: feedback, rating } : event
+                    event.id === eventId
+                        ? { ...event, reviews: feedback, rating }
+                        : event
                 )
             );
         },
@@ -584,7 +640,11 @@ export function useCatalogData({
         });
     }, [selectedEventId, refreshEventFeedback, flash]);
 
-    async function submitEventReview(eventId: string, rating: number, comment: string) {
+    async function submitEventReview(
+        eventId: string,
+        rating: number,
+        comment: string,
+    ) {
         if (!registeredIds.includes(eventId)) return;
         const event = events.find((item) => item.id === eventId);
         if (!event || new Date(event.end).getTime() >= currentTime) return;
@@ -601,7 +661,9 @@ export function useCatalogData({
             } catch (refreshError) {
                 flash(
                     `Could not save your review or refresh feedback: ${
-                        refreshError instanceof Error ? refreshError.message : "Request failed."
+                        refreshError instanceof Error
+                            ? refreshError.message
+                            : "Request failed."
                     }`,
                 );
                 return;
@@ -686,7 +748,9 @@ interface UseEventRegistrationParams {
     pendingPaymentIds: string[];
     setRegisteredIds: React.Dispatch<React.SetStateAction<string[]>>;
     setCalendarIds: React.Dispatch<React.SetStateAction<string[]>>;
-    setRegistrationIds: React.Dispatch<React.SetStateAction<Record<string, number>>>;
+    setRegistrationIds: React.Dispatch<
+        React.SetStateAction<Record<string, number>>
+    >;
     setPendingPaymentIds: React.Dispatch<React.SetStateAction<string[]>>;
     setEvents: React.Dispatch<React.SetStateAction<EventRecord[]>>;
     refreshEventAttendees: (eventIds: string[]) => Promise<void>;
@@ -709,14 +773,19 @@ export function useEventRegistration({
     currentTime,
     flash,
 }: UseEventRegistrationParams) {
-    const [registrationEventId, setRegistrationEventId] = useState<string | null>(null);
+    const [registrationEventId, setRegistrationEventId] = useState<
+        string | null
+    >(null);
     const [selectedTicketType, setSelectedTicketType] = useState("");
 
-    const registrationEvent = events.find((event) => event.id === registrationEventId);
+    const registrationEvent = events.find((event) =>
+        event.id === registrationEventId
+    );
     const selectedTicket = registrationEvent?.ticketTypes.find(
         (ticket) => ticket.name === selectedTicketType,
     );
-    const paymentRequired = registrationEvent?.advancePaymentRequired === true &&
+    const paymentRequired =
+        registrationEvent?.advancePaymentRequired === true &&
         selectedTicket != null &&
         selectedTicket.price.trim().toLowerCase() !== "free";
 
@@ -728,7 +797,9 @@ export function useEventRegistration({
             return cancelRegistration(event.id);
         }
         if (pendingPaymentIds.includes(event.id)) {
-            return flash("Payment pending. You can register after the administrator confirms it.");
+            return flash(
+                "Payment pending. You can register after the administrator confirms it.",
+            );
         }
         if (new Date(event.start).getTime() <= currentTime) {
             return flash("Registration is closed for this event.");
@@ -767,7 +838,9 @@ export function useEventRegistration({
                     : event
             )
         );
-        flash("Registration cancelled. The event was removed from your calendar.");
+        flash(
+            "Registration cancelled. The event was removed from your calendar.",
+        );
     }
 
     async function confirmRegistration() {
@@ -790,7 +863,9 @@ export function useEventRegistration({
                 selectedTicket?.id ?? null,
             );
             if (registrationId == null) {
-                throw new Error("The backend did not return a registration ID.");
+                throw new Error(
+                    "The backend did not return a registration ID.",
+                );
             }
             setRegistrationIds((prev) => ({
                 ...prev,
@@ -806,14 +881,20 @@ export function useEventRegistration({
         }
         if (paymentRequired) {
             setPendingPaymentIds((prev) =>
-                prev.includes(registrationEvent.id) ? prev : [...prev, registrationEvent.id]
+                prev.includes(registrationEvent.id)
+                    ? prev
+                    : [...prev, registrationEvent.id]
             );
         } else {
             setRegisteredIds((prev) =>
-                prev.includes(registrationEvent.id) ? prev : [...prev, registrationEvent.id]
+                prev.includes(registrationEvent.id)
+                    ? prev
+                    : [...prev, registrationEvent.id]
             );
             setCalendarIds((prev) =>
-                prev.includes(registrationEvent.id) ? prev : [...prev, registrationEvent.id]
+                prev.includes(registrationEvent.id)
+                    ? prev
+                    : [...prev, registrationEvent.id]
             );
         }
         if (!paymentRequired) {
@@ -824,11 +905,13 @@ export function useEventRegistration({
                         : event
                 )
             );
-            void refreshEventAttendees([registrationEvent.id]).catch((error: Error) => {
-                flash(
-                    `Registration saved, but attendee count could not be refreshed: ${error.message}`,
-                );
-            });
+            void refreshEventAttendees([registrationEvent.id]).catch(
+                (error: Error) => {
+                    flash(
+                        `Registration saved, but attendee count could not be refreshed: ${error.message}`,
+                    );
+                },
+            );
         }
         setRegistrationEventId(null);
         flash(
@@ -880,13 +963,19 @@ export function useModerationAndSuggestions({
     const [myEventRequests, setMyEventRequests] = useState<EventRecord[]>([]);
 
     const refreshModerationData = useCallback(async () => {
-        const [queue, publicData] = await Promise.all([loadModerationQueue(), loadPublicData()]);
-        const { categoriesById, venuesById, categoryNames } = applyPublicCatalog(
-            publicData,
-            true,
-        );
+        const [queue, publicData] = await Promise.all([
+            loadModerationQueue(),
+            loadPublicData(),
+        ]);
+        const { categoriesById, venuesById, categoryNames } =
+            applyPublicCatalog(
+                publicData,
+                true,
+            );
         setPendingEvents(
-            queue.events.map((event) => toEventRecord(event, categoriesById, venuesById)),
+            queue.events.map((event) =>
+                toEventRecord(event, categoriesById, venuesById)
+            ),
         );
         setSuggestions(mapModerationSuggestions(queue, categoryNames));
     }, [applyPublicCatalog]);
@@ -898,7 +987,9 @@ export function useModerationAndSuggestions({
             const requests = await getMySuggestionRequests();
             setMySuggestions(mapMySuggestions(requests, categoryIds));
         } catch (error) {
-            const message = error instanceof Error ? error.message : "Request failed.";
+            const message = error instanceof Error
+                ? error.message
+                : "Request failed.";
             setMySuggestionsError(message);
             throw error;
         } finally {
@@ -936,7 +1027,9 @@ export function useModerationAndSuggestions({
     useEffect(() => {
         if (isRegistered && page === "suggest") {
             refreshMySuggestions().catch((error: Error) => {
-                flash(`Could not load your pending suggestions: ${error.message}`);
+                flash(
+                    `Could not load your pending suggestions: ${error.message}`,
+                );
             });
         }
     }, [page, isRegistered, refreshMySuggestions, flash]);
@@ -958,11 +1051,16 @@ export function useModerationAndSuggestions({
                     description: suggestion.description?.trim() ?? "",
                 });
             } else {
-                const parentId = suggestion.kind === "subcategory" ? suggestion.parentId : null;
+                const parentId = suggestion.kind === "subcategory"
+                    ? suggestion.parentId
+                    : null;
                 if (suggestion.kind === "subcategory" && parentId == null) {
                     throw new Error("Choose an existing parent category.");
                 }
-                await createCategoryRequest(suggestion.name.trim(), parentId ?? null);
+                await createCategoryRequest(
+                    suggestion.name.trim(),
+                    parentId ?? null,
+                );
             }
             flash("Request submitted for moderator review.");
             if (isUser) {
