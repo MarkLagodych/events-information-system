@@ -537,6 +537,49 @@ export function AppContent({
     onCategoryChange,
     onFlash,
 }: AppContentProps) {
+    function onDeleteEvent(event: EventRecord) {
+        if (!window.confirm(`Delete "${event.title}"?`)) return;
+
+        void deleteEvent(event.id)
+            .then(() => onRefreshMyEvents())
+            .then(async () => {
+                const publicData = await loadPublicData();
+                onEventsUpdated(mapCatalogData(publicData).events);
+            })
+            .then(() => onFlash("Event deleted."))
+            .catch((error: Error) => onFlash(`Could not delete event: ${error.message}`));
+    }
+
+    function onEditEvent(event: EventRecord) {
+        void updateEvent(event.id, {
+            title: event.title,
+            description: event.description,
+            startsAt: event.start,
+            endsAt: event.end,
+            capacity: event.capacity ?? undefined,
+            removeCapacity: undefined,
+            advancePaymentRequired: event.advancePaymentRequired,
+            fees: event.ticketTypes.map((ticket) => {
+                const normalizedPrice = ticket.price
+                    .replace(/,/g, ".")
+                    .replace(/[^0-9.]/g, "");
+                return { name: ticket.name, price: Number(normalizedPrice) };
+            }),
+            categoryId: event.categoryId,
+            venueId: event.venueId,
+        })
+            .then(() =>
+                Promise.all([
+                    onRefreshMyEvents(),
+                    loadPublicData().then((publicData) => {
+                        onEventsUpdated(mapCatalogData(publicData).events);
+                    }),
+                ])
+            )
+            .then(() => onFlash("Event updated."))
+            .catch((error: Error) => onFlash(`Could not update event: ${error.message}`));
+    }
+
     if (page === "login" || page === "register") {
         return (
             <AuthSection
@@ -603,50 +646,8 @@ export function AppContent({
                 venues={venues}
                 categories={categories}
                 onOpen={onSelectEvent}
-                onEdit={(event) => {
-                    void updateEvent(event.id, {
-                        title: event.title,
-                        description: event.description,
-                        startsAt: event.start,
-                        endsAt: event.end,
-                        capacity: event.capacity ?? undefined,
-                        removeCapacity: undefined,
-                        advancePaymentRequired: event.advancePaymentRequired,
-                        fees: event.ticketTypes.map((ticket) => {
-                            const normalizedPrice = ticket.price
-                                .replace(/,/g, ".")
-                                .replace(/[^0-9.]/g, "");
-                            return { name: ticket.name, price: Number(normalizedPrice) };
-                        }),
-                        categoryId: event.categoryId,
-                        venueId: event.venueId,
-                    })
-                        .then(() =>
-                            Promise.all([
-                                onRefreshMyEvents(),
-                                loadPublicData().then((publicData) => {
-                                    onEventsUpdated(mapCatalogData(publicData).events);
-                                }),
-                            ])
-                        )
-                        .then(() => onFlash("Event updated."))
-                        .catch((error: Error) =>
-                            onFlash(`Could not update event: ${error.message}`)
-                        );
-                }}
-                onDelete={(event) => {
-                    if (!window.confirm(`Delete "${event.title}"?`)) return;
-                    void deleteEvent(event.id)
-                        .then(() => onRefreshMyEvents())
-                        .then(async () => {
-                            const publicData = await loadPublicData();
-                            onEventsUpdated(mapCatalogData(publicData).events);
-                        })
-                        .then(() => onFlash("Event deleted."))
-                        .catch((error: Error) =>
-                            onFlash(`Could not delete event: ${error.message}`)
-                        );
-                }}
+                onEdit={onEditEvent}
+                onDelete={onDeleteEvent}
             />
         );
     }

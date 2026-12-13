@@ -8,6 +8,7 @@
     "npm:@vitejs/plugin-react@^6.1.1": "6.1.1_vite@8.3.0_@types+node@24.13.6",
     "npm:oxlint@^1.81.0": "1.83.0",
     "npm:react-dom@^19.2.8": "19.3.0_react@19.3.0",
+    "npm:react-router@^8.5.4": "8.5.4_@types+react@19.3.0_@types+react-dom@19.3.0_react@19.3.0_react-dom@19.3.0",
     "npm:react@^19.2.8": "19.3.0",
     "npm:tailwindcss@^4.3.3": "4.3.3",
     "npm:typescript@~6.0.2": "6.0.3",
@@ -138,6 +139,9 @@
       "integrity": "sha512-LZRubd7ph13QmAg4fFecTYVZkiYbROR2Htaxh/ufWRkDhPOm2wrwaEYR89e0YpPFD3dqBrPoxS7myBw5hmYA7Q==",
       "os": ["win32"],
       "cpu": ["x64"]
+    },
+    "@remix-run/route-pattern@0.22.1": {
+      "integrity": "sha512-czdGJWh09Lapvcqt7Vb09KlrU2PhRJ8xQaI+AItTuD9aDJ5MAgxnS38lnys6Ll+6RJEqPiaUqTwIQhVLwFvv+w=="
     },
     "@rolldown/binding-android-arm-eabi@1.2.9": {
       "integrity": "sha512-tNISae1QEf/vkb3xkRcjV5SEdzPE97We5IVaa2Z8jSszQPZ8U60B/YCYpw4QI7VidYsBtKavczXf+DyDs9WGxw==",
@@ -338,6 +342,9 @@
         "@rolldown/pluginutils",
         "vite"
       ]
+    },
+    "cookie-es@3.1.1": {
+      "integrity": "sha512-UaXxwISYJPTr9hwQxMFYZ7kNhSXboMXP+Z3TRX6f1/NyaGPfuNUZOWP1pUEb75B2HjfklIYLVRfWiFZJyC6Npg=="
     },
     "csstype@3.2.3": {
       "integrity": "sha512-z1HGKcYy2xA8AGQfwrn0PAy+PB7X/GSj3UVJW9qKyn43xWa+gl5nXmU4qqLMRzWVLFC8KusUX8T/0kCiOYpAIQ=="
@@ -577,6 +584,22 @@
         "scheduler"
       ]
     },
+    "react-router@8.5.4_@types+react@19.3.0_@types+react-dom@19.3.0_react@19.3.0_react-dom@19.3.0": {
+      "integrity": "sha512-3ZBpdF373JnGSbLLCleX0lLtBlazee2wglvSiyA1R0WARYs/hXHgWpkvkPBaysDYXnAYtRoaOsZtrwAV5SrQlQ==",
+      "dependencies": [
+        "@remix-run/route-pattern",
+        "@types/react",
+        "@types/react-dom",
+        "cookie-es",
+        "react",
+        "react-dom"
+      ],
+      "optionalPeers": [
+        "@types/react",
+        "@types/react-dom",
+        "react-dom"
+      ]
+    },
     "react@19.3.0": {
       "integrity": "sha512-E8LUcbtBWt20bbl2YoHfx4ZDBdxVTfOKtCZn9cDSJ4l6/nuoApcpIBcj47t2wZoVX8g2ZHuMHbiShgCR1T5Sog=="
     },
@@ -660,6 +683,7 @@
         "npm:@vitejs/plugin-react@^6.1.1",
         "npm:oxlint@^1.81.0",
         "npm:react-dom@^19.2.8",
+        "npm:react-router@^8.5.4",
         "npm:react@^19.2.8",
         "npm:tailwindcss@^4.3.3",
         "npm:typescript@~6.0.2",

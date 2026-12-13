@@ -46,7 +46,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET,
                     "/",
                     "/index.html",
-                    "/assets/**"
+                    "/assets/**",
+                    "/spa/**"
                 ).permitAll()
 
                 // Backend
