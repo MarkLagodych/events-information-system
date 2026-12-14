@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FormEvent } from "react";
+import { SubmitEvent } from "react";
 import { categoryPath } from "../services/category.ts";
 import { CategoryRecord, PendingSuggestion, SuggestionDraft } from "../types.ts";
 import { buttonPrimary, cardClass, Field, inputClass } from "./ui.tsx";
@@ -32,7 +32,7 @@ export function SuggestPage({
         if (!parent && categories.length) setParent(categories[0]);
     }, [categories, parent]);
 
-    function submit(event: FormEvent<HTMLFormElement>) {
+    function submit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
         const normalizedName = name.trim();
         if (!normalizedName) return;

@@ -487,7 +487,6 @@ interface AppContentProps {
     mySuggestionsError: string;
     myEventRequests: EventRecord[];
     query: string;
-    category: CategoryRecord | null;
     registeredIds: string[];
     pendingPaymentIds: string[];
     calendarIds: string[];
@@ -540,7 +539,6 @@ export function AppContent({
     mySuggestionsError,
     myEventRequests,
     query,
-    category,
     registeredIds,
     pendingPaymentIds,
     calendarIds,
@@ -614,7 +612,6 @@ export function AppContent({
             error={eventsError}
             query={query}
             setQuery={onQueryChange}
-            category={category}
             setCategory={onCategoryChange}
             onOpen={onSelectEvent}
             onRegister={onRegisterForEvent}

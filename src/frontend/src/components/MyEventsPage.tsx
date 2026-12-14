@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FormEvent } from "react";
+import { SubmitEvent } from "react";
 import { formatEventDate } from "../services/eventMapper.ts";
 import { categoryPath } from "../services/category.ts";
 import { CategoryRecord, EventRecord, TicketType, VenueRecord } from "../types.ts";
@@ -115,7 +115,7 @@ export function MyEventsPage(
         }));
     }
 
-    function submitEdit(formEvent: FormEvent<HTMLFormElement>) {
+    function submitEdit(formEvent: SubmitEvent<HTMLFormElement>) {
         formEvent.preventDefault();
         if (!editingEvent) return;
         const title = editForm.title.trim();

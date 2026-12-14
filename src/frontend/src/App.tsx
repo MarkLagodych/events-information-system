@@ -144,7 +144,6 @@ export function App() {
                     mySuggestionsError={moderation.mySuggestionsError}
                     myEventRequests={moderation.myEventRequests}
                     query={query}
-                    category={category}
                     registeredIds={auth.registeredIds}
                     pendingPaymentIds={auth.pendingPaymentIds}
                     calendarIds={auth.calendarIds}

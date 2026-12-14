@@ -2,7 +2,6 @@ import { ReactNode } from "react";
 import { formatEventDate } from "../services/eventMapper.ts";
 import { CategoryRecord, EventRecord } from "../types.ts";
 import { buttonPrimary, cardClass, inputClass } from "./ui.tsx";
-import { categoryPath } from "../services/category.ts";
 import { CategorySelector } from "./ui.tsx";
 
 export function NavButton(
@@ -76,7 +75,6 @@ export function EventsPage(
         error,
         query,
         setQuery,
-        category,
         setCategory,
         onOpen,
         onRegister,
@@ -90,7 +88,6 @@ export function EventsPage(
         error: string;
         query: string;
         setQuery: (query: string) => void;
-        category: CategoryRecord | null;
         setCategory: (category: CategoryRecord | null) => void;
         onOpen: (id: string) => void;
         onRegister: (event: EventRecord) => void;

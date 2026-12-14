@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FormEvent } from "react";
+import { SubmitEvent } from "react";
 import {
     CategoryEditor,
     CategoryRecord,
@@ -51,7 +51,7 @@ export function ModerationPage({
         });
     }
 
-    function saveVenue(event: FormEvent<HTMLFormElement>) {
+    function saveVenue(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
         const name = venueDraft.name.trim();
         const address = venueDraft.address.trim();
@@ -297,7 +297,7 @@ export function CategoriesPage(
         setCategoryName("");
     }
 
-    function saveCategory(event: FormEvent<HTMLFormElement>) {
+    function saveCategory(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
         const name = categoryName.trim();
         if (!name || !editor) return;
@@ -479,7 +479,7 @@ export function UsersPage({
         setProfileDraft({ login: user.login, email: user.email });
     }
 
-    function saveProfile(event: FormEvent<HTMLFormElement>) {
+    function saveProfile(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
         if (!editingUser) return;
         onUpdateProfile(
@@ -490,7 +490,7 @@ export function UsersPage({
         setEditingUser(null);
     }
 
-    function addUser(event: FormEvent<HTMLFormElement>) {
+    function addUser(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
         onCreateUser({
             login: newUser.login.trim(),
