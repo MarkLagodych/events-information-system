@@ -1,6 +1,72 @@
 import { UserRecord } from "../types.ts";
 import { buttonSecondary, cardClass } from "./utils.tsx";
 
+function User({ user, onEdit, onUpdateRole, onToggleActive }: {
+    user: UserRecord;
+    onEdit: (user: UserRecord) => void;
+    onUpdateRole: (user: UserRecord, role: "USER" | "MODERATOR") => void;
+    onToggleActive: (user: UserRecord) => void;
+}) {
+    return (
+        <>
+            <td className="px-5 py-4 font-bold">{user.login}</td>
+            <td className="px-5 py-4 text-slate-500">{user.email}</td>
+            <td className="px-5 py-4">
+                {user.role === "ADMIN"
+                    ? (
+                        <span className="font-semibold">
+                            Administrator (protected)
+                        </span>
+                    )
+                    : (
+                        <select
+                            value={user.role}
+                            onChange={(event) =>
+                                onUpdateRole(
+                                    user,
+                                    event.target.value as "USER" | "MODERATOR",
+                                )}
+                            className="rounded-lg border border-slate-300 px-2 py-1.5"
+                        >
+                            <option value="USER">Registered User</option>
+                            <option value="MODERATOR">Moderator</option>
+                        </select>
+                    )}
+            </td>
+            <td className="px-5 py-4">
+                <span
+                    className={`rounded-full px-2.5 py-1 text-xs font-bold ${
+                        user.active
+                            ? "bg-emerald-100 text-emerald-700"
+                            : "bg-rose-100 text-rose-700"
+                    }`}
+                >
+                    {user.active ? "Active" : "Blocked"}
+                </span>
+            </td>
+            <td className="px-5 py-4">
+                {user.role !== "ADMIN" && (
+                    <div className="flex flex-wrap gap-2">
+                        <button
+                            type="button"
+                            onClick={() => onEdit(user)}
+                            className={buttonSecondary}
+                        >
+                            Edit
+                        </button>
+                        <button
+                            onClick={() => onToggleActive(user)}
+                            className={buttonSecondary}
+                        >
+                            {user.active ? "Block" : "Activate"}
+                        </button>
+                    </div>
+                )}
+            </td>
+        </>
+    );
+}
+
 export function UsersTable(
     { users, onEdit, onUpdateRole, onToggleActive }: {
         users: UserRecord[];
@@ -25,60 +91,12 @@ export function UsersTable(
                     <tbody className="divide-y divide-slate-200">
                         {users.map((user) => (
                             <tr key={user.id}>
-                                <td className="px-5 py-4 font-bold">{user.login}</td>
-                                <td className="px-5 py-4 text-slate-500">{user.email}</td>
-                                <td className="px-5 py-4">
-                                    {user.role === "ADMIN"
-                                        ? (
-                                            <span className="font-semibold">
-                                                Administrator (protected)
-                                            </span>
-                                        )
-                                        : (
-                                            <select
-                                                value={user.role}
-                                                onChange={(event) =>
-                                                    onUpdateRole(
-                                                        user,
-                                                        event.target.value as "USER" | "MODERATOR",
-                                                    )}
-                                                className="rounded-lg border border-slate-300 px-2 py-1.5"
-                                            >
-                                                <option value="USER">Registered User</option>
-                                                <option value="MODERATOR">Moderator</option>
-                                            </select>
-                                        )}
-                                </td>
-                                <td className="px-5 py-4">
-                                    <span
-                                        className={`rounded-full px-2.5 py-1 text-xs font-bold ${
-                                            user.active
-                                                ? "bg-emerald-100 text-emerald-700"
-                                                : "bg-rose-100 text-rose-700"
-                                        }`}
-                                    >
-                                        {user.active ? "Active" : "Blocked"}
-                                    </span>
-                                </td>
-                                <td className="px-5 py-4">
-                                    {user.role !== "ADMIN" && (
-                                        <div className="flex flex-wrap gap-2">
-                                            <button
-                                                type="button"
-                                                onClick={() => onEdit(user)}
-                                                className={buttonSecondary}
-                                            >
-                                                Edit
-                                            </button>
-                                            <button
-                                                onClick={() => onToggleActive(user)}
-                                                className={buttonSecondary}
-                                            >
-                                                {user.active ? "Block" : "Activate"}
-                                            </button>
-                                        </div>
-                                    )}
-                                </td>
+                                <User
+                                    user={user}
+                                    onEdit={onEdit}
+                                    onUpdateRole={onUpdateRole}
+                                    onToggleActive={onToggleActive}
+                                />
                             </tr>
                         ))}
                         {users.length === 0 && (
