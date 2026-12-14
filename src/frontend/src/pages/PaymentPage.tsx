@@ -1,7 +1,7 @@
 import { BackendEventRegistration } from "../types.ts";
 import { formatEventDate } from "../services/eventMapper.ts";
-import { SectionHeading } from "./EventBrowsePages.tsx";
-import { buttonPrimary, cardClass } from "./utils.tsx";
+import { SectionHeading } from "../components/nav.tsx";
+import { buttonPrimary, cardClass } from "../components/utils.tsx";
 
 type PaymentPageProps = {
     registrations: BackendEventRegistration[];

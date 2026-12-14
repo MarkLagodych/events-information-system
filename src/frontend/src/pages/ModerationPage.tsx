@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { EventRecord, Suggestion, VenueRecord } from "../types.ts";
-import { SectionHeading } from "./EventBrowsePages.tsx";
-import { EditVenueDialog, VenueDraft } from "./EditVenueDialog.tsx";
+import { SectionHeading } from "../components/nav.tsx";
+import { EditVenueDialog, VenueDraft } from "../components/EditVenueDialog.tsx";
 import {
     ApprovedVenuesPanel,
     PendingEventsPanel,
     SuggestionRequestsPanel,
-} from "./ModerationPanels.tsx";
+} from "../components/ModerationPanels.tsx";
 
 type ModerationPageProps = {
     events: EventRecord[];

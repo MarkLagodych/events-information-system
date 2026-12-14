@@ -2,9 +2,9 @@ import { SubmitEvent, useState } from "react";
 
 import { categoryPath } from "../services/category.ts";
 import { CategoryRecord, PendingSuggestion, SuggestionDraft } from "../types.ts";
-import { buttonPrimary, cardClass, Field, inputClass } from "./utils.tsx";
-import { SectionHeading } from "./EventBrowsePages.tsx";
-import { CategorySelector } from "./CategorySelector.tsx";
+import { buttonPrimary, cardClass, Field, inputClass } from "../components/utils.tsx";
+import { SectionHeading } from "../components/nav.tsx";
+import { CategorySelector } from "../components/CategorySelector.tsx";
 
 export function SuggestPage({
     categories,

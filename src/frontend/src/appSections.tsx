@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router";
-import { AuthPage } from "./components/AuthPage.tsx";
-import { ModerationPage } from "./components/ModerationPage.tsx";
-import { UsersPage } from "./components/UsersPage.tsx";
-import { PaymentPage } from "./components/PaymentPage.tsx";
-import { EventsPage } from "./components/EventBrowsePages.tsx";
-import { EventDetail } from "./components/EventDetailPage.tsx";
-import { CreateEventPage } from "./components/CreateEventPage.tsx";
-import { CalendarPage } from "./components/CalendarPage.tsx";
-import { MyEventsPage } from "./components/MyEventsPage.tsx";
-import { SuggestPage } from "./components/SuggestPage.tsx";
+import { AuthPage } from "./pages/AuthPage.tsx";
+import { ModerationPage } from "./pages/ModerationPage.tsx";
+import { UsersPage } from "./pages/UsersPage.tsx";
+import { PaymentPage } from "./pages/PaymentPage.tsx";
+import { EventsPage } from "./pages/EventBrowsePage.tsx";
+import { EventDetail } from "./pages/EventDetailPage.tsx";
+import { CreateEventPage } from "./pages/CreateEventPage.tsx";
+import { CalendarPage } from "./pages/CalendarPage.tsx";
+import { MyEventsPage } from "./pages/MyEventsPage.tsx";
+import { SuggestPage } from "./pages/SuggestPage.tsx";
 import {
     approveCategoryRequest,
     approveEventRequest,

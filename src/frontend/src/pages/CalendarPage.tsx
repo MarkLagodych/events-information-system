@@ -1,7 +1,7 @@
 import { EventRecord } from "../types.ts";
 import { formatEventDate } from "../services/eventMapper.ts";
-import { cardClass } from "./utils.tsx";
-import { SectionHeading } from "./EventBrowsePages.tsx";
+import { cardClass } from "../components/utils.tsx";
+import { SectionHeading } from "../components/nav.tsx";
 
 export function CalendarPage(
     { events, onOpen }: { events: EventRecord[]; onOpen: (id: string) => void },

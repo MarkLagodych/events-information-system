@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { SubmitEvent } from "react";
 import { CategoryRecord, EventRecord, TicketType, VenueRecord } from "../types.ts";
-import { EventEditDialog, EventEditForm } from "./EventEditDialog.tsx";
-import { EventRequestCard } from "./EventRequestCard.tsx";
-import { OwnedEventCard } from "./OwnedEventCard.tsx";
-import { cardClass } from "./utils.tsx";
-import { SectionHeading } from "./EventBrowsePages.tsx";
+import { EventEditDialog, EventEditForm } from "../components/EventEditDialog.tsx";
+import { EventRequestCard } from "../components/EventRequestCard.tsx";
+import { OwnedEventCard } from "../components/OwnedEventCard.tsx";
+import { cardClass } from "../components/utils.tsx";
+import { SectionHeading } from "../components/nav.tsx";
 
 export function MyEventsPage(
     {

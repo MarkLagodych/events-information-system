@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { SectionHeading } from "./EventBrowsePages.tsx";
+import { SectionHeading } from "../components/nav.tsx";
 
 import {
     CategoryRecord,
@@ -10,11 +10,17 @@ import {
     VenueRecord,
 } from "../types.ts";
 
-import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./utils.tsx";
+import {
+    buttonPrimary,
+    buttonSecondary,
+    cardClass,
+    Field,
+    inputClass,
+} from "../components/utils.tsx";
 
-import { CategorySelector } from "./CategorySelector.tsx";
+import { CategorySelector } from "../components/CategorySelector.tsx";
 
-import { EventSuggestionDialog } from "./EventSuggestionDialog.tsx";
+import { EventSuggestionDialog } from "../components/EventSuggestionDialog.tsx";
 
 type EventFormState = {
     title: string;

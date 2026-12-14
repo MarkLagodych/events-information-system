@@ -1,9 +1,14 @@
 import { useState } from "react";
 import { UserRecord } from "../types.ts";
-import { SectionHeading } from "./EventBrowsePages.tsx";
-import { NewUserDialog, NewUserDraft, ProfileDraft, UserProfileDialog } from "./UserDialogs.tsx";
-import { UsersTable } from "./UsersTable.tsx";
-import { buttonPrimary } from "./utils.tsx";
+import { SectionHeading } from "../components/nav.tsx";
+import {
+    NewUserDialog,
+    NewUserDraft,
+    ProfileDraft,
+    UserProfileDialog,
+} from "../components/UserDialogs.tsx";
+import { UsersTable } from "../components/UsersTable.tsx";
+import { buttonPrimary } from "../components/utils.tsx";
 
 type UsersPageProps = {
     users: UserRecord[];
