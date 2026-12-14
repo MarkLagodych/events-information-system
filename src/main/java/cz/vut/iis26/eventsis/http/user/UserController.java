@@ -51,6 +51,7 @@ public class UserController {
         @PathVariable UUID userId,
         HttpServletRequest request
     ) {
+        // TODO: retrieve email as well
         UserModel user = service.getPublicProfile(userId);
 
         return new GlobalOkDto(
@@ -68,6 +69,7 @@ public class UserController {
     public GlobalOkDto getAllUsers(
         HttpServletRequest request
     ) {
+        // TODO: pagination
         List<UserModel> users = service.getAll();
 
         return new GlobalOkDto(

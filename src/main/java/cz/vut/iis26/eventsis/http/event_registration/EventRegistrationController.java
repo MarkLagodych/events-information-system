@@ -72,6 +72,8 @@ public class EventRegistrationController {
         @RequestParam(value = "mine", defaultValue = "true") boolean mine,
         HttpServletRequest request
     ) {
+        // TODO: pagination
+
         List<GetEventRegistrationResponseDto> response =
             mapper.toGetResponseList(
                 service.getUserOrAllEventRegistrations(mine)
@@ -90,6 +92,8 @@ public class EventRegistrationController {
         @PathVariable("eventId") Long eventId,
         HttpServletRequest request
     ) {
+        // TODO: pagination
+
         List<GetEventRegistrationResponseDto> response =
             mapper.toGetResponseList(
                 service.getEventRegistrations(eventId)

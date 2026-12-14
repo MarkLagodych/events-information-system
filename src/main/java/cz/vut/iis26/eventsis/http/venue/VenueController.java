@@ -41,6 +41,8 @@ public class VenueController {
     public GlobalOkDto getAllApprovedVenues(
         HttpServletRequest request
     ) {
+        // TODO: pagination
+
         List<ApprovedVenueResponseDto> response =
             mapper.toApprovedResponseList(service.getAllApproved());
 
@@ -91,6 +93,8 @@ public class VenueController {
         @RequestParam(value = "status", required = false) ApprovalStatus status,
         HttpServletRequest request
     ) {
+        // TODO: maybe pagination
+
         List<GetVenueResponseDto> response = mapper.toGetResponseList(
             service.getUserOrAll(new GetUserOrAllVenuesArgs(mine, status))
         );

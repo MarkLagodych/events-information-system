@@ -39,6 +39,8 @@ public class CommentController {
         @PathVariable("eventId") Long eventId,
         HttpServletRequest request
     ) {
+        // TODO: pagination
+
         List<GetCommentResponseDto> response =
             mapper.toGetResponseList(service.getComments(eventId));
 

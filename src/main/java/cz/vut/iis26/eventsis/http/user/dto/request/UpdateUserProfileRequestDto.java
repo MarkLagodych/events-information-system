@@ -12,6 +12,8 @@ import lombok.Getter;
 @AtLeastOneFieldNotNull(fields = {"email", "login"})
 public class UpdateUserProfileRequestDto {
 
+    // TODO: add password
+
     @Email
     @Size(max = 255)
     @Pattern(

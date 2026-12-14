@@ -39,6 +39,8 @@ public class ReviewController {
         @PathVariable("eventId") Long eventId,
         HttpServletRequest request
     ) {
+        // TODO: pagination
+
         List<GetReviewResponseDto> response =
             mapper.toGetResponseList(service.getAllReviews(eventId));
 

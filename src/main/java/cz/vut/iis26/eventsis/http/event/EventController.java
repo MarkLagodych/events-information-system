@@ -42,6 +42,8 @@ public class EventController {
         @RequestParam(value = "categoryId", required = false) Long categoryId,
         HttpServletRequest request
     ) {
+        // TODO: pagination
+
         List<ApprovedEventResponseDto> response =
             mapper.toGetApprovedResponseList(
                 service.getAllApproved(categoryId)
@@ -94,6 +96,8 @@ public class EventController {
         @RequestParam(value = "status", required = false) ApprovalStatus status,
         HttpServletRequest request
     ) {
+        // TODO: pagination
+
         List<GetEventResponseDto> response = mapper.toGetResponseList(
             service.getUserOrAll(new GetUserOrAllEventsArgs(mine, status))
         );
