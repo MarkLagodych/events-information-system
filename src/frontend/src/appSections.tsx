@@ -7,7 +7,8 @@ import { PaymentPage } from "./components/PaymentPage.tsx";
 import { EventsPage } from "./components/EventBrowsePages.tsx";
 import { EventDetail } from "./components/EventDetailPage.tsx";
 import { CreateEventPage } from "./components/CreateEventPage.tsx";
-import { CalendarPage, MyEventsPage } from "./components/MyEventsPage.tsx";
+import { CalendarPage } from "./components/CalendarPage.tsx";
+import { MyEventsPage } from "./components/MyEventsPage.tsx";
 import { SuggestPage } from "./components/SuggestPage.tsx";
 import {
     approveCategoryRequest,
