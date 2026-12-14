@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { ReactNode, useState } from "react";
 
 import { CategoryRecord } from "../types.ts";
 
@@ -20,5 +20,102 @@ export function Field(
             </span>
             {children}
         </label>
+    );
+}
+
+function SelectSubcategory(
+    { parentCategory, onSelect, categoriesById }: {
+        parentCategory: CategoryRecord | null;
+        onSelect: (category: CategoryRecord | null) => void;
+        categoriesById: Map<number, CategoryRecord>;
+    },
+) {
+    function onChange(e: React.ChangeEvent<HTMLSelectElement>) {
+        if (e.target.value === "") {
+            onSelect(null);
+            return;
+        }
+
+        const selectedId = parseInt(e.target.value);
+
+        const selectedCategory = categoriesById.get(selectedId) ?? null;
+
+        if (selectedCategory) {
+            onSelect(selectedCategory);
+        }
+    }
+
+    function toplevelCategories(): CategoryRecord[] {
+        return [...categoriesById.values()].filter((cat) => cat.parent === null);
+    }
+
+    const displayIds = parentCategory?.children ??
+        toplevelCategories().map((cat) => cat.id);
+
+    return (
+        <select
+            className={inputClass}
+            value={parentCategory?.id ?? ""}
+            onChange={onChange}
+        >
+            <option value="">All {parentCategory && "sub"}categories</option>
+            {displayIds.map((childId) => (
+                <option key={childId} value={childId}>
+                    {categoriesById.get(childId)?.name}
+                </option>
+            ))}
+        </select>
+    );
+}
+
+function SelectedCategory(
+    { category }: { category: CategoryRecord },
+) {
+    return (
+        <span>
+            {category.name + " / "}
+        </span>
+    );
+}
+
+export function CategorySelector(
+    { onSetCategory, categoriesById }: {
+        onSetCategory: (category: CategoryRecord | null) => void;
+        categoriesById: Map<number, CategoryRecord>;
+    },
+) {
+    const [selectedPath, setSelectedPath] = useState<CategoryRecord[]>([]);
+
+    return (
+        <div className="flex flex-wrap items-center gap-2">
+            {selectedPath.map((category) => (
+                <SelectedCategory key={category.id} category={category} />
+            ))}
+            <div className="flex flex-row gap-2">
+                <SelectSubcategory
+                    parentCategory={selectedPath[selectedPath.length - 1] ?? null}
+                    onSelect={(category) => {
+                        if (category) {
+                            setSelectedPath((prev) => [...prev, category]);
+                            onSetCategory(category);
+                        } else {
+                            setSelectedPath([]);
+                            onSetCategory(null);
+                        }
+                    }}
+                    categoriesById={categoriesById}
+                />
+                <button
+                    type="button"
+                    className={buttonSecondary}
+                    onClick={() => {
+                        setSelectedPath([]);
+                        onSetCategory(null);
+                    }}
+                >
+                    Clear
+                </button>
+            </div>
+        </div>
     );
 }

@@ -34,6 +34,7 @@ import {
     PendingSuggestion,
     Suggestion,
     SuggestionDraft,
+    TicketType,
     UserRecord,
     VenueRecord,
 } from "./types.ts";
@@ -732,6 +733,17 @@ interface UseEventRegistrationParams {
     flash: (message: string) => void;
 }
 
+interface UseEventRegistrationReturn {
+    registrationEvent: EventRecord | undefined;
+    selectedTicketType: string;
+    setSelectedTicketType: React.Dispatch<React.SetStateAction<string>>;
+    paymentRequired: boolean;
+    selectedTicket: TicketType | undefined;
+    registerForEvent: (event: EventRecord) => void | Promise<void>;
+    confirmRegistration: () => Promise<void>;
+    cancelRegistration: () => void;
+}
+
 export function useEventRegistration({
     events,
     isRegistered,
@@ -746,7 +758,7 @@ export function useEventRegistration({
     refreshEventAttendees,
     currentTime,
     flash,
-}: UseEventRegistrationParams) {
+}: UseEventRegistrationParams): UseEventRegistrationReturn {
     const [registrationEventId, setRegistrationEventId] = useState<
         string | null
     >(null);

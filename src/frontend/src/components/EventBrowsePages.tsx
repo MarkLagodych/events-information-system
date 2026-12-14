@@ -3,6 +3,7 @@ import { formatEventDate } from "../services/eventMapper.ts";
 import { CategoryRecord, EventRecord } from "../types.ts";
 import { buttonPrimary, cardClass, inputClass } from "./ui.tsx";
 import { categoryPath } from "../services/category.ts";
+import { CategorySelector } from "./ui.tsx";
 
 export function NavButton(
     { active, onClick, children }: {
@@ -120,29 +121,17 @@ export function EventsPage(
             <section
                 className={`relative -mt-5 mx-3 p-4 sm:mx-8 sm:p-5 ${cardClass}`}
             >
-                <div className="grid gap-3 md:grid-cols-[1fr_220px]">
+                <div className="flex flex-col gap-2">
                     <input
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         className={inputClass}
                         placeholder="Search events, seminars, venues..."
                     />
-                    <select
-                        value={category?.id ?? ""}
-                        onChange={(event) =>
-                            setCategory(
-                                categories.find((item) => item.id === Number(event.target.value)) ??
-                                    null,
-                            )}
-                        className={inputClass}
-                    >
-                        <option value="">All categories</option>
-                        {categories.map((item) => (
-                            <option key={item.id} value={item.id}>
-                                {categoryPath(item, categoriesById)}
-                            </option>
-                        ))}
-                    </select>
+                    <CategorySelector
+                        categoriesById={categoriesById}
+                        onSetCategory={setCategory}
+                    />
                 </div>
             </section>
 
