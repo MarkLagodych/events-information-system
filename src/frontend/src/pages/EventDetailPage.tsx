@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { SubmitEvent, useState } from "react";
 import { formatEventDate } from "../services/eventMapper.ts";
 import { EventRecord } from "../types.ts";
 import {
@@ -18,6 +18,222 @@ function Info(
                 {title}
             </p>
             <p className="mt-1 font-semibold text-slate-800">{value}</p>
+        </div>
+    );
+}
+
+function ReviewForm(
+    { rating, comment, onRatingChange, onCommentChange, onSubmit }: {
+        rating: string;
+        comment: string;
+        onRatingChange: (rating: string) => void;
+        onCommentChange: (comment: string) => void;
+        onSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
+    },
+) {
+    return (
+        <form onSubmit={onSubmit} className="mt-4 space-y-3">
+            <Field label="Your rating">
+                <select
+                    value={rating}
+                    onChange={(event) => onRatingChange(event.target.value)}
+                    className={inputClass}
+                >
+                    <option value="5">5 stars</option>
+                    <option value="4">4 stars</option>
+                    <option value="3">3 stars</option>
+                    <option value="2">2 stars</option>
+                    <option value="1">1 star</option>
+                </select>
+            </Field>
+            <Field label="Comment">
+                <textarea
+                    required
+                    value={comment}
+                    onChange={(event) => onCommentChange(event.target.value)}
+                    className={`${inputClass} min-h-24`}
+                />
+            </Field>
+            <button className={buttonPrimary}>Post Review</button>
+        </form>
+    );
+}
+
+function ReviewCard(
+    { review, currentUserId, canModerate, onRemoveReview, onEditComment, onEditReview }: {
+        review: EventRecord["reviews"][number];
+        currentUserId?: string;
+        canModerate: boolean;
+        onRemoveReview: (reviewId: string) => void;
+        onEditComment: (commentId: number, body: string) => void;
+        onEditReview: (reviewId: number, rating: number) => void;
+    },
+) {
+    const isAuthor = review.authorId === currentUserId;
+
+    const canEditRating = isAuthor && review.reviewId != null;
+
+    function editRating() {
+        const value = window.prompt(
+            "Edit rating (1-5)",
+            String(review.rating ?? 5),
+        );
+        const rating = Number(value);
+        if (
+            value != null &&
+            rating >= 1 &&
+            rating <= 5
+        ) {
+            onEditReview(review.reviewId!, rating);
+        }
+    }
+
+    function editComment() {
+        const body = window.prompt(
+            "Edit comment",
+            review.comment,
+        );
+        if (body != null && body.trim()) {
+            onEditComment(
+                review.commentId!,
+                body.trim(),
+            );
+        }
+    }
+
+    return (
+        <article className="rounded-xl bg-slate-50 p-4">
+            <div className="flex items-center justify-between gap-3">
+                <strong>{review.author}</strong>
+                {review.rating != null && (
+                    <span className="text-sm font-bold text-amber-600">
+                        ★ {review.rating}/5
+                    </span>
+                )}
+            </div>
+            {review.comment && <p className="mt-2 text-sm text-slate-700">{review.comment}</p>}
+            {canEditRating &&
+                (
+                    <button
+                        type="button"
+                        onClick={editRating}
+                        className={`${buttonSecondary} mt-3`}
+                    >
+                        Edit Rating
+                    </button>
+                )}
+            {(canModerate || isAuthor) && review.commentId != null && (
+                <div className="mt-3 flex gap-2">
+                    {isAuthor && (
+                        <button
+                            type="button"
+                            onClick={editComment}
+                            className={buttonSecondary}
+                        >
+                            Edit Comment
+                        </button>
+                    )}
+                    <button
+                        onClick={() => onRemoveReview(review.id)}
+                        className={buttonSecondary}
+                    >
+                        Remove Comment
+                    </button>
+                </div>
+            )}
+        </article>
+    );
+}
+
+function ReviewList(
+    { reviews, currentUserId, canModerate, onRemoveReview, onEditComment, onEditReview }: {
+        reviews: EventRecord["reviews"];
+        currentUserId?: string;
+        canModerate: boolean;
+        onRemoveReview: (reviewId: string) => void;
+        onEditComment: (commentId: number, body: string) => void;
+        onEditReview: (reviewId: number, rating: number) => void;
+    },
+) {
+    return (
+        <div className="mt-4 space-y-3">
+            {reviews.map((review) => (
+                <ReviewCard
+                    key={review.id}
+                    review={review}
+                    currentUserId={currentUserId}
+                    canModerate={canModerate}
+                    onRemoveReview={onRemoveReview}
+                    onEditComment={onEditComment}
+                    onEditReview={onEditReview}
+                />
+            ))}
+            {reviews.length === 0 && <p className="mt-3 text-sm text-slate-500">No reviews yet.</p>}
+        </div>
+    );
+}
+
+function CommentsAndRatings(
+    {
+        registered,
+        eventEnded,
+        reviewRating,
+        reviewComment,
+        onRatingChange,
+        onCommentChange,
+        onSubmit,
+        reviews,
+        currentUserId,
+        canModerate,
+        onRemoveReview,
+        onEditComment,
+        onEditReview,
+    }: {
+        registered: boolean;
+        eventEnded: boolean;
+        reviewRating: string;
+        reviewComment: string;
+        onRatingChange: (rating: string) => void;
+        onCommentChange: (comment: string) => void;
+        onSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
+        reviews: EventRecord["reviews"];
+        currentUserId?: string;
+        canModerate: boolean;
+        onRemoveReview: (reviewId: string) => void;
+        onEditComment: (commentId: number, body: string) => void;
+        onEditReview: (reviewId: number, rating: number) => void;
+    },
+) {
+    return (
+        <div className={`${cardClass} p-6`}>
+            <h3 className="font-black">Comments and Ratings</h3>
+            {registered && eventEnded && (
+                <ReviewForm
+                    rating={reviewRating}
+                    comment={reviewComment}
+                    onRatingChange={onRatingChange}
+                    onCommentChange={onCommentChange}
+                    onSubmit={onSubmit}
+                />
+            )}
+            {!eventEnded && (
+                <p className="mt-2 text-sm text-slate-500">
+                    Reviews open after the event ends.
+                </p>
+            )}
+            {eventEnded && !registered && (
+                <p className="mt-2 text-sm text-slate-500">
+                    Only registered attendees can leave a review.
+                </p>
+            )}
+            <ReviewList
+                reviews={reviews}
+                currentUserId={currentUserId}
+                canModerate={canModerate}
+                onRemoveReview={onRemoveReview}
+                onEditComment={onEditComment}
+                onEditReview={onEditReview}
+            />
         </div>
     );
 }
@@ -53,6 +269,16 @@ export function EventDetail(
 ) {
     const [reviewRating, setReviewRating] = useState("5");
     const [reviewComment, setReviewComment] = useState("");
+
+    function submitReview(formEvent: SubmitEvent<HTMLFormElement>) {
+        formEvent.preventDefault();
+        if (!reviewComment.trim()) return;
+        onSubmitReview(
+            Number(reviewRating),
+            reviewComment.trim(),
+        );
+        setReviewComment("");
+    }
 
     const eventEnded = currentTime > 0 &&
         new Date(event.end).getTime() < currentTime;
@@ -164,160 +390,21 @@ export function EventDetail(
                             {registrationButtonText}
                         </button>
                     </div>
-                    <div className={`${cardClass} p-6`}>
-                        <h3 className="font-black">Comments and Ratings</h3>
-                        {registered && eventEnded && (
-                            <form
-                                onSubmit={(formEvent) => {
-                                    formEvent.preventDefault();
-                                    if (!reviewComment.trim()) return;
-                                    onSubmitReview(
-                                        Number(reviewRating),
-                                        reviewComment.trim(),
-                                    );
-                                    setReviewComment("");
-                                }}
-                                className="mt-4 space-y-3"
-                            >
-                                <Field label="Your rating">
-                                    <select
-                                        value={reviewRating}
-                                        onChange={(formEvent) =>
-                                            setReviewRating(
-                                                formEvent.target.value,
-                                            )}
-                                        className={inputClass}
-                                    >
-                                        <option value="5">5 stars</option>
-                                        <option value="4">4 stars</option>
-                                        <option value="3">3 stars</option>
-                                        <option value="2">2 stars</option>
-                                        <option value="1">1 star</option>
-                                    </select>
-                                </Field>
-                                <Field label="Comment">
-                                    <textarea
-                                        required
-                                        value={reviewComment}
-                                        onChange={(formEvent) =>
-                                            setReviewComment(
-                                                formEvent.target.value,
-                                            )}
-                                        className={`${inputClass} min-h-24`}
-                                    />
-                                </Field>
-                                <button className={buttonPrimary}>
-                                    Post Review
-                                </button>
-                            </form>
-                        )}
-                        {!eventEnded && (
-                            <p className="mt-2 text-sm text-slate-500">
-                                Reviews open after the event ends.
-                            </p>
-                        )}
-                        {eventEnded && !registered && (
-                            <p className="mt-2 text-sm text-slate-500">
-                                Only registered attendees can leave a review.
-                            </p>
-                        )}
-                        <div className="mt-4 space-y-3">
-                            {event.reviews.map((review) => (
-                                <article
-                                    key={review.id}
-                                    className="rounded-xl bg-slate-50 p-4"
-                                >
-                                    <div className="flex items-center justify-between gap-3">
-                                        <strong>{review.author}</strong>
-                                        {review.rating != null && (
-                                            <span className="text-sm font-bold text-amber-600">
-                                                ★ {review.rating}/5
-                                            </span>
-                                        )}
-                                    </div>
-                                    {review.comment && (
-                                        <p className="mt-2 text-sm text-slate-700">
-                                            {review.comment}
-                                        </p>
-                                    )}
-                                    {review.authorId === currentUserId &&
-                                        review.reviewId != null &&
-                                        (
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    const value = window.prompt(
-                                                        "Edit rating (1-5)",
-                                                        String(
-                                                            review.rating ?? 5,
-                                                        ),
-                                                    );
-                                                    const rating = Number(
-                                                        value,
-                                                    );
-                                                    if (
-                                                        value != null &&
-                                                        rating >= 1 &&
-                                                        rating <= 5
-                                                    ) {
-                                                        onEditReview(
-                                                            review.reviewId!,
-                                                            rating,
-                                                        );
-                                                    }
-                                                }}
-                                                className={`${buttonSecondary} mt-3`}
-                                            >
-                                                Edit Rating
-                                            </button>
-                                        )}
-                                    {(canModerate ||
-                                        review.authorId === currentUserId) &&
-                                        review.commentId != null && (
-                                        <div className="mt-3 flex gap-2">
-                                            {review.authorId ===
-                                                    currentUserId && (
-                                                <button
-                                                    type="button"
-                                                    onClick={() => {
-                                                        const body = window
-                                                            .prompt(
-                                                                "Edit comment",
-                                                                review.comment,
-                                                            );
-                                                        if (
-                                                            body != null &&
-                                                            body.trim()
-                                                        ) {
-                                                            onEditComment(
-                                                                review
-                                                                    .commentId!,
-                                                                body.trim(),
-                                                            );
-                                                        }
-                                                    }}
-                                                    className={buttonSecondary}
-                                                >
-                                                    Edit Comment
-                                                </button>
-                                            )}
-                                            <button
-                                                onClick={() => onRemoveReview(review.id)}
-                                                className={buttonSecondary}
-                                            >
-                                                Remove Comment
-                                            </button>
-                                        </div>
-                                    )}
-                                </article>
-                            ))}
-                            {event.reviews.length === 0 && (
-                                <p className="mt-3 text-sm text-slate-500">
-                                    No reviews yet.
-                                </p>
-                            )}
-                        </div>
-                    </div>
+                    <CommentsAndRatings
+                        registered={registered}
+                        eventEnded={eventEnded}
+                        reviewRating={reviewRating}
+                        reviewComment={reviewComment}
+                        onRatingChange={setReviewRating}
+                        onCommentChange={setReviewComment}
+                        onSubmit={submitReview}
+                        reviews={event.reviews}
+                        currentUserId={currentUserId}
+                        canModerate={canModerate}
+                        onRemoveReview={onRemoveReview}
+                        onEditComment={onEditComment}
+                        onEditReview={onEditReview}
+                    />
                 </aside>
             </div>
         </div>
