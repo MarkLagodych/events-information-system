@@ -1,21 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 import {
-    authenticate as authenticateWithApi,
     cancelEventRegistration,
-    clearSavedToken,
     createCategoryRequest,
     createVenueRequest,
     deleteComment,
-    getCurrentUser,
     getEventFeedback,
     getEventRegistrationCount,
     getMyEventRequests,
-    getMyRegistrations,
     getMySuggestionRequests,
-    getSavedToken,
     loadModerationQueue,
     loadPublicData,
-    logout,
     registerForEvent as sendEventRegistration,
     submitEventComment,
     submitEventRating,
@@ -49,179 +43,7 @@ export {
 export { mapModerationSuggestions, mapMySuggestions } from "./appData/suggestionMappers.ts";
 export { useCurrentTime, useNotice } from "./appData/useUiHooks.ts";
 export { useAdminUsers } from "./appData/useAdminUsers.ts";
-
-export function useAuthSession(
-    flash: (message: string) => void,
-    onNavigate: (nextPage: string) => void,
-) {
-    const [user, setUser] = useState<AuthenticatedUser | null>(null);
-    const [authBusy, setAuthBusy] = useState(false);
-    const [authError, setAuthError] = useState("");
-    const [registeredIds, setRegisteredIds] = useState<string[]>([]);
-    const [calendarIds, setCalendarIds] = useState<string[]>([]);
-    const [registrationIds, setRegistrationIds] = useState<
-        Record<string, number>
-    >({});
-    const [pendingPaymentIds, setPendingPaymentIds] = useState<string[]>([]);
-
-    function clearAuthState() {
-        clearSavedToken();
-        setUser(null);
-        setRegisteredIds([]);
-        setCalendarIds([]);
-        setRegistrationIds({});
-        setPendingPaymentIds([]);
-    }
-
-    const loadMyRegistrations = useCallback(async (token: string) => {
-        const [registrations, publicData] = await Promise.all([
-            getMyRegistrations(token),
-            loadPublicData(),
-        ]);
-        const paidEventFeeIds = new Set(
-            publicData.events.flatMap((event) =>
-                event.advancePaymentRequired
-                    ? event.fees
-                        .filter((fee) => fee.price > 0)
-                        .map((fee) => fee.id)
-                    : []
-            ),
-        );
-        const pendingIds = registrations
-            .filter((registration) =>
-                registration.eventFeeId != null &&
-                registration.paymentConfirmedAt == null &&
-                paidEventFeeIds.has(registration.eventFeeId)
-            )
-            .map((registration) => registration.eventId);
-        const ids = registrations
-            .filter((registration) => !pendingIds.includes(registration.eventId))
-            .map((registration) => registration.eventId);
-        const idsByEvent = Object.fromEntries(
-            registrations.map((registration) => [
-                registration.eventId,
-                registration.registrationId,
-            ]),
-        );
-        setRegisteredIds(ids);
-        setCalendarIds(ids);
-        setRegistrationIds(idsByEvent);
-        setPendingPaymentIds(pendingIds);
-    }, []);
-
-    useEffect(() => {
-        let mounted = true;
-        const savedToken = getSavedToken();
-        if (savedToken) {
-            getCurrentUser(savedToken)
-                .then((currentUser) => {
-                    if (mounted && currentUser) {
-                        setUser(currentUser);
-                        void loadMyRegistrations(savedToken).catch(
-                            (error: Error) => {
-                                if (mounted) {
-                                    if (
-                                        /401|unauthorized/i.test(error.message)
-                                    ) {
-                                        clearAuthState();
-                                    }
-                                    flash(
-                                        `Could not load your registrations: ${error.message}`,
-                                    );
-                                }
-                            },
-                        );
-                    }
-                })
-                .catch((error: Error) => {
-                    clearSavedToken();
-                    setUser(null);
-                    setRegisteredIds([]);
-                    setCalendarIds([]);
-                    setRegistrationIds({});
-                    setPendingPaymentIds([]);
-                    if (mounted) {
-                        flash(
-                            `Your saved session could not be restored: ${error.message}`,
-                        );
-                    }
-                });
-        }
-
-        return () => {
-            mounted = false;
-        };
-    }, [flash, loadMyRegistrations]);
-
-    const role = user?.role ?? "Unregistered";
-    const isRegistered = role !== "Unregistered";
-    const isUser = role === "USER";
-    const canModerate = role === "MODERATOR" || role === "ADMIN";
-    const isAdmin = role === "ADMIN";
-
-    async function authenticate(
-        mode: "login" | "register",
-        credentials: { email: string; login: string; password: string },
-    ) {
-        setAuthBusy(true);
-        setAuthError("");
-        try {
-            const session = await authenticateWithApi(mode, credentials);
-            setUser(session.user);
-            void loadMyRegistrations(session.token).catch((error: Error) => {
-                if (/401|unauthorized/i.test(error.message)) {
-                    clearAuthState();
-                }
-                flash(`Could not load your registrations: ${error.message}`);
-            });
-            onNavigate("events");
-            flash(
-                mode === "login" ? "Signed in successfully." : "Account created successfully.",
-            );
-        } catch (error) {
-            setAuthError(getErrorMessage(error, "Authentication failed."));
-        } finally {
-            setAuthBusy(false);
-        }
-    }
-
-    async function signOut() {
-        try {
-            await logout();
-        } catch {
-            clearSavedToken();
-        }
-        setUser(null);
-        setRegisteredIds([]);
-        setCalendarIds([]);
-        setRegistrationIds({});
-        setPendingPaymentIds([]);
-        onNavigate("events");
-        flash("Signed out.");
-    }
-
-    return {
-        user,
-        role,
-        isRegistered,
-        isUser,
-        canModerate,
-        isAdmin,
-        authBusy,
-        authError,
-        setAuthError,
-        registeredIds,
-        setRegisteredIds,
-        calendarIds,
-        setCalendarIds,
-        registrationIds,
-        setRegistrationIds,
-        pendingPaymentIds,
-        setPendingPaymentIds,
-        authenticate,
-        signOut,
-    };
-}
+export { useAuthSession } from "./appData/useAuthSession.ts";
 
 interface UseCatalogDataParams {
     flash: (message: string) => void;
