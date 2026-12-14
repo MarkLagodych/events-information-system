@@ -1,6 +1,6 @@
 import { EventRecord } from "../types.ts";
 import { formatEventDate } from "../services/eventMapper.ts";
-import { buttonSecondary } from "./ui.tsx";
+import { buttonSecondary } from "./utils.tsx";
 
 export function EventRequestCard(
     { request, canEdit, onEdit, onDelete }: {

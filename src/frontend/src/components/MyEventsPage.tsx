@@ -4,7 +4,7 @@ import { CategoryRecord, EventRecord, TicketType, VenueRecord } from "../types.t
 import { EventEditDialog, EventEditForm } from "./EventEditDialog.tsx";
 import { EventRequestCard } from "./EventRequestCard.tsx";
 import { OwnedEventCard } from "./OwnedEventCard.tsx";
-import { cardClass } from "./ui.tsx";
+import { cardClass } from "./utils.tsx";
 import { SectionHeading } from "./EventBrowsePages.tsx";
 
 export function MyEventsPage(

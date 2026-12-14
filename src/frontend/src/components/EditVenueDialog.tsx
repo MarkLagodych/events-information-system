@@ -1,6 +1,6 @@
 import { Dispatch, SetStateAction } from "react";
 import { VenueRecord } from "../types.ts";
-import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./ui.tsx";
+import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./utils.tsx";
 
 export type VenueDraft = Pick<VenueRecord, "name" | "address" | "description">;
 

@@ -1,6 +1,6 @@
 import { AuthenticatedUser, EventRecord } from "../types.ts";
 import { MobileNav, NavButton } from "./EventBrowsePages.tsx";
-import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./ui.tsx";
+import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./utils.tsx";
 
 type AppHeaderProps = {
     page: string;

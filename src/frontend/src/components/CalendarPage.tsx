@@ -1,6 +1,6 @@
 import { EventRecord } from "../types.ts";
 import { formatEventDate } from "../services/eventMapper.ts";
-import { cardClass } from "./ui.tsx";
+import { cardClass } from "./utils.tsx";
 import { SectionHeading } from "./EventBrowsePages.tsx";
 
 export function CalendarPage(

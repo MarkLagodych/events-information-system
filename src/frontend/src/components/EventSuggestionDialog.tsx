@@ -1,14 +1,9 @@
 import { SubmitEvent, useState } from "react";
 import { categoryPath } from "../services/category.ts";
 import { CategoryRecord, SuggestionDraft } from "../types.ts";
-import {
-    buttonPrimary,
-    buttonSecondary,
-    cardClass,
-    CategorySelector,
-    Field,
-    inputClass,
-} from "./ui.tsx";
+import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./utils.tsx";
+
+import { CategorySelector } from "./CategorySelector.tsx";
 
 type SuggestionFields = {
     name: string;

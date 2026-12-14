@@ -1,6 +1,6 @@
 import { EventRecord, Suggestion, VenueRecord } from "../types.ts";
 import { formatEventDate } from "../services/eventMapper.ts";
-import { buttonPrimary, buttonSecondary, cardClass } from "./ui.tsx";
+import { buttonPrimary, buttonSecondary, cardClass } from "./utils.tsx";
 
 export function PendingEventsPanel(
     { events, onApprove, onReject }: {

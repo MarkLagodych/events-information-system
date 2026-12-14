@@ -1,5 +1,5 @@
 import { UserRecord } from "../types.ts";
-import { buttonSecondary, cardClass } from "./ui.tsx";
+import { buttonSecondary, cardClass } from "./utils.tsx";
 
 export function UsersTable(
     { users, onEdit, onUpdateRole, onToggleActive }: {

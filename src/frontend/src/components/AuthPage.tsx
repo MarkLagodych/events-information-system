@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Credentials } from "../types.ts";
-import { buttonPrimary, cardClass, Field, inputClass } from "./ui.tsx";
+import { buttonPrimary, cardClass, Field, inputClass } from "./utils.tsx";
 
 type AuthPageProps = {
     mode: "login" | "register";

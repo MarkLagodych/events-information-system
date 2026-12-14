@@ -3,7 +3,7 @@ import { UserRecord } from "../types.ts";
 import { SectionHeading } from "./EventBrowsePages.tsx";
 import { NewUserDialog, NewUserDraft, ProfileDraft, UserProfileDialog } from "./UserDialogs.tsx";
 import { UsersTable } from "./UsersTable.tsx";
-import { buttonPrimary } from "./ui.tsx";
+import { buttonPrimary } from "./utils.tsx";
 
 type UsersPageProps = {
     users: UserRecord[];

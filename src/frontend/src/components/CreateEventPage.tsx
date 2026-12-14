@@ -10,14 +10,9 @@ import {
     VenueRecord,
 } from "../types.ts";
 
-import {
-    buttonPrimary,
-    buttonSecondary,
-    cardClass,
-    CategorySelector,
-    Field,
-    inputClass,
-} from "./ui.tsx";
+import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./utils.tsx";
+
+import { CategorySelector } from "./CategorySelector.tsx";
 
 import { EventSuggestionDialog } from "./EventSuggestionDialog.tsx";
 

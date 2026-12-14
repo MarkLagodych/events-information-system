@@ -1,5 +1,5 @@
 import { Dispatch, SetStateAction } from "react";
-import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./ui.tsx";
+import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./utils.tsx";
 
 export type NewUserDraft = {
     login: string;
