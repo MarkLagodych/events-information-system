@@ -79,8 +79,8 @@ function SelectedCategory(
 }
 
 export function CategorySelector(
-    { onSetCategory, categoriesById }: {
-        onSetCategory: (category: CategoryRecord | null) => void;
+    { onSelect, categoriesById }: {
+        onSelect: (category: CategoryRecord | null) => void;
         categoriesById: Map<number, CategoryRecord>;
     },
 ) {
@@ -97,10 +97,10 @@ export function CategorySelector(
                     onSelect={(category) => {
                         if (category) {
                             setSelectedPath((prev) => [...prev, category]);
-                            onSetCategory(category);
+                            onSelect(category);
                         } else {
                             setSelectedPath([]);
-                            onSetCategory(null);
+                            onSelect(null);
                         }
                     }}
                     categoriesById={categoriesById}
@@ -110,7 +110,7 @@ export function CategorySelector(
                     className={buttonSecondary}
                     onClick={() => {
                         setSelectedPath([]);
-                        onSetCategory(null);
+                        onSelect(null);
                     }}
                 >
                     Clear

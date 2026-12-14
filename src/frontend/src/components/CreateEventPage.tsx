@@ -8,7 +8,14 @@ import {
     TicketType,
     VenueRecord,
 } from "../types.ts";
-import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./ui.tsx";
+import {
+    buttonPrimary,
+    buttonSecondary,
+    cardClass,
+    CategorySelector,
+    Field,
+    inputClass,
+} from "./ui.tsx";
 import { SectionHeading } from "./EventBrowsePages.tsx";
 
 export function CreateEventPage(
@@ -141,27 +148,10 @@ export function CreateEventPage(
                     </Field>
                     <div className="space-y-2">
                         <Field label="Category">
-                            <select
-                                required
-                                value={form.category?.id ?? ""}
-                                onChange={(e) => {
-                                    const nextCategory = categories.find(
-                                        (item) => item.id === Number(e.target.value),
-                                    ) ?? null;
-                                    setForm((prev) => ({
-                                        ...prev,
-                                        category: nextCategory,
-                                    }));
-                                }}
-                                className={inputClass}
-                            >
-                                <option value="">Select a category</option>
-                                {categories.map((item) => (
-                                    <option key={item.id} value={item.id}>
-                                        {categoryPath(item, categoriesById)}
-                                    </option>
-                                ))}
-                            </select>
+                            <CategorySelector
+                                onSelect={(category) => set("category", category)}
+                                categoriesById={categoriesById}
+                            />
                         </Field>
                         <button
                             type="button"

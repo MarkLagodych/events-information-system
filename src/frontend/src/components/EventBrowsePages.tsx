@@ -130,7 +130,7 @@ export function EventsPage(
                     />
                     <CategorySelector
                         categoriesById={categoriesById}
-                        onSetCategory={setCategory}
+                        onSelect={setCategory}
                     />
                 </div>
             </section>
