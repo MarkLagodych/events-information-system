@@ -33,7 +33,41 @@ export function EventsPage(
     },
 ) {
     const categoriesById = new Map(categories.map((item) => [item.id, item]));
-    const allEvents = events;
+
+    const isRegistrationDisabled = (event: EventRecord) => {
+        const eventStartTime = new Date(event.start).getTime();
+        const isEventStarted = eventStartTime <= currentTime;
+        const isPendingPayment = pendingPaymentIds.includes(event.id);
+        const isSoldOut = !registeredIds.includes(event.id) &&
+            event.capacity !== null &&
+            event.attendees >= event.capacity;
+
+        return isEventStarted || isPendingPayment || isSoldOut;
+    };
+
+    const getResitrationButtonText = (event: EventRecord) => {
+        if (registeredIds.includes(event.id)) {
+            return "Unregister";
+        }
+        if (pendingPaymentIds.includes(event.id)) {
+            return "Payment pending";
+        }
+        if (new Date(event.start).getTime() <= currentTime) {
+            return "Registration closed";
+        }
+        if (event.capacity !== null && event.attendees >= event.capacity) {
+            return "Sold Out";
+        }
+        return "Register";
+    };
+
+    const getCapacityText = (event: EventRecord) => {
+        if (event.capacity !== null) {
+            return `${event.attendees} / ${event.capacity}`;
+        }
+        return `${event.attendees} · unlimited capacity`;
+    };
+
     return (
         <>
             <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-700 via-emerald-600 to-violet-600 px-6 py-10 text-white shadow-xl sm:px-10 sm:py-14">
@@ -73,13 +107,13 @@ export function EventsPage(
                 <div>
                     <h2 className="text-2xl font-black">Events</h2>
                     <p className="mt-1 text-sm text-slate-500">
-                        {allEvents.length} events found
+                        {events.length} events found
                     </p>
                 </div>
             </div>
 
             <div className="mt-5 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-                {allEvents.map((event) => (
+                {events.map((event) => (
                     <article
                         key={event.id}
                         className={`${cardClass} flex overflow-hidden flex-col transition hover:-translate-y-1 hover:shadow-lg`}
@@ -104,38 +138,18 @@ export function EventsPage(
                             <div className="mt-4 space-y-2 text-sm text-slate-600">
                                 <p>📅 {formatEventDate(event.start)}</p>
                                 <p>📍 {event.venue}, {event.address}</p>
-                                <p>
-                                    👥 {event.capacity
-                                        ? `${event.attendees} / ${event.capacity}`
-                                        : `${event.attendees} · unlimited capacity`}
-                                </p>
+                                <p>👥 {getCapacityText(event)}</p>
                             </div>
                             <div className="mt-auto flex items-center justify-between gap-3 pt-5">
                                 <strong className="text-sm text-slate-900">
                                     {event.price}
                                 </strong>
                                 <button
-                                    disabled={new Date(event.start).getTime() <=
-                                            currentTime ||
-                                        pendingPaymentIds.includes(event.id) ||
-                                        (!registeredIds.includes(event.id) &&
-                                            event.capacity != null &&
-                                            event.attendees >= event.capacity)}
+                                    disabled={isRegistrationDisabled(event)}
                                     onClick={() => onRegister(event)}
                                     className={buttonPrimary}
                                 >
-                                    {registeredIds.includes(event.id)
-                                        ? "Unregister"
-                                        : pendingPaymentIds.includes(event.id)
-                                        ? "Payment pending"
-                                        : new Date(event.start).getTime() <=
-                                                currentTime
-                                        ? "Registration closed"
-                                        : event.capacity != null &&
-                                                event.attendees >=
-                                                    event.capacity
-                                        ? "Sold Out"
-                                        : "Register"}
+                                    {getResitrationButtonText(event)}
                                 </button>
                             </div>
                         </div>
@@ -143,7 +157,7 @@ export function EventsPage(
                 ))}
             </div>
 
-            {allEvents.length === 0 && (
+            {events.length === 0 && (
                 <div className={`mt-6 p-10 text-center ${cardClass}`}>
                     <p className="text-lg font-bold">
                         {loading

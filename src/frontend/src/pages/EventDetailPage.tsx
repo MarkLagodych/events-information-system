@@ -9,7 +9,7 @@ import {
     inputClass,
 } from "../components/utils.tsx";
 
-export function Info(
+function Info(
     { title, value }: { title: string; value: string | number },
 ) {
     return (
@@ -53,13 +53,45 @@ export function EventDetail(
 ) {
     const [reviewRating, setReviewRating] = useState("5");
     const [reviewComment, setReviewComment] = useState("");
+
     const eventEnded = currentTime > 0 &&
         new Date(event.end).getTime() < currentTime;
-    const eventFull = event.capacity != null &&
+
+    const eventFull = event.capacity !== null &&
         event.attendees >= event.capacity;
-    const fill = event.capacity != null && event.capacity > 0
-        ? Math.min(100, Math.round(event.attendees / event.capacity * 100))
+
+    const fillPercents = event.capacity !== null && event.capacity > 0
+        ? Math.min(100, Math.floor(event.attendees / event.capacity * 100))
         : 0;
+
+    const capacityText = event.capacity === null
+        ? "Unlimited"
+        : `${event.attendees} / ${event.capacity}`;
+
+    const freeSpotsText = event.capacity == null
+        ? `${event.attendees} registered · Unlimited capacity`
+        : `${
+            Math.max(
+                0,
+                event.capacity - event.attendees,
+            )
+        } spots available`;
+
+    const isRegistrationButtonDisabled = paymentPending ||
+        new Date(event.start).getTime() <=
+            currentTime ||
+        (!registered && eventFull);
+
+    const registrationButtonText = registered
+        ? "Unregister"
+        : paymentPending
+        ? "Payment pending"
+        : new Date(event.start).getTime() <= currentTime
+        ? "Registration closed"
+        : eventFull
+        ? "Sold Out"
+        : "Register for event";
+
     return (
         <div>
             <button
@@ -109,47 +141,27 @@ export function EventDetail(
                             Capacity
                         </p>
                         <p className="mt-2 text-3xl font-black">
-                            {event.capacity == null
-                                ? "Unlimited"
-                                : `${event.attendees} / ${event.capacity}`}
+                            {capacityText}
                         </p>
                         {event.capacity != null && (
                             <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-100">
                                 <div
                                     className="h-full rounded-full bg-emerald-600"
-                                    style={{ width: `${fill}%` }}
+                                    style={{ width: `${fillPercents}%` }}
                                 />
                             </div>
                         )}
                         <p className="mt-2 text-sm text-slate-500">
-                            {event.capacity == null
-                                ? `${event.attendees} registered · Unlimited capacity`
-                                : `${
-                                    Math.max(
-                                        0,
-                                        event.capacity - event.attendees,
-                                    )
-                                } spots available`}
+                            {freeSpotsText}
                         </p>
                     </div>
                     <div className={`${cardClass} space-y-3 p-6`}>
                         <button
                             onClick={onRegister}
-                            disabled={paymentPending ||
-                                new Date(event.start).getTime() <=
-                                    currentTime ||
-                                (!registered && eventFull)}
+                            disabled={isRegistrationButtonDisabled}
                             className={`${buttonPrimary} w-full`}
                         >
-                            {registered
-                                ? "Unregister"
-                                : paymentPending
-                                ? "Payment pending"
-                                : new Date(event.start).getTime() <= currentTime
-                                ? "Registration closed"
-                                : eventFull
-                                ? "Sold Out"
-                                : "Register for event"}
+                            {registrationButtonText}
                         </button>
                     </div>
                     <div className={`${cardClass} p-6`}>
