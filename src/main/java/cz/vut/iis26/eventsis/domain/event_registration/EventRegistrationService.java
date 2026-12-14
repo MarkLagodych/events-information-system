@@ -235,11 +235,11 @@ public class EventRegistrationService {
                 )
             );
         boolean isOwner = currentUser.getId().equals(registration.getUserId());
-        boolean isAdmin = currentUser.hasAnyRole(UserRole.ADMIN);
+        boolean isAdminOrModerator = currentUser.hasAnyRole(UserRole.ADMIN, UserRole.MODERATOR);
 
-        if (!isOwner && !isAdmin) {
+        if (!isOwner && !isAdminOrModerator) {
             throw new UnauthorizedException(
-                "Only the registration owner or administrator can confirm payment."
+                "Only the registration owner, administrator or moderator can confirm payment."
             );
         }
 
