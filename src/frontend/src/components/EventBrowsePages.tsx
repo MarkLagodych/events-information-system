@@ -60,8 +60,7 @@ export function SectionHeading({
                 <h1 className="text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
                     {title}
                 </h1>
-                {text && <p className="mt-2 max-w-3xl text-slate-600">{text}
-                </p>}
+                {text && <p className="mt-2 max-w-3xl text-slate-600">{text}</p>}
             </div>
             {action}
         </div>
@@ -112,8 +111,8 @@ export function EventsPage(
                         Events, all in one place
                     </h1>
                     <p className="mt-4 max-w-2xl text-lg text-emerald-100">
-                        Search by event, venue, or category, then add events to
-                        your personal calendar.
+                        Search by event, venue, or category, then add events to your personal
+                        calendar.
                     </p>
                 </div>
             </section>
@@ -132,9 +131,7 @@ export function EventsPage(
                         value={category?.id ?? ""}
                         onChange={(event) =>
                             setCategory(
-                                categories.find((item) =>
-                                    item.id === Number(event.target.value)
-                                ) ??
+                                categories.find((item) => item.id === Number(event.target.value)) ??
                                     null,
                             )}
                         className={inputClass}
@@ -232,9 +229,7 @@ export function EventsPage(
                             ? "Events could not be loaded."
                             : "No events are available yet."}
                     </p>
-                    {error && (
-                        <p className="mt-2 text-sm text-red-600">{error}</p>
-                    )}
+                    {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
                 </div>
             )}
         </>

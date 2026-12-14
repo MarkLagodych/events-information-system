@@ -11,13 +11,7 @@ import type {
 import { formatEventDate } from "../services/eventMapper.ts";
 import { categoryPath } from "../services/category.ts";
 import { SectionHeading } from "./EventBrowsePages.tsx";
-import {
-    buttonPrimary,
-    buttonSecondary,
-    cardClass,
-    Field,
-    inputClass,
-} from "./ui.tsx";
+import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./ui.tsx";
 
 type ModerationPageProps = {
     events: EventRecord[];
@@ -94,8 +88,7 @@ export function ModerationPage({
                                         {event.title}
                                     </h3>
                                     <p className="mt-1 text-sm text-slate-500">
-                                        {event.organizer} ·{" "}
-                                        {formatEventDate(event.start)}
+                                        {event.organizer} · {formatEventDate(event.start)}
                                     </p>
                                     {event.advancePaymentRequired && (
                                         <p className="mt-1 text-xs font-bold text-amber-700">
@@ -308,9 +301,7 @@ export function CategoriesPage(
         event.preventDefault();
         const name = categoryName.trim();
         if (!name || !editor) return;
-        const parentId = editor.mode === "add-subcategory"
-            ? editor.parent
-            : null;
+        const parentId = editor.mode === "add-subcategory" ? editor.parent : null;
         if (editor.mode === "add-subcategory" && parentId == null) return;
         onCreateCategory(name, parentId);
         if (editor.mode === "add-subcategory") setOpenCategory(editor.parent);
@@ -406,15 +397,12 @@ export function CategoriesPage(
                             id="category-editor-title"
                             className="text-xl font-black"
                         >
-                            {editor.mode === "add-category"
-                                ? "Add Category"
-                                : "Add Subcategory"}
+                            {editor.mode === "add-category" ? "Add Category" : "Add Subcategory"}
                         </h2>
                         {editor.mode === "add-subcategory" && (
                             <p className="text-sm text-slate-600">
-                                Parent category: {editor.parent == null
-                                    ? ""
-                                    : categoriesById.get(editor.parent)
+                                Parent category:{" "}
+                                {editor.parent == null ? "" : categoriesById.get(editor.parent)
                                     ? categoryPath(
                                         categoriesById.get(editor.parent)!,
                                         categoriesById,
@@ -431,8 +419,7 @@ export function CategoriesPage(
                                 autoFocus
                                 required
                                 value={categoryName}
-                                onChange={(event) =>
-                                    setCategoryName(event.target.value)}
+                                onChange={(event) => setCategoryName(event.target.value)}
                                 className={inputClass}
                             />
                         </Field>
@@ -733,20 +720,16 @@ export function UsersPage({
                                             <div className="flex flex-wrap gap-2">
                                                 <button
                                                     type="button"
-                                                    onClick={() =>
-                                                        openProfileEditor(user)}
+                                                    onClick={() => openProfileEditor(user)}
                                                     className={buttonSecondary}
                                                 >
                                                     Edit
                                                 </button>
                                                 <button
-                                                    onClick={() =>
-                                                        onToggleActive(user)}
+                                                    onClick={() => onToggleActive(user)}
                                                     className={buttonSecondary}
                                                 >
-                                                    {user.active
-                                                        ? "Block"
-                                                        : "Activate"}
+                                                    {user.active ? "Block" : "Activate"}
                                                 </button>
                                             </div>
                                         )}

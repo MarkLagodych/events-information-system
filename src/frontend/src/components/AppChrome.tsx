@@ -1,12 +1,6 @@
 import type { AuthenticatedUser, EventRecord } from "../types.ts";
 import { MobileNav, NavButton } from "./EventBrowsePages.tsx";
-import {
-    buttonPrimary,
-    buttonSecondary,
-    cardClass,
-    Field,
-    inputClass,
-} from "./ui.tsx";
+import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./ui.tsx";
 
 type AppHeaderProps = {
     page: string;
@@ -215,7 +209,8 @@ export function AppHeader({
                                         Sign in
                                     </button>
                                     <button
-                                        onClick={() => onNavigate("register")}
+                                        onClick={() =>
+                                            onNavigate("register")}
                                         className={buttonPrimary}
                                     >
                                         Register
@@ -269,8 +264,7 @@ export function RegistrationModal({
                     </p>
                     {event.advancePaymentRequired && (
                         <p className="mt-2 text-sm font-bold text-amber-700">
-                            Advance payment is required and must be confirmed by
-                            an administrator.
+                            Advance payment is required and must be confirmed by an administrator.
                         </p>
                     )}
                 </div>
@@ -279,14 +273,12 @@ export function RegistrationModal({
                         <select
                             required
                             value={ticketType}
-                            onChange={(formEvent) =>
-                                onTicketTypeChange(formEvent.target.value)}
+                            onChange={(formEvent) => onTicketTypeChange(formEvent.target.value)}
                             className={inputClass}
                         >
                             {event.ticketTypes.map((ticket) => (
                                 <option key={ticket.name} value={ticket.name}>
-                                    {ticket.name} ·{" "}
-                                    {ticket.price.trim().toLowerCase() ===
+                                    {ticket.name} · {ticket.price.trim().toLowerCase() ===
                                             "free"
                                         ? "Free admission"
                                         : ticket.price}

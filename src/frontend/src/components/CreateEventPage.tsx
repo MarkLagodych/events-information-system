@@ -8,13 +8,7 @@ import type {
     TicketType,
     VenueRecord,
 } from "../types.ts";
-import {
-    buttonPrimary,
-    buttonSecondary,
-    cardClass,
-    Field,
-    inputClass,
-} from "./ui.tsx";
+import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./ui.tsx";
 import { SectionHeading } from "./EventBrowsePages.tsx";
 
 export function CreateEventPage(
@@ -88,9 +82,7 @@ export function CreateEventPage(
         value: string,
     ) => setSuggestion((prev) => ({ ...prev, [key]: value }));
     const selectedVenue = venues.find((venue) => venue.name === form.venue);
-    const approvedVenues = venues.filter((venue) =>
-        venue.status === "Approved"
-    );
+    const approvedVenues = venues.filter((venue) => venue.status === "Approved");
 
     function openSuggestion(type: SuggestionDraft["kind"]) {
         setSuggestionType(type);
@@ -99,9 +91,7 @@ export function CreateEventPage(
             name: "",
             address: "",
             description: "",
-            parent: categories[0]
-                ? categoryPath(categories[0], categoriesById)
-                : "",
+            parent: categories[0] ? categoryPath(categories[0], categoriesById) : "",
             parentId: categories[0]?.id ?? null,
         });
     }
@@ -132,12 +122,8 @@ export function CreateEventPage(
                         start: new Date(form.start).toISOString(),
                         end: new Date(form.end).toISOString(),
                         address: selectedVenue?.address || form.address,
-                        capacity: form.capacity === ""
-                            ? null
-                            : Number(form.capacity),
-                        price: form.ticketTypes.map((ticket) =>
-                            `${ticket.name}: ${ticket.price}`
-                        )
+                        capacity: form.capacity === "" ? null : Number(form.capacity),
+                        price: form.ticketTypes.map((ticket) => `${ticket.name}: ${ticket.price}`)
                             .join(" · "),
                     });
                 }}
@@ -160,8 +146,7 @@ export function CreateEventPage(
                                 value={form.category?.id ?? ""}
                                 onChange={(e) => {
                                     const nextCategory = categories.find(
-                                        (item) =>
-                                            item.id === Number(e.target.value),
+                                        (item) => item.id === Number(e.target.value),
                                     ) ?? null;
                                     setForm((prev) => ({
                                         ...prev,
@@ -211,9 +196,7 @@ export function CreateEventPage(
                                 value={form.venueId ?? ""}
                                 onChange={(e) => {
                                     const venueId = Number(e.target.value);
-                                    const venue = venues.find((item) =>
-                                        item.id === venueId
-                                    );
+                                    const venue = venues.find((item) => item.id === venueId);
                                     setForm((prev) => ({
                                         ...prev,
                                         venueId,
@@ -296,9 +279,7 @@ export function CreateEventPage(
                                 <Field label={`Category ${index + 1}`}>
                                     <input
                                         required
-                                        aria-label={`Ticket type ${
-                                            index + 1
-                                        } name`}
+                                        aria-label={`Ticket type ${index + 1} name`}
                                         value={ticket.name}
                                         onChange={(event) =>
                                             updateTicketType(
@@ -318,9 +299,7 @@ export function CreateEventPage(
                                             min="0"
                                             step="0.01"
                                             inputMode="decimal"
-                                            aria-label={`Ticket type ${
-                                                index + 1
-                                            } price`}
+                                            aria-label={`Ticket type ${index + 1} price`}
                                             value={ticket.price}
                                             onChange={(event) =>
                                                 updateTicketType(
@@ -342,14 +321,10 @@ export function CreateEventPage(
                                         setForm((prev) => ({
                                             ...prev,
                                             ticketTypes: prev.ticketTypes
-                                                .filter((_, ticketIndex) =>
-                                                    ticketIndex !== index
-                                                ),
+                                                .filter((_, ticketIndex) => ticketIndex !== index),
                                         }))}
                                     className={`${buttonSecondary} sm:col-span-2`}
-                                    aria-label={`Remove ticket type ${
-                                        index + 1
-                                    }`}
+                                    aria-label={`Remove ticket type ${index + 1}`}
                                 >
                                     Remove
                                 </button>
@@ -360,8 +335,7 @@ export function CreateEventPage(
                         <Field label="Description">
                             <textarea
                                 value={form.description}
-                                onChange={(e) =>
-                                    set("description", e.target.value)}
+                                onChange={(e) => set("description", e.target.value)}
                                 className={`${inputClass} min-h-32`}
                                 placeholder="Describe the program and important details..."
                             />
@@ -397,8 +371,7 @@ export function CreateEventPage(
                                     : "Suggest a Subcategory"}
                             </h2>
                             <p className="mt-1 text-sm text-slate-500">
-                                Your suggestion will be sent to moderators for
-                                review.
+                                Your suggestion will be sent to moderators for review.
                             </p>
                         </div>
                         {suggestionType === "category" && (

@@ -25,11 +25,7 @@ import {
     updateEventReview,
 } from "./services/api.ts";
 import { toEventRecord } from "./services/eventMapper.ts";
-import {
-    categoryAndDescendantIds,
-    categoryPath,
-    flattenCategories,
-} from "./services/category.ts";
+import { categoryAndDescendantIds, categoryPath, flattenCategories } from "./services/category.ts";
 
 import type {
     AuthenticatedUser,
@@ -137,13 +133,9 @@ export function mapModerationSuggestions(
             id: `category-${item.id}`,
             requestId: item.id,
             requestType: "category" as const,
-            kind: item.parentId == null
-                ? ("category" as const)
-                : ("subcategory" as const),
+            kind: item.parentId == null ? ("category" as const) : ("subcategory" as const),
             name: item.name,
-            parent: item.parentId == null
-                ? undefined
-                : categoryNames.get(item.parentId),
+            parent: item.parentId == null ? undefined : categoryNames.get(item.parentId),
         })),
     ];
 }
@@ -168,9 +160,7 @@ export function mapMySuggestions(
         })),
         ...requests.categories.map((item) => ({
             id: `category-${item.id}`,
-            kind: item.parentId == null
-                ? ("category" as const)
-                : ("subcategory" as const),
+            kind: item.parentId == null ? ("category" as const) : ("subcategory" as const),
             name: item.name,
             parent: item.parentId == null
                 ? undefined
@@ -187,9 +177,7 @@ export function mapEventFeedback(
     loginById: Map<string, string>,
 ) {
     const resolveAuthor = (authorId: string) =>
-        authorId === user?.id
-            ? user.login
-            : loginById.get(authorId) ?? "Attendee";
+        authorId === user?.id ? user.login : loginById.get(authorId) ?? "Attendee";
 
     const feedback = [
         ...reviews.map((review) => ({
@@ -327,9 +315,7 @@ export function useAuthSession(
             )
             .map((registration) => registration.eventId);
         const ids = registrations
-            .filter((registration) =>
-                !pendingIds.includes(registration.eventId)
-            )
+            .filter((registration) => !pendingIds.includes(registration.eventId))
             .map((registration) => registration.eventId);
         const idsByEvent = Object.fromEntries(
             registrations.map((registration) => [
@@ -410,15 +396,11 @@ export function useAuthSession(
             });
             onNavigate("events");
             flash(
-                mode === "login"
-                    ? "Signed in successfully."
-                    : "Account created successfully.",
+                mode === "login" ? "Signed in successfully." : "Account created successfully.",
             );
         } catch (error) {
             setAuthError(
-                error instanceof Error
-                    ? error.message
-                    : "Authentication failed.",
+                error instanceof Error ? error.message : "Authentication failed.",
             );
         } finally {
             setAuthBusy(false);
@@ -474,9 +456,7 @@ export function useAdminUsers(
         if (isAdmin && page === "users") {
             getUsers()
                 .then(setUsers)
-                .catch((error: Error) =>
-                    flash(`Could not load users: ${error.message}`)
-                );
+                .catch((error: Error) => flash(`Could not load users: ${error.message}`));
         }
     }, [page, isAdmin, flash]);
 
@@ -535,9 +515,7 @@ export function useCatalogData({
             }
 
             void resolveUserLogins(
-                mapped.events.flatMap((event) =>
-                    event.owner ? [event.owner] : []
-                ),
+                mapped.events.flatMap((event) => event.owner ? [event.owner] : []),
             ).then((loginById) => {
                 setEvents((previousEvents) =>
                     previousEvents.map((event) =>
@@ -624,9 +602,7 @@ export function useCatalogData({
             );
             setEvents((prev) =>
                 prev.map((event) =>
-                    event.id === eventId
-                        ? { ...event, reviews: feedback, rating }
-                        : event
+                    event.id === eventId ? { ...event, reviews: feedback, rating } : event
                 )
             );
         },
@@ -661,9 +637,7 @@ export function useCatalogData({
             } catch (refreshError) {
                 flash(
                     `Could not save your review or refresh feedback: ${
-                        refreshError instanceof Error
-                            ? refreshError.message
-                            : "Request failed."
+                        refreshError instanceof Error ? refreshError.message : "Request failed."
                     }`,
                 );
                 return;
@@ -778,14 +752,11 @@ export function useEventRegistration({
     >(null);
     const [selectedTicketType, setSelectedTicketType] = useState("");
 
-    const registrationEvent = events.find((event) =>
-        event.id === registrationEventId
-    );
+    const registrationEvent = events.find((event) => event.id === registrationEventId);
     const selectedTicket = registrationEvent?.ticketTypes.find(
         (ticket) => ticket.name === selectedTicketType,
     );
-    const paymentRequired =
-        registrationEvent?.advancePaymentRequired === true &&
+    const paymentRequired = registrationEvent?.advancePaymentRequired === true &&
         selectedTicket != null &&
         selectedTicket.price.trim().toLowerCase() !== "free";
 
@@ -881,20 +852,14 @@ export function useEventRegistration({
         }
         if (paymentRequired) {
             setPendingPaymentIds((prev) =>
-                prev.includes(registrationEvent.id)
-                    ? prev
-                    : [...prev, registrationEvent.id]
+                prev.includes(registrationEvent.id) ? prev : [...prev, registrationEvent.id]
             );
         } else {
             setRegisteredIds((prev) =>
-                prev.includes(registrationEvent.id)
-                    ? prev
-                    : [...prev, registrationEvent.id]
+                prev.includes(registrationEvent.id) ? prev : [...prev, registrationEvent.id]
             );
             setCalendarIds((prev) =>
-                prev.includes(registrationEvent.id)
-                    ? prev
-                    : [...prev, registrationEvent.id]
+                prev.includes(registrationEvent.id) ? prev : [...prev, registrationEvent.id]
             );
         }
         if (!paymentRequired) {
@@ -967,15 +932,12 @@ export function useModerationAndSuggestions({
             loadModerationQueue(),
             loadPublicData(),
         ]);
-        const { categoriesById, venuesById, categoryNames } =
-            applyPublicCatalog(
-                publicData,
-                true,
-            );
+        const { categoriesById, venuesById, categoryNames } = applyPublicCatalog(
+            publicData,
+            true,
+        );
         setPendingEvents(
-            queue.events.map((event) =>
-                toEventRecord(event, categoriesById, venuesById)
-            ),
+            queue.events.map((event) => toEventRecord(event, categoriesById, venuesById)),
         );
         setSuggestions(mapModerationSuggestions(queue, categoryNames));
     }, [applyPublicCatalog]);
@@ -987,9 +949,7 @@ export function useModerationAndSuggestions({
             const requests = await getMySuggestionRequests();
             setMySuggestions(mapMySuggestions(requests, categoryIds));
         } catch (error) {
-            const message = error instanceof Error
-                ? error.message
-                : "Request failed.";
+            const message = error instanceof Error ? error.message : "Request failed.";
             setMySuggestionsError(message);
             throw error;
         } finally {
@@ -1051,9 +1011,7 @@ export function useModerationAndSuggestions({
                     description: suggestion.description?.trim() ?? "",
                 });
             } else {
-                const parentId = suggestion.kind === "subcategory"
-                    ? suggestion.parentId
-                    : null;
+                const parentId = suggestion.kind === "subcategory" ? suggestion.parentId : null;
                 if (suggestion.kind === "subcategory" && parentId == null) {
                     throw new Error("Choose an existing parent category.");
                 }

@@ -30,9 +30,7 @@ export function PaymentPage({
     );
 
     function getPaymentDetails(registration: BackendEventRegistration) {
-        const event = events.find((item) =>
-            item.id === String(registration.eventId)
-        );
+        const event = events.find((item) => item.id === String(registration.eventId));
         const ticket = event?.ticketTypes.find(
             (item) => item.id === registration.eventFeeId,
         );

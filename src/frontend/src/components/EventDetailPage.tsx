@@ -1,13 +1,7 @@
 import { useState } from "react";
 import { formatEventDate } from "../services/eventMapper.ts";
 import type { EventRecord } from "../types.ts";
-import {
-    buttonPrimary,
-    buttonSecondary,
-    cardClass,
-    Field,
-    inputClass,
-} from "./ui.tsx";
+import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./ui.tsx";
 
 export function Info(
     { title, value }: { title: string; value: string | number },
@@ -290,8 +284,7 @@ export function EventDetail(
                                                 </button>
                                             )}
                                             <button
-                                                onClick={() =>
-                                                    onRemoveReview(review.id)}
+                                                onClick={() => onRemoveReview(review.id)}
                                                 className={buttonSecondary}
                                             >
                                                 Remove Comment

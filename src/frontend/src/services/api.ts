@@ -45,13 +45,9 @@ export async function apiRequest<T>(
         }
         const error = payload?.error;
         const details = Array.isArray(error?.details)
-            ? error.details.filter((detail): detail is string =>
-                typeof detail === "string"
-            )
+            ? error.details.filter((detail): detail is string => typeof detail === "string")
             : [];
-        const message = details.length > 0
-            ? details.join(" ")
-            : error?.message?.trim();
+        const message = details.length > 0 ? details.join(" ") : error?.message?.trim();
         throw new Error(message || "Request failed.");
     }
     if (!payload) {

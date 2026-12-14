@@ -2,19 +2,8 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { formatEventDate } from "../services/eventMapper.ts";
 import { categoryPath } from "../services/category.ts";
-import type {
-    CategoryRecord,
-    EventRecord,
-    TicketType,
-    VenueRecord,
-} from "../types.ts";
-import {
-    buttonPrimary,
-    buttonSecondary,
-    cardClass,
-    Field,
-    inputClass,
-} from "./ui.tsx";
+import type { CategoryRecord, EventRecord, TicketType, VenueRecord } from "../types.ts";
+import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./ui.tsx";
 import { SectionHeading } from "./EventBrowsePages.tsx";
 
 export function CalendarPage(
@@ -139,9 +128,7 @@ export function MyEventsPage(
             return { name: ticket.name.trim(), price: Number(normalizedPrice) };
         });
         if (
-            fees.some((fee) =>
-                !fee.name || !Number.isFinite(fee.price) || fee.price < 0
-            )
+            fees.some((fee) => !fee.name || !Number.isFinite(fee.price) || fee.price < 0)
         ) return;
         onEdit({
             ...editingEvent,
@@ -150,15 +137,11 @@ export function MyEventsPage(
             start: new Date(editForm.start).toISOString(),
             end: new Date(editForm.end).toISOString(),
             venueId: editForm.venueId,
-            capacity: editForm.capacity === ""
-                ? null
-                : Number(editForm.capacity),
+            capacity: editForm.capacity === "" ? null : Number(editForm.capacity),
             advancePaymentRequired: editForm.advancePaymentRequired,
             ticketTypes: fees.map((fee) => ({
                 name: fee.name,
-                price: fee.price === 0
-                    ? "Free"
-                    : `${fee.price.toLocaleString("en-US")} €`,
+                price: fee.price === 0 ? "Free" : `${fee.price.toLocaleString("en-US")} €`,
             })),
             description: editForm.description,
         });
@@ -254,9 +237,8 @@ export function MyEventsPage(
                         <div className="min-w-0 flex-1">
                             <h2 className="font-black">{event.title}</h2>
                             <p className="mt-1 text-sm text-slate-500">
-                                {event.id} · {formatEventDate(event.start)} ·
-                                {" "}
-                                {event.attendees} attendees
+                                {event.id} · {formatEventDate(event.start)} · {event.attendees}{" "}
+                                attendees
                             </p>
                         </div>
                         <span
@@ -395,9 +377,7 @@ export function MyEventsPage(
                                         }))}
                                     className={inputClass}
                                 >
-                                    {venues.filter((venue) =>
-                                        venue.status === "Approved"
-                                    ).map((
+                                    {venues.filter((venue) => venue.status === "Approved").map((
                                         venue,
                                     ) => (
                                         <option key={venue.id} value={venue.id}>
@@ -427,8 +407,7 @@ export function MyEventsPage(
                                     onChange={(event) =>
                                         setEditForm((prev) => ({
                                             ...prev,
-                                            advancePaymentRequired:
-                                                event.target.checked,
+                                            advancePaymentRequired: event.target.checked,
                                         }))}
                                 />
                                 <span className="text-sm font-bold text-slate-700">
@@ -454,9 +433,7 @@ export function MyEventsPage(
                                                     event.target.value,
                                                 )}
                                             className={inputClass}
-                                            aria-label={`Ticket ${
-                                                index + 1
-                                            } name`}
+                                            aria-label={`Ticket ${index + 1} name`}
                                         />
                                         <div className="flex items-center gap-2">
                                             <input

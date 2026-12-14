@@ -1,11 +1,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { categoryPath } from "../services/category.ts";
-import type {
-    CategoryRecord,
-    PendingSuggestion,
-    SuggestionDraft,
-} from "../types.ts";
+import type { CategoryRecord, PendingSuggestion, SuggestionDraft } from "../types.ts";
 import { buttonPrimary, cardClass, Field, inputClass } from "./ui.tsx";
 import { SectionHeading } from "./EventBrowsePages.tsx";
 
@@ -53,9 +49,7 @@ export function SuggestPage({
                     name: normalizedName,
                     ...(subcategory
                         ? {
-                            parent: parent
-                                ? categoryPath(parent, categoriesById)
-                                : "",
+                            parent: parent ? categoryPath(parent, categoriesById) : "",
                             parentId: parent?.id,
                         }
                         : {}),
@@ -98,8 +92,7 @@ export function SuggestPage({
                                 <input
                                     type="checkbox"
                                     checked={subcategory}
-                                    onChange={(event) =>
-                                        setSubcategory(event.target.checked)}
+                                    onChange={(event) => setSubcategory(event.target.checked)}
                                 />
                                 Add a subcategory under an existing category
                             </label>
@@ -157,8 +150,7 @@ export function SuggestPage({
                                 <input
                                     required
                                     value={address}
-                                    onChange={(event) =>
-                                        setAddress(event.target.value)}
+                                    onChange={(event) => setAddress(event.target.value)}
                                     className={inputClass}
                                 />
                             </Field>
@@ -166,8 +158,7 @@ export function SuggestPage({
                                 <textarea
                                     required
                                     value={description}
-                                    onChange={(event) =>
-                                        setDescription(event.target.value)}
+                                    onChange={(event) => setDescription(event.target.value)}
                                     className={`${inputClass} min-h-24`}
                                 />
                             </Field>
@@ -181,12 +172,9 @@ export function SuggestPage({
                         Your Pending Requests
                     </h2>
                     <p className="mt-1 text-sm text-slate-500">
-                        Only your requests awaiting moderator review are shown
-                        here.
+                        Only your requests awaiting moderator review are shown here.
                     </p>
-                    {error && (
-                        <p className="mt-4 text-sm text-red-600">{error}</p>
-                    )}
+                    {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
                     <div className="mt-4 space-y-3">
                         {requests.map((request) => (
                             <article

@@ -1,9 +1,4 @@
-import type {
-    BackendCategory,
-    BackendEvent,
-    BackendVenue,
-    EventRecord,
-} from "../types.ts";
+import type { BackendCategory, BackendEvent, BackendVenue, EventRecord } from "../types.ts";
 import { categoryPath } from "./category.ts";
 import type { CategoryRecord } from "../types.ts";
 

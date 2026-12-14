@@ -49,8 +49,7 @@ export function AuthPage(
                                     type="email"
                                     autoComplete="email"
                                     value={email}
-                                    onChange={(event) =>
-                                        setEmail(event.target.value)}
+                                    onChange={(event) => setEmail(event.target.value)}
                                     className={inputClass}
                                 />
                             </Field>
@@ -59,8 +58,7 @@ export function AuthPage(
                                     required
                                     autoComplete="username"
                                     value={login}
-                                    onChange={(event) =>
-                                        setLogin(event.target.value)}
+                                    onChange={(event) => setLogin(event.target.value)}
                                     className={inputClass}
                                 />
                             </Field>
@@ -72,8 +70,7 @@ export function AuthPage(
                                 required
                                 autoComplete="username"
                                 value={identifier}
-                                onChange={(event) =>
-                                    setIdentifier(event.target.value)}
+                                onChange={(event) => setIdentifier(event.target.value)}
                                 className={inputClass}
                             />
                         </Field>
@@ -84,9 +81,7 @@ export function AuthPage(
                         type="password"
                         minLength={8}
                         maxLength={72}
-                        autoComplete={registering
-                            ? "new-password"
-                            : "current-password"}
+                        autoComplete={registering ? "new-password" : "current-password"}
                         value={password}
                         onChange={(event) => setPassword(event.target.value)}
                         className={inputClass}
@@ -101,19 +96,14 @@ export function AuthPage(
                     </p>
                 )}
                 <button disabled={busy} className={`${buttonPrimary} w-full`}>
-                    {busy
-                        ? "Please wait..."
-                        : registering
-                        ? "Create account"
-                        : "Sign in"}
+                    {busy ? "Please wait..." : registering ? "Create account" : "Sign in"}
                 </button>
             </form>
             <p className="mt-5 text-center text-sm text-slate-500">
                 {registering ? "Already registered?" : "New to Eventis?"}{" "}
                 <button
                     type="button"
-                    onClick={() =>
-                        onModeChange(registering ? "login" : "register")}
+                    onClick={() => onModeChange(registering ? "login" : "register")}
                     className="font-bold text-emerald-700 hover:underline"
                 >
                     {registering ? "Sign in" : "Create an account"}
