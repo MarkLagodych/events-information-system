@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router";
 import { AuthPage } from "./components/AuthPage.tsx";
-import { ModerationPage, UsersPage } from "./components/AdminPages.tsx";
+import { ModerationPage } from "./components/ModerationPage.tsx";
+import { UsersPage } from "./components/UsersPage.tsx";
 import { PaymentPage } from "./components/PaymentPage.tsx";
 import { EventsPage } from "./components/EventBrowsePages.tsx";
 import { EventDetail } from "./components/EventDetailPage.tsx";
