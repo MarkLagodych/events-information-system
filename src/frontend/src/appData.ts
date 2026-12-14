@@ -13,7 +13,6 @@ import {
     getMyRegistrations,
     getMySuggestionRequests,
     getSavedToken,
-    getUserLogin,
     getUsers,
     loadModerationQueue,
     loadPublicData,
@@ -25,7 +24,10 @@ import {
     updateEventReview,
 } from "./services/api.ts";
 import { toEventRecord } from "./services/eventMapper.ts";
-import { categoryAndDescendantIds, categoryPath, flattenCategories } from "./services/category.ts";
+import { getErrorMessage, indexCatalogLookups, resolveUserLogins } from "./appData/helpers.ts";
+import { mapCatalogData, mapEventFeedback } from "./appData/catalogMappers.ts";
+import { mapModerationSuggestions, mapMySuggestions } from "./appData/suggestionMappers.ts";
+import { PublicDataResponse } from "./appData/types.ts";
 
 import {
     AuthenticatedUser,
@@ -39,213 +41,14 @@ import {
     VenueRecord,
 } from "./types.ts";
 
-type PublicDataResponse = Awaited<ReturnType<typeof loadPublicData>>;
-type ModerationQueueResponse = Awaited<ReturnType<typeof loadModerationQueue>>;
-type MySuggestionRequestsResponse = Awaited<
-    ReturnType<typeof getMySuggestionRequests>
->;
-type EventFeedbackResponse = Awaited<ReturnType<typeof getEventFeedback>>;
-
-export function formatStatus(status: string): string {
-    return status.charAt(0) + status.slice(1).toLowerCase();
-}
-
-async function resolveUserLogins(
-    userIds: Iterable<string>,
-): Promise<Map<string, string>> {
-    const logins = new Map<string, string>();
-
-    await Promise.all(
-        [...new Set(userIds)].map(async (userId) => {
-            const login = await getUserLogin(userId).catch(() => null);
-            if (login) logins.set(userId, login);
-        }),
-    );
-
-    return logins;
-}
-
-export function mapCatalogData(publicData: PublicDataResponse) {
-    const categoriesById = new Map(
-        publicData.categories.map((item) => [item.id, item]),
-    );
-    const venuesById = new Map(
-        publicData.venues.map((item) => [item.id, item]),
-    );
-    const categoryRecords = publicData.categories.map((item) => ({
-        id: item.id,
-        name: item.name,
-        parent: item.parentId,
-        children: publicData.categories
-            .filter((candidate) => candidate.parentId === item.id)
-            .map((candidate) => candidate.id),
-    }));
-    const categoryRecordsById = new Map(
-        categoryRecords.map((item) => [item.id, item]),
-    );
-    const categoryNames = new Map(
-        categoryRecords.map((item) => [
-            item.id,
-            categoryPath(item, categoryRecordsById),
-        ]),
-    );
-    const categoryIds = Object.fromEntries(
-        categoryRecords.map((
-            item,
-        ) => [categoryNames.get(item.id) ?? item.name, item.id]),
-    );
-    const categories = flattenCategories(categoryRecords);
-
-    const venues: VenueRecord[] = publicData.venues.map((venue) => ({
-        ...venue,
-        status: formatStatus(venue.status),
-    }));
-
-    const events: EventRecord[] = publicData.events.map((event) =>
-        toEventRecord(event, categoriesById, venuesById)
-    );
-
-    return {
-        categoriesById,
-        venuesById,
-        categoryNames,
-        categoryIds,
-        categories,
-        venues,
-        events,
-    };
-}
-
-export function mapModerationSuggestions(
-    queue: ModerationQueueResponse,
-    categoryNames: Map<number, string>,
-): Suggestion[] {
-    return [
-        ...queue.venues.map((venue) => ({
-            id: `venue-${venue.id}`,
-            requestId: venue.id,
-            requestType: "venue" as const,
-            kind: "venue" as const,
-            name: venue.name,
-            address: venue.address,
-            description: venue.description,
-        })),
-        ...queue.categories.map((item) => ({
-            id: `category-${item.id}`,
-            requestId: item.id,
-            requestType: "category" as const,
-            kind: "category" as const,
-            name: item.name,
-            parent: item.parentId == null ? undefined : categoryNames.get(item.parentId),
-        })),
-    ];
-}
-
-export function mapMySuggestions(
-    requests: MySuggestionRequestsResponse,
-    categoryIds: Record<string, number>,
-): PendingSuggestion[] {
-    const categoryNameById = new Map<number, string>();
-    Object.entries(categoryIds).forEach(([name, id]) => {
-        categoryNameById.set(id, name);
-    });
-
-    return [
-        ...requests.venues.map((venue) => ({
-            id: `venue-${venue.id}`,
-            kind: "venue" as const,
-            name: venue.name,
-            address: venue.address,
-            status: formatStatus(venue.status),
-            rejectionReason: venue.rejectionReason?.trim() || null,
-        })),
-        ...requests.categories.map((item) => ({
-            id: `category-${item.id}`,
-            kind: "category" as const,
-            name: item.name,
-            parent: item.parentId == null
-                ? undefined
-                : categoryNameById.get(item.parentId) ?? "Parent category",
-            status: formatStatus(item.status),
-            rejectionReason: item.rejectionReason?.trim() || null,
-        })),
-    ];
-}
-
-export function mapEventFeedback(
-    { comments, reviews }: EventFeedbackResponse,
-    user: AuthenticatedUser | null,
-    loginById: Map<string, string>,
-) {
-    const resolveAuthor = (authorId: string) =>
-        authorId === user?.id ? user.login : loginById.get(authorId) ?? "Attendee";
-
-    const feedback = [
-        ...reviews.map((review) => ({
-            id: `review-${review.id}`,
-            reviewId: review.id,
-            authorId: review.authorId,
-            author: resolveAuthor(review.authorId),
-            rating: review.rating,
-            comment: "",
-            commentId: null,
-        })),
-        ...comments.map((comment) => ({
-            id: `comment-${comment.id}`,
-            authorId: comment.authorId,
-            author: resolveAuthor(comment.authorId),
-            rating: null,
-            comment: comment.body,
-            commentId: comment.id,
-        })),
-    ];
-
-    const ratings = feedback.flatMap((
-        item,
-    ) => (item.rating == null ? [] : [item.rating]));
-    const rating = ratings.length
-        ? ratings.reduce((total, value) => total + value, 0) / ratings.length
-        : null;
-
-    return { feedback, rating };
-}
-
-export function resolveDisplayEvents(
-    events: EventRecord[],
-    user: AuthenticatedUser | null,
-    users: UserRecord[],
-): EventRecord[] {
-    return events.map((event) => {
-        if (user && event.owner === user.id) {
-            return { ...event, organizer: user.login };
-        }
-        const organizer = users.find((item) => item.id === event.owner)?.login;
-        return organizer ? { ...event, organizer } : event;
-    });
-}
-
-export function filterVisibleEvents(
-    displayEvents: EventRecord[],
-    query: string,
-    category: CategoryRecord | null,
-    categories: CategoryRecord[],
-    canModerate: boolean,
-): EventRecord[] {
-    const normalizedQuery = query.toLowerCase();
-    const matchingCategoryIds = category == null
-        ? null
-        : categoryAndDescendantIds(category, categories);
-    return displayEvents.filter((event) => {
-        const text =
-            `${event.title} ${event.category} ${event.venue} ${event.address} ${event.description}`
-                .toLowerCase();
-        const matchesQuery = text.includes(normalizedQuery);
-        const matchesCategory = matchingCategoryIds == null ||
-            matchingCategoryIds.has(event.categoryId);
-        const allowedByStatus = event.status === "Approved" || canModerate;
-        return matchesQuery && matchesCategory && allowedByStatus;
-    });
-}
+export { formatStatus } from "./appData/helpers.ts";
+export {
+    filterVisibleEvents,
+    mapCatalogData,
+    mapEventFeedback,
+    resolveDisplayEvents,
+} from "./appData/catalogMappers.ts";
+export { mapModerationSuggestions, mapMySuggestions } from "./appData/suggestionMappers.ts";
 
 export function useNotice() {
     const [notice, setNotice] = useState("");
@@ -400,9 +203,7 @@ export function useAuthSession(
                 mode === "login" ? "Signed in successfully." : "Account created successfully.",
             );
         } catch (error) {
-            setAuthError(
-                error instanceof Error ? error.message : "Authentication failed.",
-            );
+            setAuthError(getErrorMessage(error, "Authentication failed."));
         } finally {
             setAuthBusy(false);
         }
@@ -644,9 +445,7 @@ export function useCatalogData({
                 return;
             }
             flash(
-                `Could not save your review: ${
-                    error instanceof Error ? error.message : "Request failed."
-                }`,
+                `Could not save your review: ${getErrorMessage(error)}`,
             );
         }
     }
@@ -658,9 +457,7 @@ export function useCatalogData({
             flash("Comment updated.");
         } catch (error) {
             flash(
-                `Could not update comment: ${
-                    error instanceof Error ? error.message : "Request failed."
-                }`,
+                `Could not update comment: ${getErrorMessage(error)}`,
             );
         }
     }
@@ -672,9 +469,7 @@ export function useCatalogData({
             flash("Rating updated.");
         } catch (error) {
             flash(
-                `Could not update rating: ${
-                    error instanceof Error ? error.message : "Request failed."
-                }`,
+                `Could not update rating: ${getErrorMessage(error)}`,
             );
         }
     }
@@ -690,9 +485,7 @@ export function useCatalogData({
             flash("Comment removed.");
         } catch (error) {
             flash(
-                `Could not remove comment: ${
-                    error instanceof Error ? error.message : "Request failed."
-                }`,
+                `Could not remove comment: ${getErrorMessage(error)}`,
             );
         }
     }
@@ -801,9 +594,7 @@ export function useEventRegistration({
             await cancelEventRegistration(registrationId);
         } catch (error) {
             flash(
-                `Could not unregister from event: ${
-                    error instanceof Error ? error.message : "Request failed."
-                }`,
+                `Could not unregister from event: ${getErrorMessage(error)}`,
             );
             return;
         }
@@ -856,9 +647,7 @@ export function useEventRegistration({
             }));
         } catch (error) {
             flash(
-                `Could not register for event: ${
-                    error instanceof Error ? error.message : "Request failed."
-                }`,
+                `Could not register for event: ${getErrorMessage(error)}`,
             );
             return;
         }
@@ -961,7 +750,7 @@ export function useModerationAndSuggestions({
             const requests = await getMySuggestionRequests();
             setMySuggestions(mapMySuggestions(requests, categoryIds));
         } catch (error) {
-            const message = error instanceof Error ? error.message : "Request failed.";
+            const message = getErrorMessage(error);
             setMySuggestionsError(message);
             throw error;
         } finally {
@@ -974,12 +763,7 @@ export function useModerationAndSuggestions({
             getMyEventRequests(),
             loadPublicData(),
         ]);
-        const categoriesById = new Map(
-            publicData.categories.map((item) => [item.id, item]),
-        );
-        const venuesById = new Map(
-            publicData.venues.map((item) => [item.id, item]),
-        );
+        const { categoriesById, venuesById } = indexCatalogLookups(publicData);
         setMyEventRequests(
             requests.map((request) => ({
                 ...toEventRecord(request, categoriesById, venuesById),
@@ -1038,9 +822,7 @@ export function useModerationAndSuggestions({
             }
         } catch (error) {
             flash(
-                `Could not submit request: ${
-                    error instanceof Error ? error.message : "Request failed."
-                }`,
+                `Could not submit request: ${getErrorMessage(error)}`,
             );
         }
     }
@@ -1056,8 +838,4 @@ export function useModerationAndSuggestions({
         refreshMyEventRequests,
         submitSuggestion,
     };
-}
-
-interface NoticeBannerProps {
-    notice: string;
 }
