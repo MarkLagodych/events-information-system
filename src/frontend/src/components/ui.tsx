@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+import { ReactNode } from "react";
+
+import { CategoryRecord } from "../types.ts";
 
 export const buttonPrimary =
     "rounded-xl bg-emerald-600 px-4 py-2.5 font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50";

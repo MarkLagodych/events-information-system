@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import type { FormEvent } from "react";
+import { FormEvent } from "react";
 import { categoryPath } from "../services/category.ts";
-import type { CategoryRecord, PendingSuggestion, SuggestionDraft } from "../types.ts";
+import { CategoryRecord, PendingSuggestion, SuggestionDraft } from "../types.ts";
 import { buttonPrimary, cardClass, Field, inputClass } from "./ui.tsx";
 import { SectionHeading } from "./EventBrowsePages.tsx";
 

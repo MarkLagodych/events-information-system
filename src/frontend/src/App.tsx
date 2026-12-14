@@ -13,7 +13,7 @@ import {
     useNotice,
 } from "./appData.ts";
 import { AppContent, AppFooter, NoticeBanner } from "./appSections.tsx";
-import type { CategoryRecord } from "./types.ts";
+import { CategoryRecord } from "./types.ts";
 import "./App.css";
 
 export function App() {

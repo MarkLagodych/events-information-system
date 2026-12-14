@@ -27,7 +27,7 @@ import {
 import { toEventRecord } from "./services/eventMapper.ts";
 import { categoryAndDescendantIds, categoryPath, flattenCategories } from "./services/category.ts";
 
-import type {
+import {
     AuthenticatedUser,
     CategoryRecord,
     EventRecord,

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { formatEventDate } from "../services/eventMapper.ts";
-import type { EventRecord } from "../types.ts";
+import { EventRecord } from "../types.ts";
 import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./ui.tsx";
 
 export function Info(

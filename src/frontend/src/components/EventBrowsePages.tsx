@@ -1,8 +1,8 @@
-import type { ReactNode } from "react";
+import { ReactNode } from "react";
 import { formatEventDate } from "../services/eventMapper.ts";
-import { categoryPath } from "../services/category.ts";
-import type { CategoryRecord, EventRecord } from "../types.ts";
+import { CategoryRecord, EventRecord } from "../types.ts";
 import { buttonPrimary, cardClass, inputClass } from "./ui.tsx";
+import { categoryPath } from "../services/category.ts";
 
 export function NavButton(
     { active, onClick, children }: {

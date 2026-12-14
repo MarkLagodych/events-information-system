@@ -1,6 +1,6 @@
 import { useState } from "react";
-import type { FormEvent } from "react";
-import type {
+import { FormEvent } from "react";
+import {
     CategoryEditor,
     CategoryRecord,
     EventRecord,

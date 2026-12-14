@@ -1,7 +1,7 @@
 import { useState } from "react";
-import type { FormEvent } from "react";
+import { FormEvent } from "react";
 import { categoryPath } from "../services/category.ts";
-import type {
+import {
     CategoryRecord,
     EventCreateData,
     SuggestionDraft,

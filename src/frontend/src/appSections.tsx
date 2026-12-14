@@ -29,7 +29,7 @@ import {
     updateVenue,
 } from "./services/api.ts";
 import { mapCatalogData } from "./appData.ts";
-import type {
+import {
     AuthenticatedUser,
     BackendEventRegistration,
     CategoryRecord,

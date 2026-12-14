@@ -1,4 +1,4 @@
-import type { BackendEventRegistration } from "../types.ts";
+import { BackendEventRegistration } from "../types.ts";
 import { formatEventDate } from "../services/eventMapper.ts";
 import { SectionHeading } from "./EventBrowsePages.tsx";
 import { buttonPrimary, cardClass } from "./ui.tsx";

@@ -1,6 +1,6 @@
-import type { BackendCategory, BackendEvent, BackendVenue, EventRecord } from "../types.ts";
+import { BackendCategory, BackendEvent, BackendVenue, EventRecord } from "../types.ts";
 import { categoryPath } from "./category.ts";
-import type { CategoryRecord } from "../types.ts";
+import { CategoryRecord } from "../types.ts";
 
 export function toEventRecord(
     event: BackendEvent,
