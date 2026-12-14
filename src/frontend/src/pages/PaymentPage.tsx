@@ -16,6 +16,73 @@ type PaymentPageProps = {
     onConfirmPayment: (registrationId: number) => void;
 };
 
+function getPaymentDetails(
+    registration: BackendEventRegistration,
+    events: PaymentPageProps["events"],
+) {
+    const event = events.find((item) => item.id === String(registration.eventId));
+    const ticket = event?.ticketTypes.find((item) => item.id === registration.eventFeeId);
+
+    return {
+        eventTitle: event?.title || registration.eventTitle || `Event #${registration.eventId}`,
+        eventStart: event?.start,
+        ticketName: ticket?.name,
+        amount: ticket?.price === "Free" ? null : ticket?.price,
+    };
+}
+
+function PendingPayment(
+    { registration, events, onConfirmPayment }: {
+        registration: BackendEventRegistration;
+        events: PaymentPageProps["events"];
+        onConfirmPayment: (registrationId: number) => void;
+    },
+) {
+    const details = getPaymentDetails(registration, events);
+
+    return (
+        <>
+            <td className="px-5 py-4">
+                <span className="font-bold">
+                    {registration.userLogin}
+                </span>
+            </td>
+            <td className="px-5 py-4">
+                <span className="block font-bold">
+                    {details.eventTitle}
+                </span>
+                {details.eventStart && (
+                    <span className="mt-1 block text-xs text-slate-500">
+                        {formatEventDate(details.eventStart)}
+                    </span>
+                )}
+            </td>
+            <td className="px-5 py-4 text-slate-600">
+                {details.ticketName ||
+                    "Paid ticket"}
+            </td>
+            <td className="px-5 py-4 font-black text-slate-900">
+                {details.amount ||
+                    "Amount unavailable"}
+            </td>
+            <td className="px-5 py-4">
+                <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-700">
+                    Payment pending
+                </span>
+            </td>
+            <td className="px-5 py-4 text-right">
+                <button
+                    type="button"
+                    onClick={() => onConfirmPayment(registration.id)}
+                    className={buttonPrimary}
+                >
+                    Confirm Payment
+                </button>
+            </td>
+        </>
+    );
+}
+
 export function PaymentPage({
     registrations,
     loading,
@@ -28,20 +95,6 @@ export function PaymentPage({
         registration.paymentConfirmedAt == null &&
         paidFeeIds.has(registration.eventFeeId)
     );
-
-    function getPaymentDetails(registration: BackendEventRegistration) {
-        const event = events.find((item) => item.id === String(registration.eventId));
-        const ticket = event?.ticketTypes.find(
-            (item) => item.id === registration.eventFeeId,
-        );
-        return {
-            eventTitle: event?.title || registration.eventTitle ||
-                `Event #${registration.eventId}`,
-            eventStart: event?.start,
-            ticketName: ticket?.name,
-            amount: ticket?.price === "Free" ? null : ticket?.price,
-        };
-    }
 
     return (
         <>
@@ -69,58 +122,15 @@ export function PaymentPage({
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-200">
-                                    {pendingPayments.map((registration) => {
-                                        const details = getPaymentDetails(
-                                            registration,
-                                        );
-                                        return (
-                                            <tr key={registration.id}>
-                                                <td className="px-5 py-4">
-                                                    <span className="font-bold">
-                                                        {registration.userLogin}
-                                                    </span>
-                                                </td>
-                                                <td className="px-5 py-4">
-                                                    <span className="block font-bold">
-                                                        {details.eventTitle}
-                                                    </span>
-                                                    {details.eventStart && (
-                                                        <span className="mt-1 block text-xs text-slate-500">
-                                                            {formatEventDate(
-                                                                details
-                                                                    .eventStart,
-                                                            )}
-                                                        </span>
-                                                    )}
-                                                </td>
-                                                <td className="px-5 py-4 text-slate-600">
-                                                    {details.ticketName ||
-                                                        "Paid ticket"}
-                                                </td>
-                                                <td className="px-5 py-4 font-black text-slate-900">
-                                                    {details.amount ||
-                                                        "Amount unavailable"}
-                                                </td>
-                                                <td className="px-5 py-4">
-                                                    <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-700">
-                                                        Payment pending
-                                                    </span>
-                                                </td>
-                                                <td className="px-5 py-4 text-right">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() =>
-                                                            onConfirmPayment(
-                                                                registration.id,
-                                                            )}
-                                                        className={buttonPrimary}
-                                                    >
-                                                        Confirm Payment
-                                                    </button>
-                                                </td>
-                                            </tr>
-                                        );
-                                    })}
+                                    {pendingPayments.map((registration) => (
+                                        <tr key={registration.id}>
+                                            <PendingPayment
+                                                registration={registration}
+                                                events={events}
+                                                onConfirmPayment={onConfirmPayment}
+                                            />
+                                        </tr>
+                                    ))}
                                 </tbody>
                             </table>
                         </div>
