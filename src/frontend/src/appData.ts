@@ -134,7 +134,7 @@ export function mapModerationSuggestions(
             id: `category-${item.id}`,
             requestId: item.id,
             requestType: "category" as const,
-            kind: item.parentId == null ? ("category" as const) : ("subcategory" as const),
+            kind: "category" as const,
             name: item.name,
             parent: item.parentId == null ? undefined : categoryNames.get(item.parentId),
         })),
@@ -161,7 +161,7 @@ export function mapMySuggestions(
         })),
         ...requests.categories.map((item) => ({
             id: `category-${item.id}`,
-            kind: item.parentId == null ? ("category" as const) : ("subcategory" as const),
+            kind: "category" as const,
             name: item.name,
             parent: item.parentId == null
                 ? undefined
@@ -1023,13 +1023,9 @@ export function useModerationAndSuggestions({
                     description: suggestion.description?.trim() ?? "",
                 });
             } else {
-                const parentId = suggestion.kind === "subcategory" ? suggestion.parentId : null;
-                if (suggestion.kind === "subcategory" && parentId == null) {
-                    throw new Error("Choose an existing parent category.");
-                }
                 await createCategoryRequest(
                     suggestion.name.trim(),
-                    parentId ?? null,
+                    suggestion.parentId ?? null,
                 );
             }
             flash("Request submitted for moderator review.");

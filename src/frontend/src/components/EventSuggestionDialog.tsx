@@ -1,7 +1,14 @@
 import { SubmitEvent, useState } from "react";
 import { categoryPath } from "../services/category.ts";
 import { CategoryRecord, SuggestionDraft } from "../types.ts";
-import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./ui.tsx";
+import {
+    buttonPrimary,
+    buttonSecondary,
+    cardClass,
+    CategorySelector,
+    Field,
+    inputClass,
+} from "./ui.tsx";
 
 type SuggestionFields = {
     name: string;
@@ -20,7 +27,6 @@ export function EventSuggestionDialog(
         onSuggest: (suggestion: SuggestionDraft) => void;
     },
 ) {
-    const [suggestSubcategory, setSuggestSubcategory] = useState(type === "subcategory");
     const [suggestion, setSuggestion] = useState<SuggestionFields>({
         name: "",
         address: "",
@@ -35,15 +41,8 @@ export function EventSuggestionDialog(
 
     function submit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
-        const kind = type === "category" && suggestSubcategory ? "subcategory" : type;
-        onSuggest({ kind, ...suggestion });
+        onSuggest({ kind: type, ...suggestion });
     }
-
-    const title = type === "venue"
-        ? "Suggest a Venue"
-        : type === "category"
-        ? suggestSubcategory ? "Suggest a Subcategory" : "Suggest a Category"
-        : "Suggest a Subcategory";
 
     return (
         <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/50 p-4">
@@ -56,53 +55,29 @@ export function EventSuggestionDialog(
             >
                 <div>
                     <h2 id="suggestion-title" className="text-xl font-black">
-                        {title}
+                        {(type === "venue") ? "Suggest a Venue" : "Suggest a Category"}
                     </h2>
                     <p className="mt-1 text-sm text-slate-500">
                         Your suggestion will be sent to moderators for review.
                     </p>
                 </div>
-                {type === "category" && (
-                    <label className="flex items-center gap-3 text-sm font-medium text-slate-700">
-                        <input
-                            type="checkbox"
-                            checked={suggestSubcategory}
-                            onChange={(event) => setSuggestSubcategory(event.target.checked)}
-                        />
-                        Add this as a subcategory
-                    </label>
-                )}
-                {(type === "subcategory" || (type === "category" && suggestSubcategory)) && (
+                {(type === "category") && (
                     <Field label="Parent Category">
-                        <select
-                            required
-                            value={suggestion.parentId ?? ""}
-                            onChange={(event) => {
-                                const parent = categories.find(
-                                    (item) => item.id === Number(event.target.value),
-                                );
+                        <CategorySelector
+                            displayType="selectParent"
+                            categoriesById={categoriesById}
+                            onSelect={(category) => {
                                 setSuggestion((prev) => ({
                                     ...prev,
-                                    parent: parent ? categoryPath(parent, categoriesById) : "",
-                                    parentId: parent?.id ?? null,
+                                    parent: category ? categoryPath(category, categoriesById) : "",
+                                    parentId: category?.id ?? null,
                                 }));
                             }}
-                            className={inputClass}
-                        >
-                            {categories.map((item) => (
-                                <option key={item.id} value={item.id}>
-                                    {categoryPath(item, categoriesById)}
-                                </option>
-                            ))}
-                        </select>
+                        />
                     </Field>
                 )}
                 <Field
-                    label={type === "venue"
-                        ? "Venue Name"
-                        : suggestSubcategory
-                        ? "Subcategory Name"
-                        : "Category Name"}
+                    label={type === "venue" ? "Venue Name" : "Category Name"}
                 >
                     <input
                         required

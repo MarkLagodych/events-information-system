@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
-import { SubmitEvent } from "react";
+import { SubmitEvent, useState } from "react";
+
 import { categoryPath } from "../services/category.ts";
 import { CategoryRecord, PendingSuggestion, SuggestionDraft } from "../types.ts";
-import { buttonPrimary, cardClass, Field, inputClass } from "./ui.tsx";
+import { buttonPrimary, cardClass, CategorySelector, Field, inputClass } from "./ui.tsx";
 import { SectionHeading } from "./EventBrowsePages.tsx";
 
 export function SuggestPage({
@@ -19,18 +19,11 @@ export function SuggestPage({
     onSubmit: (suggestion: SuggestionDraft) => void;
 }) {
     const [kind, setKind] = useState<"venue" | "category">("venue");
-    const [subcategory, setSubcategory] = useState(false);
     const [name, setName] = useState("");
     const [address, setAddress] = useState("");
     const [description, setDescription] = useState("");
-    const [parent, setParent] = useState<CategoryRecord | null>(
-        categories[0] ?? null,
-    );
+    const [parent, setParent] = useState<CategoryRecord | null>(null);
     const categoriesById = new Map(categories.map((item) => [item.id, item]));
-
-    useEffect(() => {
-        if (!parent && categories.length) setParent(categories[0]);
-    }, [categories, parent]);
 
     function submit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -45,14 +38,10 @@ export function SuggestPage({
                     description: description.trim(),
                 }
                 : {
-                    kind: subcategory ? "subcategory" : "category",
+                    kind: "category",
                     name: normalizedName,
-                    ...(subcategory
-                        ? {
-                            parent: parent ? categoryPath(parent, categoriesById) : "",
-                            parentId: parent?.id,
-                        }
-                        : {}),
+                    parent: parent ? categoryPath(parent, categoriesById) : "",
+                    parentId: parent?.id,
                 },
         );
         setName("");
@@ -87,55 +76,16 @@ export function SuggestPage({
                         </select>
                     </Field>
                     {kind === "category" && (
-                        <>
-                            <label className="flex items-center gap-3 text-sm font-medium text-slate-700">
-                                <input
-                                    type="checkbox"
-                                    checked={subcategory}
-                                    onChange={(event) => setSubcategory(event.target.checked)}
-                                />
-                                Add a subcategory under an existing category
-                            </label>
-                            {subcategory && (
-                                <Field label="Parent Category">
-                                    <select
-                                        required
-                                        value={parent?.id ?? ""}
-                                        onChange={(event) =>
-                                            setParent(
-                                                categories.find(
-                                                    (item) =>
-                                                        item.id ===
-                                                            Number(
-                                                                event.target
-                                                                    .value,
-                                                            ),
-                                                ) ?? null,
-                                            )}
-                                        className={inputClass}
-                                    >
-                                        {categories.map((item) => (
-                                            <option
-                                                key={item.id}
-                                                value={item.id}
-                                            >
-                                                {categoryPath(
-                                                    item,
-                                                    categoriesById,
-                                                )}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </Field>
-                            )}
-                        </>
+                        <Field label="Parent category">
+                            <CategorySelector
+                                displayType="selectParent"
+                                categoriesById={categoriesById}
+                                onSelect={(category) => setParent(category)}
+                            />
+                        </Field>
                     )}
                     <Field
-                        label={kind === "venue"
-                            ? "Venue Name"
-                            : subcategory
-                            ? "Subcategory Name"
-                            : "Category Name"}
+                        label={kind === "venue" ? "Venue Name" : "Category Name"}
                     >
                         <input
                             required
@@ -190,11 +140,7 @@ export function SuggestPage({
                                 <div className="flex items-center justify-between gap-3">
                                     <div>
                                         <p className="text-xs font-bold uppercase text-emerald-700">
-                                            {request.kind === "subcategory"
-                                                ? "Subcategory"
-                                                : request.kind === "venue"
-                                                ? "Venue"
-                                                : "Category"}
+                                            {request.kind === "venue" ? "Venue" : "Category"}
                                         </p>
                                         <h3 className="mt-1 font-black">
                                             {request.parent

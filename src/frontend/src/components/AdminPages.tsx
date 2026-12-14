@@ -1,15 +1,7 @@
 import { useState } from "react";
 import { SubmitEvent } from "react";
-import {
-    CategoryEditor,
-    CategoryRecord,
-    EventRecord,
-    Suggestion,
-    UserRecord,
-    VenueRecord,
-} from "../types.ts";
+import { EventRecord, Suggestion, UserRecord, VenueRecord } from "../types.ts";
 import { formatEventDate } from "../services/eventMapper.ts";
-import { categoryPath } from "../services/category.ts";
 import { SectionHeading } from "./EventBrowsePages.tsx";
 import { buttonPrimary, buttonSecondary, cardClass, Field, inputClass } from "./ui.tsx";
 
@@ -159,11 +151,7 @@ export function ModerationPage({
                                 className="rounded-xl bg-slate-50 p-4"
                             >
                                 <p className="text-xs font-bold uppercase text-emerald-700">
-                                    {suggestion.kind === "venue"
-                                        ? "Venue"
-                                        : suggestion.kind === "subcategory"
-                                        ? "Subcategory"
-                                        : "Category"}
+                                    {suggestion.kind === "venue" ? "Venue" : "Category"}
                                 </p>
                                 <h3 className="mt-1 font-black">
                                     {suggestion.parent
@@ -276,6 +264,7 @@ export function ModerationPage({
     );
 }
 
+/*
 type CategoriesPageProps = {
     categories: CategoryRecord[];
     onCreateCategory: (name: string, parentId: number | null) => void;
@@ -285,24 +274,23 @@ export function CategoriesPage(
     { categories, onCreateCategory }: CategoriesPageProps,
 ) {
     const [openCategory, setOpenCategory] = useState<number | null>(null);
-    const [editor, setEditor] = useState<CategoryEditor | null>(null);
+    const [parentCategory, setParentCategory] = useState<CategoryRecord | null>(null);
     const [categoryName, setCategoryName] = useState("");
     const categoriesById = new Map(categories.map((item) => [item.id, item]));
 
     function openEditor(
-        mode: CategoryEditor["mode"],
         parent: number | null = null,
     ) {
-        setEditor({ mode, parent });
+        setParentCategory(parent ? categoriesById.get(parent) ?? null : null);
         setCategoryName("");
     }
 
     function saveCategory(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
         const name = categoryName.trim();
-        if (!name || !editor) return;
-        const parentId = editor.mode === "add-subcategory" ? editor.parent : null;
-        if (editor.mode === "add-subcategory" && parentId == null) return;
+        if (!name || !parentCategory) return;
+        const parentId = parentCategory ? parentCategory.id : null;
+        if (parentCategory && parentId == null) return;
         onCreateCategory(name, parentId);
         if (editor.mode === "add-subcategory") setOpenCategory(editor.parent);
         setEditor(null);
@@ -441,6 +429,7 @@ export function CategoriesPage(
         </>
     );
 }
+    */
 
 type UsersPageProps = {
     users: UserRecord[];

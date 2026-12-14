@@ -126,6 +126,7 @@ export function EventsPage(
                         placeholder="Search events, seminars, venues..."
                     />
                     <CategorySelector
+                        displayType="filter"
                         categoriesById={categoriesById}
                         onSelect={setCategory}
                     />

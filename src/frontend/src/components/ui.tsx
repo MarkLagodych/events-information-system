@@ -11,10 +11,10 @@ export const inputClass =
 export const cardClass = "rounded-2xl border border-slate-200 bg-white shadow-sm";
 
 export function Field(
-    { label, children }: { label: string; children: ReactNode },
+    { label, children, className }: { label: string; children: ReactNode; className?: string },
 ) {
     return (
-        <label className="block">
+        <label className={`block ${className ?? ""}`}>
             <span className="mb-2 block text-sm font-bold text-slate-700">
                 {label}
             </span>
@@ -24,12 +24,20 @@ export function Field(
 }
 
 function SelectSubcategory(
-    { parentCategory, onSelect, categoriesById }: {
+    { parentCategory, onSelect, categoriesById, displayType }: {
         parentCategory: CategoryRecord | null;
         onSelect: (category: CategoryRecord | null) => void;
         categoriesById: Map<number, CategoryRecord>;
+        displayType: "select" | "selectParent" | "filter";
     },
 ) {
+    function toplevelCategories(): CategoryRecord[] {
+        return [...categoriesById.values()].filter((cat) => cat.parent === null);
+    }
+
+    const displayIds = parentCategory?.children ??
+        toplevelCategories().map((cat) => cat.id);
+
     function onChange(e: React.ChangeEvent<HTMLSelectElement>) {
         if (e.target.value === "") {
             onSelect(null);
@@ -45,20 +53,28 @@ function SelectSubcategory(
         }
     }
 
-    function toplevelCategories(): CategoryRecord[] {
-        return [...categoriesById.values()].filter((cat) => cat.parent === null);
-    }
+    const getUnsetText = () => {
+        switch (displayType) {
+            case "filter":
+                return parentCategory ? "All subcategories" : "All categories";
+            case "select":
+                return parentCategory ? "Choose a subcategory (optional)" : "Choose a category";
+            case "selectParent":
+                return parentCategory
+                    ? "Choose a subcategory (optional)"
+                    : "Choose a parent category (optional)";
+        }
+    };
 
-    const displayIds = parentCategory?.children ??
-        toplevelCategories().map((cat) => cat.id);
+    const avoidEmptyList = ["select", "selectParent"].includes(displayType);
 
-    return (
+    return (avoidEmptyList && displayIds.length === 0) ? null : (
         <select
             className={inputClass}
             value={parentCategory?.id ?? ""}
             onChange={onChange}
         >
-            <option value="">All {parentCategory && "sub"}categories</option>
+            <option value="">{getUnsetText()}</option>
             {displayIds.map((childId) => (
                 <option key={childId} value={childId}>
                     {categoriesById.get(childId)?.name}
@@ -79,9 +95,10 @@ function SelectedCategory(
 }
 
 export function CategorySelector(
-    { onSelect, categoriesById }: {
+    { onSelect, categoriesById, displayType }: {
         onSelect: (category: CategoryRecord | null) => void;
         categoriesById: Map<number, CategoryRecord>;
+        displayType: "select" | "selectParent" | "filter";
     },
 ) {
     const [selectedPath, setSelectedPath] = useState<CategoryRecord[]>([]);
@@ -93,7 +110,9 @@ export function CategorySelector(
             ))}
             <div className="flex flex-row gap-2">
                 <SelectSubcategory
+                    displayType={displayType}
                     parentCategory={selectedPath[selectedPath.length - 1] ?? null}
+                    categoriesById={categoriesById}
                     onSelect={(category) => {
                         if (category) {
                             setSelectedPath((prev) => [...prev, category]);
@@ -103,7 +122,6 @@ export function CategorySelector(
                             onSelect(null);
                         }
                     }}
-                    categoriesById={categoriesById}
                 />
                 <button
                     type="button"

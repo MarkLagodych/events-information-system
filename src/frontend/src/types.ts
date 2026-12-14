@@ -1,5 +1,5 @@
 export type SuggestionDraft = {
-    kind: "venue" | "category" | "subcategory";
+    kind: "venue" | "category";
     name: string;
     address?: string;
     description?: string;
@@ -14,16 +14,12 @@ export type Suggestion = SuggestionDraft & {
 };
 export type PendingSuggestion = {
     id: string;
-    kind: "venue" | "category" | "subcategory";
+    kind: "venue" | "category";
     name: string;
     address?: string;
     parent?: string;
     status: string;
     rejectionReason?: string | null;
-};
-export type CategoryEditor = {
-    mode: "add-category" | "add-subcategory";
-    parent: number | null;
 };
 
 export type TicketType = { id?: number; name: string; price: string };

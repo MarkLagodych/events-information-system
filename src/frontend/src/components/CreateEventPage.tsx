@@ -122,7 +122,7 @@ function CreateEventForm(
         <>
             <form onSubmit={submitEvent} className={`${cardClass} p-6 sm:p-8`}>
                 <div className="grid gap-5 md:grid-cols-2">
-                    <Field label="Event Title">
+                    <Field label="Event Title" className="md:col-span-full">
                         <input
                             required
                             value={form.title}
@@ -131,9 +131,10 @@ function CreateEventForm(
                             placeholder="E.g., Frontend Meetup"
                         />
                     </Field>
-                    <div className="space-y-2">
+                    <div className="space-y-2 md:col-span-full">
                         <Field label="Category">
                             <CategorySelector
+                                displayType="select"
                                 onSelect={(category) => set("category", category)}
                                 categoriesById={categoriesById}
                             />
