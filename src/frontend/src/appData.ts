@@ -13,7 +13,6 @@ import {
     getMyRegistrations,
     getMySuggestionRequests,
     getSavedToken,
-    getUsers,
     loadModerationQueue,
     loadPublicData,
     logout,
@@ -37,7 +36,6 @@ import {
     Suggestion,
     SuggestionDraft,
     TicketType,
-    UserRecord,
     VenueRecord,
 } from "./types.ts";
 
@@ -49,30 +47,8 @@ export {
     resolveDisplayEvents,
 } from "./appData/catalogMappers.ts";
 export { mapModerationSuggestions, mapMySuggestions } from "./appData/suggestionMappers.ts";
-
-export function useNotice() {
-    const [notice, setNotice] = useState("");
-
-    const flash = useCallback((message: string) => {
-        setNotice(message);
-        window.setTimeout(() => setNotice(""), 2600);
-    }, []);
-
-    return { notice, flash };
-}
-
-export function useCurrentTime() {
-    const [currentTime, setCurrentTime] = useState(0);
-
-    useEffect(() => {
-        const updateTime = () => setCurrentTime(Date.now());
-        updateTime();
-        const interval = window.setInterval(updateTime, 60_000);
-        return () => window.clearInterval(interval);
-    }, []);
-
-    return currentTime;
-}
+export { useCurrentTime, useNotice } from "./appData/useUiHooks.ts";
+export { useAdminUsers } from "./appData/useAdminUsers.ts";
 
 export function useAuthSession(
     flash: (message: string) => void,
@@ -245,24 +221,6 @@ export function useAuthSession(
         authenticate,
         signOut,
     };
-}
-
-export function useAdminUsers(
-    isAdmin: boolean,
-    page: string,
-    flash: (message: string) => void,
-) {
-    const [users, setUsers] = useState<UserRecord[]>([]);
-
-    useEffect(() => {
-        if (isAdmin && page === "users") {
-            getUsers()
-                .then(setUsers)
-                .catch((error: Error) => flash(`Could not load users: ${error.message}`));
-        }
-    }, [page, isAdmin, flash]);
-
-    return { users, setUsers };
 }
 
 interface UseCatalogDataParams {
