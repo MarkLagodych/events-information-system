@@ -74,15 +74,15 @@ export function useEventRegistration({
     currentTime,
     flash,
 }: UseEventRegistrationParams): UseEventRegistrationReturn {
-    const [registrationEventId, setRegistrationEventId] = useState<
-        string | null
-    >(null);
+    const [registrationEventId, setRegistrationEventId] = useState<string | null>(null);
     const [selectedTicketType, setSelectedTicketType] = useState("");
 
     const registrationEvent = events.find((event) => event.id === registrationEventId);
+
     const selectedTicket = registrationEvent?.ticketTypes.find(
         (ticket) => ticket.name === selectedTicketType,
     );
+
     const paymentRequired = registrationEvent?.advancePaymentRequired === true &&
         selectedTicket != null &&
         selectedTicket.price.trim().toLowerCase() !== "free";
