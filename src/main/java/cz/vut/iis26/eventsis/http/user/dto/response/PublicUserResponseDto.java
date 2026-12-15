@@ -11,4 +11,5 @@ public class PublicUserResponseDto {
 
     private final UUID id;
     private final String login;
+    private final String email;
 }

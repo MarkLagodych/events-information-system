@@ -10,13 +10,14 @@ import cz.vut.iis26.eventsis.domain.user.args.CreateUserArgs;
 import cz.vut.iis26.eventsis.domain.user.args.PatchUserRoleRepositoryArgs;
 import cz.vut.iis26.eventsis.domain.user.args.UpdateUserProfileArgs;
 import cz.vut.iis26.eventsis.domain.user.mapper.UserDomainMapper;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
-import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -40,6 +41,7 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
+    @PreAuthorize("isAuthenticated()")
     public UserModel getMe() {
         return repository
             .findById(user.getId())
@@ -58,8 +60,8 @@ public class UserService {
 
     @Transactional(readOnly = true)
     @PreAuthorize("hasRole('ADMIN')")
-    public List<UserModel> getAll() {
-        return repository.findAll();
+    public Page<UserModel> getAll(Pageable pageable) {
+        return repository.findAll(pageable);
     }
 
     @Transactional
@@ -111,6 +113,25 @@ public class UserService {
     @Transactional
     @PreAuthorize("hasRole('ADMIN')")
     public UserModel updateProfile(UpdateUserProfileArgs args) {
+        return applyProfileUpdate(args);
+    }
+
+    @Transactional
+    @PreAuthorize("isAuthenticated()")
+    public UserModel updateMe(
+        String email,
+        String login,
+        String password
+    ) {
+        return applyProfileUpdate(new UpdateUserProfileArgs(
+            user.getId(),
+            email,
+            login,
+            password
+        ));
+    }
+
+    private UserModel applyProfileUpdate(UpdateUserProfileArgs args) {
         UserModel existing = repository.findById(args.getId())
             .orElseThrow(() -> new ResourceNotFoundException(
                 "User with id: '" + args.getId() + "' was not found."
@@ -222,4 +243,3 @@ public class UserService {
         }
     }
 }
-
