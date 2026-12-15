@@ -9,6 +9,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.util.List;
 import java.util.Optional;
 
 import static cz.vut.iis26.eventsis.support.Fixtures.*;
@@ -32,7 +33,9 @@ class UserServiceTest {
     }
 
     @Test void meReturnsOnlyAuthenticatedUsersProfile() {
-        when(repository.findById(OWNER)).thenReturn(Optional.of(user(OWNER, UserRole.USER, true)));
+        when(repository.findById(OWNER))
+            .thenReturn(Optional.of(user(OWNER, UserRole.USER, true)));
+
         assertEquals(OWNER, service.getMe().getId());
         verify(repository).findById(OWNER);
     }
@@ -48,111 +51,422 @@ class UserServiceTest {
 
     @Test void creatingUserChecksEmailUniqueness() {
         when(repository.existsByEmail("a@example.test")).thenReturn(true);
+
         assertThrows(IllegalFieldValueException.class,
-            () -> service.create(new CreateUserArgs("a@example.test", "login", "password123", UserRole.USER)));
+            () -> service.create(new CreateUserArgs(
+                "a@example.test", "login", "password123", UserRole.USER
+            )));
+
         verify(repository, never()).save(any());
     }
 
     @Test void creatingUserChecksLoginUniqueness() {
         when(repository.existsByLogin("login")).thenReturn(true);
+
         assertThrows(IllegalFieldValueException.class,
-            () -> service.create(new CreateUserArgs("a@example.test", "login", "password123", UserRole.MODERATOR)));
+            () -> service.create(new CreateUserArgs(
+                "a@example.test", "login", "password123", UserRole.MODERATOR
+            )));
+
         verify(repository, never()).save(any());
     }
 
     @Test void cannotCreateSecondAdmin() {
         assertThrows(IllegalFieldValueException.class,
-            () -> service.create(new CreateUserArgs("a@example.test", "admin2", "password123", UserRole.ADMIN)));
+            () -> service.create(new CreateUserArgs(
+                "a@example.test", "admin2", "password123", UserRole.ADMIN
+            )));
+
         verify(repository, never()).save(any());
     }
 
     @Test void newUserPasswordIsHashed() {
-        var args = new CreateUserArgs("a@example.test", "login", "password123", UserRole.USER);
+        var args = new CreateUserArgs(
+            "a@example.test", "login", "password123", UserRole.USER
+        );
+
         when(encoder.encode("password123")).thenReturn("HASH");
+
         service.create(args);
+
         verify(encoder).encode("password123");
         verify(mapper).fromCreateArgs(args, "HASH");
     }
 
     @Test void cannotDisableAdminAccount() {
-        when(repository.findById(ADMIN)).thenReturn(Optional.of(user(ADMIN, UserRole.ADMIN, true)));
-        assertThrows(IllegalFieldValueException.class, () -> service.setActive(ADMIN, false));
+        when(repository.findById(ADMIN))
+            .thenReturn(Optional.of(user(ADMIN, UserRole.ADMIN, true)));
+
+        assertThrows(IllegalFieldValueException.class,
+            () -> service.setActive(ADMIN, false));
+
         verify(repository, never()).setActive(any(), anyBoolean());
     }
 
     @Test void cannotEnableAdminAccountThroughActiveEndpoint() {
-        when(repository.findById(ADMIN)).thenReturn(Optional.of(user(ADMIN, UserRole.ADMIN, false)));
-        assertThrows(IllegalFieldValueException.class, () -> service.setActive(ADMIN, true));
+        when(repository.findById(ADMIN))
+            .thenReturn(Optional.of(user(ADMIN, UserRole.ADMIN, false)));
+
+        assertThrows(IllegalFieldValueException.class,
+            () -> service.setActive(ADMIN, true));
     }
 
     @Test void normalUserCanBeDeactivated() {
-        when(repository.findById(OTHER)).thenReturn(Optional.of(user(OTHER, UserRole.USER, true)));
+        when(repository.findById(OTHER))
+            .thenReturn(Optional.of(user(OTHER, UserRole.USER, true)));
+
         service.setActive(OTHER, false);
+
         verify(repository).setActive(OTHER, false);
     }
 
     @Test void updateProfileNeedsAtLeastOneField() {
-        when(repository.findById(OTHER)).thenReturn(Optional.of(user(OTHER, UserRole.USER, true)));
+        when(repository.findById(OTHER))
+            .thenReturn(Optional.of(user(OTHER, UserRole.USER, true)));
+
         assertThrows(IllegalFieldValueException.class,
-            () -> service.updateProfile(new UpdateUserProfileArgs(OTHER, null, null)));
+            () -> service.updateProfile(
+                new UpdateUserProfileArgs(OTHER, null, null, null)
+            ));
+
         verify(repository, never()).updateProfile(any());
+        verifyNoInteractions(encoder, mapper);
     }
 
     @Test void updateProfileRejectsBlankEmailAndLogin() {
-        when(repository.findById(OTHER)).thenReturn(Optional.of(user(OTHER, UserRole.USER, true)));
+        when(repository.findById(OTHER))
+            .thenReturn(Optional.of(user(OTHER, UserRole.USER, true)));
+
         assertAll(
             () -> assertThrows(IllegalFieldValueException.class,
-                () -> service.updateProfile(new UpdateUserProfileArgs(OTHER, " ", null))),
+                () -> service.updateProfile(
+                    new UpdateUserProfileArgs(OTHER, " ", null, null)
+                )),
             () -> assertThrows(IllegalFieldValueException.class,
-                () -> service.updateProfile(new UpdateUserProfileArgs(OTHER, null, " ")))
+                () -> service.updateProfile(
+                    new UpdateUserProfileArgs(OTHER, null, " ", null)
+                ))
         );
+
+        verify(repository, never()).updateProfile(any());
     }
 
     @Test void updateProfileRejectsDuplicateEmail() {
-        when(repository.findById(OTHER)).thenReturn(Optional.of(user(OTHER, UserRole.USER, true)));
-        when(repository.existsByEmail("taken@example.test")).thenReturn(true);
+        when(repository.findById(OTHER))
+            .thenReturn(Optional.of(user(OTHER, UserRole.USER, true)));
+
+        when(repository.existsByEmail("taken@example.test"))
+            .thenReturn(true);
+
         assertThrows(ResourceConflictException.class,
-            () -> service.updateProfile(new UpdateUserProfileArgs(OTHER, "taken@example.test", null)));
+            () -> service.updateProfile(new UpdateUserProfileArgs(
+                OTHER, "taken@example.test", null, null
+            )));
+
         verify(repository, never()).updateProfile(any());
     }
 
     @Test void updateProfileRejectsDuplicateLogin() {
-        when(repository.findById(OTHER)).thenReturn(Optional.of(user(OTHER, UserRole.USER, true)));
+        when(repository.findById(OTHER))
+            .thenReturn(Optional.of(user(OTHER, UserRole.USER, true)));
+
         when(repository.existsByLogin("taken")).thenReturn(true);
+
         assertThrows(ResourceConflictException.class,
-            () -> service.updateProfile(new UpdateUserProfileArgs(OTHER, null, "taken")));
+            () -> service.updateProfile(
+                new UpdateUserProfileArgs(OTHER, null, "taken", null)
+            ));
+
+        verify(repository, never()).updateProfile(any());
     }
 
     @Test void keepingExistingEmailDoesNotTriggerUniquenessCheck() {
-        when(repository.findById(OTHER)).thenReturn(Optional.of(user(OTHER, UserRole.USER, true)));
-        when(mapper.toUpdateProfileRepositoryArgs(any(UpdateUserProfileArgs.class)))
-            .thenAnswer(inv -> {
-                UpdateUserProfileArgs a = inv.getArgument(0);
-                return new UpdateUserProfileRepositoryArgs(a.getId(), a.getEmail(), a.getLogin());
-            });
-        service.updateProfile(new UpdateUserProfileArgs(OTHER, "user@example.test", null));
+        when(repository.findById(OTHER))
+            .thenReturn(Optional.of(user(OTHER, UserRole.USER, true)));
+
+        var args = new UpdateUserProfileArgs(
+            OTHER, "user@example.test", null, null
+        );
+
+        var repositoryArgs = new UpdateUserProfileRepositoryArgs(
+            OTHER, "user@example.test", null, null
+        );
+
+        when(mapper.toUpdateProfileRepositoryArgs(args, null))
+            .thenReturn(repositoryArgs);
+
+        service.updateProfile(args);
+
         verify(repository, never()).existsByEmail(anyString());
-        verify(repository).updateProfile(any());
+        verify(repository).updateProfile(repositoryArgs);
+        verifyNoInteractions(encoder);
+    }
+
+    @Test void keepingExistingLoginDoesNotTriggerUniquenessCheck() {
+        when(repository.findById(OTHER))
+            .thenReturn(Optional.of(user(OTHER, UserRole.USER, true)));
+
+        var args = new UpdateUserProfileArgs(
+            OTHER, null, "testuser", null
+        );
+
+        var repositoryArgs = new UpdateUserProfileRepositoryArgs(
+            OTHER, null, "testuser", null
+        );
+
+        when(mapper.toUpdateProfileRepositoryArgs(args, null))
+            .thenReturn(repositoryArgs);
+
+        service.updateProfile(args);
+
+        verify(repository, never()).existsByLogin(anyString());
+        verify(repository).updateProfile(repositoryArgs);
+        verifyNoInteractions(encoder);
+    }
+
+    @Test void missingUserCannotHaveProfileUpdated() {
+        when(repository.findById(OTHER))
+            .thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class,
+            () -> service.updateProfile(new UpdateUserProfileArgs(
+                OTHER, null, null, "newPassword123"
+            )));
+
+        verify(repository, never()).updateProfile(any());
+        verifyNoInteractions(encoder, mapper);
+    }
+
+    @Test void passwordOnlyUpdateIsAllowedAndPasswordIsHashed() {
+        var existing = user(OTHER, UserRole.USER, true);
+
+        when(repository.findById(OTHER))
+            .thenReturn(Optional.of(existing));
+
+        var args = new UpdateUserProfileArgs(
+            OTHER, null, null, "newPassword123"
+        );
+
+        var repositoryArgs = new UpdateUserProfileRepositoryArgs(
+            OTHER, null, null, "NEW_HASH"
+        );
+
+        when(encoder.encode("newPassword123"))
+            .thenReturn("NEW_HASH");
+
+        when(mapper.toUpdateProfileRepositoryArgs(args, "NEW_HASH"))
+            .thenReturn(repositoryArgs);
+
+        when(repository.updateProfile(repositoryArgs))
+            .thenReturn(existing);
+
+        assertSame(existing, service.updateProfile(args));
+
+        var ordered = inOrder(encoder, mapper, repository);
+
+        ordered.verify(encoder).encode("newPassword123");
+        ordered.verify(mapper)
+            .toUpdateProfileRepositoryArgs(args, "NEW_HASH");
+        ordered.verify(repository).updateProfile(repositoryArgs);
+
+        verify(repository, never()).existsByEmail(anyString());
+        verify(repository, never()).existsByLogin(anyString());
+    }
+
+    @Test void updatingEmailAndLoginWithoutPasswordDoesNotHashAnything() {
+        when(repository.findById(OTHER))
+            .thenReturn(Optional.of(user(OTHER, UserRole.USER, true)));
+
+        var args = new UpdateUserProfileArgs(
+            OTHER, "updated@example.test", "updated", null
+        );
+
+        var repositoryArgs = new UpdateUserProfileRepositoryArgs(
+            OTHER, "updated@example.test", "updated", null
+        );
+
+        when(mapper.toUpdateProfileRepositoryArgs(args, null))
+            .thenReturn(repositoryArgs);
+
+        service.updateProfile(args);
+
+        verifyNoInteractions(encoder);
+
+        verify(repository).existsByEmail("updated@example.test");
+        verify(repository).existsByLogin("updated");
+        verify(mapper).toUpdateProfileRepositoryArgs(args, null);
+        verify(repository).updateProfile(repositoryArgs);
+    }
+
+    @Test void emailLoginAndPasswordCanBeUpdatedTogether() {
+        when(repository.findById(OTHER))
+            .thenReturn(Optional.of(user(OTHER, UserRole.USER, true)));
+
+        var args = new UpdateUserProfileArgs(
+            OTHER, "updated@example.test", "updated", "newPassword123"
+        );
+
+        var repositoryArgs = new UpdateUserProfileRepositoryArgs(
+            OTHER, "updated@example.test", "updated", "NEW_HASH"
+        );
+
+        var updated = new UserModel(
+            OTHER, "updated", "updated@example.test",
+            UserRole.USER, true
+        );
+
+        when(encoder.encode("newPassword123"))
+            .thenReturn("NEW_HASH");
+
+        when(mapper.toUpdateProfileRepositoryArgs(args, "NEW_HASH"))
+            .thenReturn(repositoryArgs);
+
+        when(repository.updateProfile(repositoryArgs))
+            .thenReturn(updated);
+
+        assertSame(updated, service.updateProfile(args));
+
+        verify(repository).existsByEmail("updated@example.test");
+        verify(repository).existsByLogin("updated");
+        verify(encoder).encode("newPassword123");
+        verify(repository).updateProfile(repositoryArgs);
+    }
+
+    @Test void invalidPasswordsAreRejectedBeforeHashing() {
+        when(repository.findById(OTHER))
+            .thenReturn(Optional.of(user(OTHER, UserRole.USER, true)));
+
+        List<String> invalidPasswords = List.of(
+            "",
+            " ",
+            "        ",
+            "1234567",
+            "a".repeat(73),
+            "é".repeat(37)
+        );
+
+        for (String password : invalidPasswords) {
+            assertThrows(IllegalFieldValueException.class,
+                () -> service.updateProfile(
+                    new UpdateUserProfileArgs(OTHER, null, null, password)
+                ));
+        }
+
+        verifyNoInteractions(encoder, mapper);
+        verify(repository, never()).updateProfile(any());
+    }
+
+    @Test void passwordLengthBoundariesAreAccepted() {
+        when(repository.findById(OTHER))
+            .thenReturn(Optional.of(user(OTHER, UserRole.USER, true)));
+
+        List<String> validPasswords = List.of(
+            "12345678",
+            "a".repeat(72),
+            "é".repeat(36)
+        );
+
+        for (String password : validPasswords) {
+            var args = new UpdateUserProfileArgs(
+                OTHER, null, null, password
+            );
+
+            var repositoryArgs = new UpdateUserProfileRepositoryArgs(
+                OTHER, null, null, "HASH"
+            );
+
+            when(encoder.encode(password)).thenReturn("HASH");
+
+            when(mapper.toUpdateProfileRepositoryArgs(args, "HASH"))
+                .thenReturn(repositoryArgs);
+
+            assertDoesNotThrow(() -> service.updateProfile(args));
+
+            verify(encoder).encode(password);
+            verify(repository).updateProfile(repositoryArgs);
+        }
+    }
+
+    @Test void invalidPasswordPreventsOtherProfileChanges() {
+        when(repository.findById(OTHER))
+            .thenReturn(Optional.of(user(OTHER, UserRole.USER, true)));
+
+        assertThrows(IllegalFieldValueException.class,
+            () -> service.updateProfile(new UpdateUserProfileArgs(
+                OTHER, "updated@example.test", "updated", "short"
+            )));
+
+        verifyNoInteractions(encoder, mapper);
+        verify(repository, never()).updateProfile(any());
+    }
+
+    @Test void duplicateEmailPreventsPasswordChange() {
+        when(repository.findById(OTHER))
+            .thenReturn(Optional.of(user(OTHER, UserRole.USER, true)));
+
+        when(repository.existsByEmail("taken@example.test"))
+            .thenReturn(true);
+
+        assertThrows(ResourceConflictException.class,
+            () -> service.updateProfile(new UpdateUserProfileArgs(
+                OTHER, "taken@example.test", null, "newPassword123"
+            )));
+
+        verifyNoInteractions(encoder, mapper);
+        verify(repository, never()).updateProfile(any());
+    }
+
+    @Test void duplicateLoginPreventsPasswordChange() {
+        when(repository.findById(OTHER))
+            .thenReturn(Optional.of(user(OTHER, UserRole.USER, true)));
+
+        when(repository.existsByLogin("taken"))
+            .thenReturn(true);
+
+        assertThrows(ResourceConflictException.class,
+            () -> service.updateProfile(new UpdateUserProfileArgs(
+                OTHER, null, "taken", "newPassword123"
+            )));
+
+        verifyNoInteractions(encoder, mapper);
+        verify(repository, never()).updateProfile(any());
     }
 
     @Test void adminRoleCannotBeChanged() {
-        when(repository.findById(ADMIN)).thenReturn(Optional.of(user(ADMIN, UserRole.ADMIN, true)));
+        when(repository.findById(ADMIN))
+            .thenReturn(Optional.of(user(ADMIN, UserRole.ADMIN, true)));
+
         assertThrows(IllegalFieldValueException.class,
-            () -> service.updateRole(new ChangeUserRoleArgs(ADMIN, UserRole.USER)));
+            () -> service.updateRole(
+                new ChangeUserRoleArgs(ADMIN, UserRole.USER)
+            ));
+
         verify(repository, never()).patchRoleByAdmin(any());
     }
 
     @Test void cannotPromoteAnyUserToAdmin() {
-        when(repository.findById(OTHER)).thenReturn(Optional.of(user(OTHER, UserRole.USER, true)));
+        when(repository.findById(OTHER))
+            .thenReturn(Optional.of(user(OTHER, UserRole.USER, true)));
+
         assertThrows(IllegalFieldValueException.class,
-            () -> service.updateRole(new ChangeUserRoleArgs(OTHER, UserRole.ADMIN)));
+            () -> service.updateRole(
+                new ChangeUserRoleArgs(OTHER, UserRole.ADMIN)
+            ));
+
         verify(repository, never()).patchRoleByAdmin(any());
     }
 
     @Test void adminMayPromoteUserToModerator() {
-        when(repository.findById(OTHER)).thenReturn(Optional.of(user(OTHER, UserRole.USER, true)));
-        service.updateRole(new ChangeUserRoleArgs(OTHER, UserRole.MODERATOR));
-        verify(repository).patchRoleByAdmin(argThat(arg -> arg.getId().equals(OTHER)
-            && arg.getRole() == UserRole.MODERATOR));
+        when(repository.findById(OTHER))
+            .thenReturn(Optional.of(user(OTHER, UserRole.USER, true)));
+
+        service.updateRole(
+            new ChangeUserRoleArgs(OTHER, UserRole.MODERATOR)
+        );
+
+        verify(repository).patchRoleByAdmin(argThat(arg ->
+            arg.getId().equals(OTHER)
+                && arg.getRole() == UserRole.MODERATOR
+        ));
     }
 }
