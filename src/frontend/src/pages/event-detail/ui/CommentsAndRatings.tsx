@@ -91,8 +91,20 @@ export function CommentsAndRatings({ registered, eventEnded, feedback, viewer }:
                     Only registered attendees can leave a review.
                 </p>
             )}
-            <FeedbackSection title="Comments" page={feedback.commentsPage} emptyMessage="No comments yet." viewer={viewer} actions={feedback} />
-            <FeedbackSection title="Ratings" page={feedback.reviewsPage} emptyMessage="No ratings yet." viewer={viewer} actions={feedback} />
+            <FeedbackSection
+                title="Comments"
+                page={feedback.commentsPage}
+                emptyMessage="No comments yet."
+                viewer={viewer}
+                actions={feedback}
+            />
+            <FeedbackSection
+                title="Ratings"
+                page={feedback.reviewsPage}
+                emptyMessage="No ratings yet."
+                viewer={viewer}
+                actions={feedback}
+            />
         </div>
     );
 }

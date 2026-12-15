@@ -10,7 +10,6 @@ interface CreateEventSectionProps {
     onSuggest: (suggestion: SuggestionDraft) => Promise<void>;
     refreshCatalog: () => Promise<void>;
     onNavigate: (nextPage: string) => void;
-    onFlash: (message: string) => void;
 }
 
 export function CreateEventSection({
@@ -19,23 +18,22 @@ export function CreateEventSection({
     onSuggest,
     refreshCatalog,
     onNavigate,
-    onFlash,
 }: CreateEventSectionProps) {
     async function handleCreate(data: EventCreateData) {
         const categoryId = data.category?.id;
         const venueId = data.venueId;
         const venue = venues.find((item) => item.id === venueId);
         if (!categoryId || !venueId || !venue) {
-            onFlash("Choose an available category and venue.");
+            window.alert("Choose an available category and venue.");
             return;
         }
         try {
             await createEventRequest(data, categoryId, venueId);
             await refreshCatalog();
-            onFlash("Event created and submitted for approval.");
+            window.alert("Event created and submitted for approval.");
             onNavigate("events");
         } catch (error) {
-            onFlash(formatActionError("Could not create event", error));
+            window.alert(formatActionError("Could not create event", error));
         }
     }
 

@@ -1,6 +1,6 @@
 import type { PageParams } from "../../../shared/api/types";
 import type { BackendEventRequest } from "../../../entities/suggestion";
-import { toPageResult, withPagination } from "../../../shared/api/pagination";
+import { requestPage } from "../../../shared/api/pagination";
 import type { EventCreateData } from "../../../entities/catalog";
 import { apiRequest } from "../../../shared/api/httpClient";
 
@@ -18,7 +18,7 @@ export async function createEvent(
         throw new Error("Ticket prices must be a non-negative number.");
     }
 
-    await apiRequest("/api/event-requests", {
+    await apiRequest("/api/event-requests", false, {
         method: "POST",
         body: JSON.stringify({
             title: data.title,
@@ -49,17 +49,16 @@ export async function updateEvent(
         venueId?: number;
     },
 ) {
-    await apiRequest(`/api/events/${id}`, {
+    await apiRequest(`/api/events/${id}`, false, {
         method: "PATCH",
         body: JSON.stringify(changes),
     });
 }
 
 export async function deleteEvent(id: string) {
-    await apiRequest(`/api/events/${id}`, { method: "DELETE" });
+    await apiRequest(`/api/events/${id}`, false, { method: "DELETE" });
 }
 
 export async function getMyEventRequestsPage(params: PageParams) {
-    const response = await apiRequest<{ content: BackendEventRequest[]; number: number; totalPages: number; totalElements: number; }>(withPagination("/api/event-requests?mine=true", params));
-    return toPageResult(response, request => request);
+    return requestPage<BackendEventRequest>("/api/event-requests?mine=true", false, params);
 }

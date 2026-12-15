@@ -51,7 +51,11 @@ export function EventSummary({ event }: { event: EventRecord; }) {
                     <Info title="Organizer" value={<UserLink id={event.owner} name={event.organizer} />} />
                     <Info title="Average rating" value={average.data != null
                         ? `★ ${average.data.toFixed(2)} / 5`
-                        : average.isLoading ? "Loading..." : average.isError ? "Unavailable" : "Not rated yet"} />
+                        : average.isLoading
+                            ? "Loading..."
+                            : average.isError
+                                ? "Unavailable"
+                                : "Not rated yet"} />
                     <Info title="Price" value={event.price} />
                 </div>
             </div>

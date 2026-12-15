@@ -24,7 +24,16 @@ interface EventsPageProps {
     onOpen: (id: string) => void;
 }
 
-export function EventsPage({ events, pagination, categories, loading, error, filters, registration, onOpen }: EventsPageProps) {
+export function EventsPage({
+    events,
+    pagination,
+    categories,
+    loading,
+    error,
+    filters,
+    registration,
+    onOpen
+}: EventsPageProps) {
     return (
         <>
             <EventsHero />

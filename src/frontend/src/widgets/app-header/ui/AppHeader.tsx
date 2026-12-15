@@ -56,7 +56,11 @@ export function AppHeader({ session, navigation }: { session: HeaderSession; nav
                 </button>
                 <nav className="hidden items-center gap-1 lg:flex">
                     {menu.desktop.map((item) => (
-                        <NavButton key={item.page} active={page === item.page} onClick={() => navigate(item.page)}>
+                        <NavButton
+                            key={item.page}
+                            active={page === item.page}
+                            onClick={() => navigate(item.page)}
+                        >
                             {item.label}
                         </NavButton>
                     ))}
@@ -66,7 +70,11 @@ export function AppHeader({ session, navigation }: { session: HeaderSession; nav
                     {user
                         ? (
                             <>
-                                <button type="button" onClick={() => navigate("profile")} className="text-sm font-semibold text-emerald-700 hover:underline">{user.login} · {role}</button>
+                                <button
+                                    type="button"
+                                    onClick={() => navigate("profile")}
+                                    className="text-sm font-semibold text-emerald-700 hover:underline"
+                                >{user.login} · {role}</button>
                                 <Button
                                     onClick={signOut}
                                     variant="secondary"
@@ -112,7 +120,11 @@ export function AppHeader({ session, navigation }: { session: HeaderSession; nav
                         {user
                             ? (
                                 <div className="flex items-center justify-between gap-3">
-                                    <button type="button" onClick={() => navigate("profile")} className="text-sm font-semibold text-emerald-700 hover:underline">{user.login} · {role}</button>
+                                    <button
+                                        type="button"
+                                        onClick={() => navigate("profile")}
+                                        className="text-sm font-semibold text-emerald-700 hover:underline"
+                                    >{user.login} · {role}</button>
                                     <Button
                                         onClick={signOut}
                                         variant="secondary"

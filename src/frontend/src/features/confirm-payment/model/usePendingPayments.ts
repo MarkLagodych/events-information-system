@@ -4,10 +4,7 @@ import { useServerPage } from "../../../shared/api/useServerPage";
 import { formatActionError } from "../../../shared/lib/errors";
 import { confirmEventRegistrationPayment, getPendingPaymentsPage } from "../api/paymentApi";
 
-export function usePendingPayments({ user, onFlash }: {
-    user: AuthenticatedUser;
-    onFlash: (message: string) => void;
-}) {
+export function usePendingPayments(user: AuthenticatedUser) {
     const [busy, setBusy] = useState(false);
     const page = useServerPage(getPendingPaymentsPage, 10, true, `${user.id}:${user.role}`);
 
@@ -17,9 +14,9 @@ export function usePendingPayments({ user, onFlash }: {
         try {
             await confirmEventRegistrationPayment(id);
             page.reload();
-            onFlash("Payment confirmed.");
+            window.alert("Payment confirmed.");
         } catch (error) {
-            onFlash(formatActionError("Could not confirm payment", error));
+            window.alert(formatActionError("Could not confirm payment", error));
         } finally {
             setBusy(false);
         }

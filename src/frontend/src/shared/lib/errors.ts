@@ -6,5 +6,5 @@ export function getErrorMessage(
 }
 
 export function formatActionError(prefix: string, error: unknown): string {
-    return `${prefix}: ${error instanceof Error ? error.message : "Request failed."}`;
+    return `${prefix}: ${getErrorMessage(error)}`;
 }

@@ -22,7 +22,13 @@ function PendingPayment(
         busy: boolean;
     },
 ) {
-    const amount = new Intl.NumberFormat("en-US", { style: "currency", currency: "EUR" }).format(registration.amount);
+    const amount = new Intl.NumberFormat(
+        "en-US",
+        {
+            style: "currency",
+            currency: "EUR"
+        }
+    ).format(registration.amount);
 
     return (
         <>

@@ -1,13 +1,23 @@
 import { useCallback, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { EventRecord, EventReview } from "../../../entities/catalog";
-import { getEventCommentsPage, getEventReviewsPage, eventAverageRatingQueryKey } from "../../../entities/catalog";
+import {
+    getEventCommentsPage,
+    getEventReviewsPage,
+    eventAverageRatingQueryKey
+} from "../../../entities/catalog";
 import type { AuthenticatedUser } from "../../../entities/user";
 import { resolveUserLogins } from "../../../entities/user";
 import type { PageParams } from "../../../shared/api/types";
 import { useServerPage } from "../../../shared/api/useServerPage";
 import { getErrorMessage } from "../../../shared/lib/errors";
-import { submitEventComment, submitEventRating, updateComment, updateEventReview, deleteComment } from "../api/feedbackApi";
+import {
+    submitEventComment,
+    submitEventRating,
+    updateComment,
+    updateEventReview,
+    deleteComment
+} from "../api/feedbackApi";
 
 interface EventFeedbackParams {
     selectedEventId: string | null;
@@ -15,10 +25,15 @@ interface EventFeedbackParams {
     registeredIds: string[];
     events: EventRecord[];
     currentTime: number;
-    flash: (message: string) => void;
 }
 
-export function useEventFeedback({ selectedEventId, user, registeredIds, events, currentTime, flash }: EventFeedbackParams) {
+export function useEventFeedback({
+    selectedEventId,
+    user,
+    registeredIds,
+    events,
+    currentTime
+}: EventFeedbackParams) {
     const queryClient = useQueryClient();
 
     function invalidateAverageRating(eventId: string) {
@@ -89,16 +104,16 @@ export function useEventFeedback({ selectedEventId, user, registeredIds, events,
     useEffect(() => {
         if (!selectedEventId) return;
         if (commentsPage.error) {
-            flash(`Could not load event comments: ${commentsPage.error}`);
+            window.alert(`Could not load event comments: ${commentsPage.error}`);
         }
-    }, [commentsPage.error, flash, selectedEventId]);
+    }, [commentsPage.error, selectedEventId]);
 
     useEffect(() => {
         if (!selectedEventId) return;
         if (reviewsPage.error) {
-            flash(`Could not load event reviews: ${reviewsPage.error}`);
+            window.alert(`Could not load event reviews: ${reviewsPage.error}`);
         }
-    }, [reviewsPage.error, flash, selectedEventId]);
+    }, [reviewsPage.error, selectedEventId]);
 
     async function submitEventReview(
         eventId: string,
@@ -117,12 +132,12 @@ export function useEventFeedback({ selectedEventId, user, registeredIds, events,
             commentsPage.reload();
             reviewsPage.reload();
             invalidateAverageRating(eventId);
-            flash("Your rating and comment have been posted.");
+            window.alert("Your rating and comment have been posted.");
         } catch (error) {
             commentsPage.reload();
             reviewsPage.reload();
             invalidateAverageRating(eventId);
-            flash(`Could not save your review: ${getErrorMessage(error)}`);
+            window.alert(`Could not save your review: ${getErrorMessage(error)}`);
         }
     }
 
@@ -130,9 +145,9 @@ export function useEventFeedback({ selectedEventId, user, registeredIds, events,
         try {
             await updateComment(commentId, body);
             commentsPage.reload();
-            flash("Comment updated.");
+            window.alert("Comment updated.");
         } catch (error) {
-            flash(
+            window.alert(
                 `Could not update comment: ${getErrorMessage(error)}`,
             );
         }
@@ -143,9 +158,9 @@ export function useEventFeedback({ selectedEventId, user, registeredIds, events,
             await updateEventReview(reviewId, rating);
             reviewsPage.reload();
             if (selectedEventId) invalidateAverageRating(selectedEventId);
-            flash("Rating updated.");
+            window.alert("Rating updated.");
         } catch (error) {
-            flash(
+            window.alert(
                 `Could not update rating: ${getErrorMessage(error)}`,
             );
         }
@@ -160,9 +175,9 @@ export function useEventFeedback({ selectedEventId, user, registeredIds, events,
         try {
             await deleteComment(commentId);
             commentsPage.reload();
-            flash("Comment removed.");
+            window.alert("Comment removed.");
         } catch (error) {
-            flash(
+            window.alert(
                 `Could not remove comment: ${getErrorMessage(error)}`,
             );
         }

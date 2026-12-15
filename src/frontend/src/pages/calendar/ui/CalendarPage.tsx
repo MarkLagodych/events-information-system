@@ -19,7 +19,10 @@ export function CalendarPage(
                     <button
                         key={event.id}
                         onClick={() => onOpen(event.id)}
-                        className={`${cardClass} flex items-center gap-4 p-5 text-left transition hover:border-emerald-300 hover:shadow-md`}
+                        className={
+                            `${cardClass} flex items-center gap-4 p-5 text-left transition ` +
+                            "hover:border-emerald-300 hover:shadow-md"
+                        }
                     >
                         <div className="min-w-0 flex-1">
                             <h3 className="font-black">{event.title}</h3>

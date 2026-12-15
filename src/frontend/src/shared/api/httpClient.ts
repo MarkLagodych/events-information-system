@@ -4,21 +4,12 @@ export const authTokenKey = "eventis-auth-token";
 
 export async function apiRequest<T>(
     path: string,
+    isPublicGet: boolean,
     options: RequestInit = {},
 ): Promise<ApiResponse<T>> {
     const headers = new Headers(options.headers);
     headers.set("Content-Type", "application/json");
     const token = window.localStorage.getItem(authTokenKey);
-    const method = (options.method ?? "GET").toUpperCase();
-    const requestPath = path.split("?", 1)[0];
-    const isPublicGet = method === "GET" && (
-        /^\/api\/users\/[^/]+\/public$/.test(requestPath) ||
-        requestPath === "/api/categories" ||
-        requestPath === "/api/venues" ||
-        requestPath === "/api/events" ||
-        /^\/api\/events\/[^/]+(?:\/(?:comments|reviews(?:\/average)?|registrations\/count))?$/.test(requestPath) ||
-        /^\/api\/venues\/[^/]+$/.test(requestPath)
-    );
     if (token && !headers.has("Authorization") && !isPublicGet) {
         headers.set("Authorization", `Bearer ${token}`);
     }

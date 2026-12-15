@@ -27,7 +27,15 @@ export function EventDetail({ event, feedback, viewer, registration, onBack, cur
     const eventEnded = currentTime > 0 &&
         new Date(event.end).getTime() < currentTime;
 
-    const status = getRegistrationStatus(event, { registered, paymentPending, currentTime }, "Register for event");
+    const status = getRegistrationStatus(
+        event,
+        {
+            registered,
+            paymentPending,
+            currentTime
+        },
+        "Register for event"
+    );
 
     return (
         <div>
@@ -41,7 +49,14 @@ export function EventDetail({ event, feedback, viewer, registration, onBack, cur
                 <EventSummary event={event} />
                 <aside className="space-y-5">
                     <EventCapacity event={event} />
-                    {viewer.currentUserId && (viewer.canModerate || viewer.currentUserId === event.owner) && <RegisteredUsers eventId={event.id} viewerId={viewer.currentUserId} attendeeCount={event.attendees} />}
+                    {viewer.currentUserId
+                        && (viewer.canModerate
+                            || viewer.currentUserId === event.owner)
+                        && <RegisteredUsers
+                            eventId={event.id}
+                            viewerId={viewer.currentUserId}
+                            attendeeCount={event.attendees}
+                        />}
                     <div className={`${cardClass} space-y-3 p-6`}>
                         <button
                             onClick={onRegister}
@@ -51,7 +66,12 @@ export function EventDetail({ event, feedback, viewer, registration, onBack, cur
                             {status.label}
                         </button>
                     </div>
-                    <CommentsAndRatings registered={registered} eventEnded={eventEnded} feedback={feedback} viewer={viewer} />
+                    <CommentsAndRatings
+                        registered={registered}
+                        eventEnded={eventEnded}
+                        feedback={feedback}
+                        viewer={viewer}
+                    />
                 </aside>
             </div>
         </div>

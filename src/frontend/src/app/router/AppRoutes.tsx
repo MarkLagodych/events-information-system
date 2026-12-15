@@ -3,7 +3,14 @@ import type { AppModel } from "../model/useAppModel";
 import { routePaths } from "./paths";
 import { EventsRoute, EventDetailRoute, CalendarRoute } from "./views/EventRoutes";
 import { AuthRoute, ProfileRoute } from "./views/AccountRoutes";
-import { SuggestRoute, MyEventsRoute, CreateRoute, ModerationRoute, PaymentsRoute, AdminUsersRoute } from "./views/ManagementRoutes";
+import {
+    SuggestRoute,
+    MyEventsRoute,
+    CreateRoute,
+    ModerationRoute,
+    PaymentsRoute,
+    AdminUsersRoute
+} from "./views/ManagementRoutes";
 import { UserDetailPage, UserDetailRedirect } from "../../pages/user-detail";
 
 export function AppRoutes({ model }: { model: AppModel; }) {

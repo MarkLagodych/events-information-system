@@ -1,4 +1,12 @@
-export type { CategoryRecord, EventRecord, VenueRecord, EventReview, TicketType, EventFeedbackPage, EventCreateData } from "./model/types";
+export type {
+    CategoryRecord,
+    EventRecord,
+    VenueRecord,
+    EventReview,
+    TicketType,
+    EventFeedbackPage,
+    EventCreateData
+} from "./model/types";
 export type { PublicDataResponse } from "./api/responseTypes";
 export { categoryAndDescendantIds, categoryPath } from "./lib/category";
 export { loadPublicData, getEventsPage, getVenuesPage, getEvent } from "./api/catalogApi";

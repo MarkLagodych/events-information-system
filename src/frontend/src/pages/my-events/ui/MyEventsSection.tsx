@@ -39,7 +39,6 @@ interface MyEventsSectionProps {
     categories: CategoryRecord[];
     onSelectEvent: (eventId: string | null) => void;
     refreshCatalog: () => Promise<void>;
-    onFlash: (message: string) => void;
     currentTime: number;
 }
 
@@ -51,16 +50,27 @@ export function MyEventsSection({
     categories,
     onSelectEvent,
     refreshCatalog,
-    onFlash,
     currentTime,
 }: MyEventsSectionProps) {
     const fetcher = useCallback(async (params: PageParams) => {
         const result = await getMyEventRequestsPage(params);
-        return { ...result, items: result.items.map(request => ({ ...toEventRecord(request, lookups.categoriesById, lookups.venuesById), rejectionReason: request.rejectionReason })) };
+        return {
+            ...result,
+            items: result.items.map(request => ({
+                ...toEventRecord(
+                    request,
+                    lookups.categoriesById,
+                    lookups.venuesById
+                ),
+                rejectionReason: request.rejectionReason
+            }))
+        };
     }, [lookups]);
     const page = useServerPage(fetcher, 10, true, userId);
     const publicById = new Map(events.map(event => [event.id, event]));
-    const approved = page.items.filter(event => event.status === "Approved").map(event => publicById.get(event.id) ?? event);
+    const approved = page.items
+        .filter((event) => event.status === "Approved")
+        .map((event) => publicById.get(event.id) ?? event);
     const requests = page.items.filter(event => event.status !== "Approved");
     async function handleDeleteEvent(event: EventRecord) {
         if (!window.confirm(`Delete "${event.title}"?`)) return;
@@ -69,9 +79,9 @@ export function MyEventsSection({
             await deleteEvent(event.id);
             page.reload();
             await refreshCatalog();
-            onFlash("Event deleted.");
+            window.alert("Event deleted.");
         } catch (error) {
-            onFlash(formatActionError("Could not delete event", error));
+            window.alert(formatActionError("Could not delete event", error));
         }
     }
 
@@ -80,9 +90,9 @@ export function MyEventsSection({
             await updateEvent(event.id, toEventUpdatePayload(event));
             page.reload();
             await refreshCatalog();
-            onFlash("Event updated.");
+            window.alert("Event updated.");
         } catch (error) {
-            onFlash(formatActionError("Could not update event", error));
+            window.alert(formatActionError("Could not update event", error));
         }
     }
 

@@ -1,7 +1,6 @@
 import { useAppNavigation } from "../router/useAppNavigation";
 import { useState, useMemo, useCallback } from "react";
 import type { CategoryRecord } from "../../entities/catalog";
-import { useNotice } from "../../shared/lib/useNotice";
 import { useCurrentTime } from "../../shared/lib/useCurrentTime";
 import { useAuthSession } from "../../features/auth";
 import { useCatalogData, resolveDisplayEvents, useEventList } from "../../features/browse-events";
@@ -14,13 +13,23 @@ export function useAppModel() {
     const navigation = useAppNavigation();
     const { page, selectedEventId, navigate } = navigation;
 
-    const { notice, flash } = useNotice();
     const currentTime = useCurrentTime();
 
-    const auth = useAuthSession(flash, navigate);
-    const catalog = useCatalogData(flash);
-    const displayEvents = useMemo(() => resolveDisplayEvents(catalog.events, auth.user, []), [catalog.events, auth.user]);
-    const eventList = useEventList({ events: displayEvents, categories: catalog.categories, lookups: catalog.lookups, query, category, canModerate: auth.canModerate, enabled: page === "events" && !selectedEventId && !catalog.eventsLoading });
+    const auth = useAuthSession(navigate);
+    const catalog = useCatalogData();
+    const displayEvents = useMemo(
+        () => resolveDisplayEvents(catalog.events, auth.user),
+        [catalog.events, auth.user]
+    );
+    const eventList = useEventList({
+        events: displayEvents,
+        categories: catalog.categories,
+        lookups: catalog.lookups,
+        query,
+        category,
+        canModerate: auth.canModerate,
+        enabled: page === "events" && !selectedEventId && !catalog.eventsLoading,
+    });
     const updateCatalogEvents = useCallback((next: Parameters<typeof catalog.setEvents>[0]) => {
         catalog.setEvents(next);
         eventList.reload();
@@ -32,7 +41,6 @@ export function useAppModel() {
         setEvents: updateCatalogEvents,
         refreshEventAttendees: catalog.refreshEventAttendees,
         currentTime,
-        flash,
     });
     const moderation = useModerationAndSuggestions({
         userId: auth.user?.id,
@@ -42,7 +50,6 @@ export function useAppModel() {
         page,
         categoryIds: catalog.categoryIds,
         applyPublicCatalog: catalog.applyPublicCatalog,
-        flash,
     });
 
     const selectedEvent = displayEvents.find(event => event.id === selectedEventId);
@@ -57,8 +64,6 @@ export function useAppModel() {
         filters: { query, setQuery, setCategory },
         selectedEvent,
         currentTime,
-        notice,
-        flash,
     };
 }
 

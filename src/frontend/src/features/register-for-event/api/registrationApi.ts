@@ -5,7 +5,7 @@ export async function registerForEvent(
     eventFeeId: number | null,
 ) {
     const response = await apiRequest<{ id: number; }>(
-        `/api/events/${eventId}/registrations`,
+        `/api/events/${eventId}/registrations`, false,
         {
             method: "POST",
             body: JSON.stringify({ eventFeeId }),
@@ -15,7 +15,7 @@ export async function registerForEvent(
 }
 
 export async function cancelEventRegistration(registrationId: number) {
-    await apiRequest(`/api/event-registrations/${registrationId}`, {
+    await apiRequest(`/api/event-registrations/${registrationId}`, false, {
         method: "DELETE",
     });
 }

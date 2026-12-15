@@ -18,7 +18,15 @@ interface EventListOptions {
     enabled: boolean;
 }
 
-export function useEventList({ events, categories, lookups, query, category, canModerate, enabled }: EventListOptions) {
+export function useEventList({
+    events,
+    categories,
+    lookups,
+    query,
+    category,
+    canModerate,
+    enabled
+}: EventListOptions) {
     const filtered = Boolean(query.trim() || category);
     const fetcher = useCallback(async (params: PageParams) => {
         const result = await getEventsPage(params, lookups.categoriesById, lookups.venuesById);
@@ -31,12 +39,27 @@ export function useEventList({ events, categories, lookups, query, category, can
         return { ...result, items };
     }, [lookups]);
     const server = useServerPage(fetcher, 9, enabled && !filtered, "public-events");
-    const matching = useMemo(() => filterVisibleEvents(events, query, category, categories, canModerate), [events, query, category, categories, canModerate]);
+    const matching = useMemo(
+        () => filterVisibleEvents(events, query, category, categories, canModerate),
+        [events, query, category, categories, canModerate],
+    );
     const local = useLocalPage(matching, 9, JSON.stringify([query, category?.id]));
     const byId = new Map(events.map(event => [event.id, event]));
     const items = server.items.map(event => {
         const cached = byId.get(event.id);
-        return cached ? { ...event, organizer: cached.organizer === "Organizer" ? event.organizer : cached.organizer } : event;
+        return cached
+            ? {
+                ...event,
+                organizer: cached.organizer === "Organizer"
+                    ? event.organizer
+                    : cached.organizer
+            }
+            : event;
     });
-    return { page: filtered ? local : { ...server, items }, loading: !filtered && server.loading, error: filtered ? "" : server.error, reload: server.reload };
+    return {
+        page: filtered ? local : { ...server, items },
+        loading: !filtered && server.loading,
+        error: filtered ? "" : server.error,
+        reload: server.reload,
+    };
 }

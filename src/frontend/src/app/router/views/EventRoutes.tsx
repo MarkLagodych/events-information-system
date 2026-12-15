@@ -27,8 +27,14 @@ export function EventsRoute({ model }: { model: AppModel; }) {
 }
 
 export function EventDetailRoute({ model }: { model: AppModel; }) {
-    const { selectedEvent, auth, registration, navigation, currentTime, catalog, flash } = model;
-    const feedback = useEventFeedback({ flash, selectedEventId: navigation.selectedEventId, user: auth.user, registeredIds: auth.registrations.state.registeredIds, events: catalog.events, currentTime });
+    const { selectedEvent, auth, registration, navigation, currentTime, catalog } = model;
+    const feedback = useEventFeedback({
+        selectedEventId: navigation.selectedEventId,
+        user: auth.user,
+        registeredIds: auth.registrations.state.registeredIds,
+        events: catalog.events,
+        currentTime
+    });
     const eventId = navigation.selectedEventId;
     const [detailError, setDetailError] = useState<{ id: string; message: string; }>();
     const { loadEvent, eventsLoading } = catalog;
@@ -38,7 +44,9 @@ export function EventDetailRoute({ model }: { model: AppModel; }) {
         loadEvent(eventId).catch((error: unknown) => {
             if (active) setDetailError({ id: eventId, message: getErrorMessage(error) });
         });
-        return () => { active = false; };
+        return () => {
+            active = false;
+        };
     }, [eventId, eventsLoading, loadEvent, selectedEvent]);
     if (!selectedEvent) return <p>{detailError?.id === eventId ? detailError?.message : "Loading event..."}</p>;
 
@@ -49,7 +57,14 @@ export function EventDetailRoute({ model }: { model: AppModel; }) {
             feedback={{
                 commentsPage: feedback.commentsPage,
                 reviewsPage: feedback.reviewsPage,
-                onSubmitReview: (rating, comment) => feedback.submitEventReview(selectedEvent.id, rating, comment),
+                onSubmitReview: (
+                    rating,
+                    comment
+                ) => feedback.submitEventReview(
+                    selectedEvent.id,
+                    rating,
+                    comment
+                ),
                 onRemoveReview: (reviewId) => feedback.removeEventReview(selectedEvent.id, reviewId),
                 onEditComment: feedback.editEventComment,
                 onEditReview: feedback.editEventReview,

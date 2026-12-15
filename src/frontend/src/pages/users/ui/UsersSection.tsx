@@ -1,18 +1,22 @@
 import type { UserRecord } from "../../../entities/user";
-import { useAdminUsers, createUser as createUserRequest, updateUserProfile, setUserRole, setUserActive } from "../../../features/manage-users";
+import {
+    useAdminUsers,
+    createUser as createUserRequest,
+    updateUserProfile,
+    setUserRole,
+    setUserActive
+} from "../../../features/manage-users";
 import { formatActionError } from "../../../shared/lib/errors";
 import { UsersPage } from "./UsersPage";
 
 interface UsersSectionProps {
     userId: string;
-    onFlash: (message: string) => void;
 }
 
 export function UsersSection({
     userId,
-    onFlash,
 }: UsersSectionProps) {
-    const usersPage = useAdminUsers(userId, onFlash);
+    const usersPage = useAdminUsers(userId);
     async function createAdminUser(details: {
         login: string;
         email: string;
@@ -22,9 +26,9 @@ export function UsersSection({
         try {
             await createUserRequest(details);
             usersPage.reload();
-            onFlash("User account created.");
+            window.alert("User account created.");
         } catch (error) {
-            onFlash(formatActionError("Could not create user", error));
+            window.alert(formatActionError("Could not create user", error));
         }
     }
 
@@ -36,9 +40,9 @@ export function UsersSection({
         try {
             await updateUserProfile(target.id, { email, login });
             usersPage.reload();
-            onFlash("User profile updated.");
+            window.alert("User profile updated.");
         } catch (error) {
-            onFlash(formatActionError("Could not update user profile", error));
+            window.alert(formatActionError("Could not update user profile", error));
         }
     }
 
@@ -49,9 +53,9 @@ export function UsersSection({
         try {
             await setUserRole(target.id, nextRole);
             usersPage.reload();
-            onFlash("User role updated.");
+            window.alert("User role updated.");
         } catch (error) {
-            onFlash(formatActionError("Could not update user role", error));
+            window.alert(formatActionError("Could not update user role", error));
         }
     }
 
@@ -59,9 +63,9 @@ export function UsersSection({
         try {
             await setUserActive(target.id, !target.active);
             usersPage.reload();
-            onFlash(target.active ? "User blocked." : "User activated.");
+            window.alert(target.active ? "User blocked." : "User activated.");
         } catch (error) {
-            onFlash(formatActionError("Could not update user status", error));
+            window.alert(formatActionError("Could not update user status", error));
         }
     }
 

@@ -19,7 +19,18 @@ export interface CreateEventFormProps {
 }
 
 export function CreateEventForm({ venues, categories, onCreate, onSuggest }: CreateEventFormProps) {
-    const { form, setField, selectVenue, addTicketType, updateTicketType, removeTicketType, submitEvent } = useCreateEventForm(venues, onCreate);
+    const {
+        form,
+        setField,
+        selectVenue,
+        addTicketType,
+        updateTicketType,
+        removeTicketType,
+        submitEvent
+    } = useCreateEventForm(
+        venues,
+        onCreate
+    );
     const [suggestionType, setSuggestionType] = useState<
         SuggestionDraft["kind"] | null
     >(null);

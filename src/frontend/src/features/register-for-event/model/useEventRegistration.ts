@@ -37,7 +37,6 @@ interface UseEventRegistrationParams {
     setEvents: Dispatch<SetStateAction<EventRecord[]>>;
     refreshEventAttendees: (eventIds: string[]) => Promise<void>;
     currentTime: number;
-    flash: (message: string) => void;
 }
 
 export function useEventRegistration({
@@ -47,10 +46,14 @@ export function useEventRegistration({
     setEvents,
     refreshEventAttendees,
     currentTime,
-    flash,
 }: UseEventRegistrationParams) {
     const { registeredIds, registrationIds, pendingPaymentIds } = registrations.state;
-    const { setRegisteredIds, setCalendarIds, setRegistrationIds, setPendingPaymentIds } = registrations.actions;
+    const {
+        setRegisteredIds,
+        setCalendarIds,
+        setRegistrationIds,
+        setPendingPaymentIds
+    } = registrations.actions;
     const [registrationEventId, setRegistrationEventId] = useState<string | null>(null);
     const [selectedTicketType, setSelectedTicketType] = useState("");
 
@@ -75,7 +78,7 @@ export function useEventRegistration({
             pendingPaymentIds,
             currentTime,
         });
-        if (blockReason) return flash(blockReason);
+        if (blockReason) return window.alert(blockReason);
 
         setRegistrationEventId(event.id);
         setSelectedTicketType(event.ticketTypes[0]?.name || "");
@@ -87,7 +90,7 @@ export function useEventRegistration({
         try {
             await cancelEventRegistration(registrationId);
         } catch (error) {
-            flash(
+            window.alert(
                 `Could not unregister from event: ${getErrorMessage(error)}`,
             );
             return;
@@ -106,7 +109,7 @@ export function useEventRegistration({
                     : event
             )
         );
-        flash(
+        window.alert(
             "Registration cancelled. The event was removed from your calendar.",
         );
     }
@@ -129,7 +132,7 @@ export function useEventRegistration({
             )
         );
         void refreshEventAttendees([eventId]).catch((error: unknown) => {
-            flash(
+            window.alert(
                 `Registration saved, but attendee count could not be refreshed: ${getErrorMessage(error)
                 }`,
             );
@@ -139,7 +142,7 @@ export function useEventRegistration({
     async function confirmRegistration() {
         if (!registrationEvent) return;
         if (registrationEvent.ticketTypes.length > 0 && !selectedTicket?.id) {
-            flash("This event has no selectable ticket type.");
+            window.alert("This event has no selectable ticket type.");
             return;
         }
         if (
@@ -147,7 +150,7 @@ export function useEventRegistration({
             registrationEvent.attendees >= registrationEvent.capacity
         ) {
             setRegistrationEventId(null);
-            flash("This event has reached its capacity.");
+            window.alert("This event has reached its capacity.");
             return;
         }
 
@@ -158,7 +161,7 @@ export function useEventRegistration({
             );
 
             if (registrationId == null) {
-                flash("Could not register for event: The backend did not return a registration ID.");
+                window.alert("Could not register for event: The backend did not return a registration ID.");
                 return;
             }
 
@@ -167,7 +170,7 @@ export function useEventRegistration({
                 [registrationEvent.id]: registrationId,
             }));
         } catch (error) {
-            flash(
+            window.alert(
                 `Could not register for event: ${getErrorMessage(error)}`,
             );
             return;
@@ -175,7 +178,7 @@ export function useEventRegistration({
 
         applyConfirmedRegistration(registrationEvent.id, paymentRequired);
         setRegistrationEventId(null);
-        flash(
+        window.alert(
             paymentRequired
                 ? "Payment pending. The event will be added after payment confirmation."
                 : "Registration confirmed. The event was added to your calendar.",

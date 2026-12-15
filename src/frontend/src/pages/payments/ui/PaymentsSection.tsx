@@ -2,11 +2,10 @@ import type { AuthenticatedUser } from "../../../entities/user";
 import { usePendingPayments } from "../../../features/confirm-payment";
 import { PaymentPage } from "./PaymentPage";
 
-export function PaymentsSection({ user, onFlash }: {
+export function PaymentsSection({ user }: {
     user: AuthenticatedUser;
-    onFlash: (message: string) => void;
 }) {
-    const { page, busy, confirm } = usePendingPayments({ user, onFlash });
+    const { page, busy, confirm } = usePendingPayments(user);
     return (
         <>
             {page.error && <p role="alert" className="text-red-700">{page.error}</p>}

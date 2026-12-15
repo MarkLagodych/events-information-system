@@ -1,10 +1,14 @@
 import { apiRequest } from "../../../shared/api/httpClient";
 import type { BackendRegistration, BackendEventRegistration, BackendEventRegistrationCount } from "./types";
 import type { PageParams, PageResult } from "../../../shared/api/types";
-import { withPagination, toPageResult, fetchAllPages } from "../../../shared/api/pagination";
+import { requestPage, fetchAllPages } from "../../../shared/api/pagination";
 
 export async function getMyRegistrations(token: string) {
-    const registrations = await fetchAllPages<BackendRegistration>("/api/event-registrations?mine=true", { headers: { Authorization: `Bearer ${token}` } });
+    const registrations = await fetchAllPages<BackendRegistration>(
+        "/api/event-registrations?mine=true",
+        false,
+        { headers: { Authorization: `Bearer ${token}` } }
+    );
     return registrations.map((registration) => ({
         eventId: String(registration.eventId),
         registrationId: registration.id,
@@ -14,34 +18,26 @@ export async function getMyRegistrations(token: string) {
 }
 
 export async function getEventRegistrations(eventId: string) {
-    return fetchAllPages<BackendEventRegistration>(`/api/events/${eventId}/registrations`);
+    return fetchAllPages<BackendEventRegistration>(`/api/events/${eventId}/registrations`, false);
 }
 
 export async function getAllEventRegistrations() {
-    return fetchAllPages<BackendEventRegistration>("/api/event-registrations?mine=false");
+    return fetchAllPages<BackendEventRegistration>("/api/event-registrations?mine=false", false);
 }
 
 export async function getAttendeesPage(eventId: string, params: PageParams) {
-    return toPageResult(await apiRequest<{ content: BackendEventRegistration[]; number: number; totalPages: number; totalElements: number; }>(withPagination(`/api/events/${eventId}/registrations`, params)), item => item);
+    return requestPage<BackendEventRegistration>(`/api/events/${eventId}/registrations`, false, params);
 }
 
 export async function getEventRegistrationsPage(
     params: PageParams,
 ): Promise<PageResult<BackendEventRegistration>> {
-    const response = await apiRequest<{
-        content?: BackendEventRegistration[];
-        number?: number;
-        totalPages?: number;
-        totalElements?: number;
-    }>(
-        `${withPagination("/api/event-registrations", params)}&mine=false`,
-    );
-    return toPageResult(response, (registration) => registration);
+    return requestPage<BackendEventRegistration>("/api/event-registrations?mine=false", false, params);
 }
 
 export async function getEventRegistrationCount(eventId: string) {
     const response = await apiRequest<BackendEventRegistrationCount>(
-        `/api/events/${eventId}/registrations/count`,
+        `/api/events/${eventId}/registrations/count`, true,
     );
     return response.data?.details?.count ?? 0;
 }

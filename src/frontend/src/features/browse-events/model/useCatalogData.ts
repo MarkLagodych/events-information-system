@@ -31,14 +31,20 @@ function applyResolvedOrganizers(
     );
 }
 
-export function useCatalogData(flash: (message: string) => void) {
+export function useCatalogData() {
     const version = useRef(0);
     const [events, setEvents] = useState<EventRecord[]>([]);
     const [eventsLoading, setEventsLoading] = useState(true);
     const [eventsError, setEventsError] = useState("");
     const [catalog, setCatalog] = useState(() => mapCatalogData({ categories: [], venues: [], events: [] }));
     const { categories, venues, categoryIds } = catalog;
-    const lookups = useMemo(() => ({ categoriesById: catalog.categoriesById, venuesById: catalog.venuesById }), [catalog]);
+    const lookups = useMemo(
+        () => ({
+            categoriesById: catalog.categoriesById,
+            venuesById: catalog.venuesById
+        }),
+        [catalog]
+    );
 
     const applyPublicCatalog = useCallback(
         (publicData: PublicDataResponse, preserveAttendees = false) => {
@@ -57,12 +63,18 @@ export function useCatalogData(flash: (message: string) => void) {
             void resolveUserLogins(
                 mapped.events.flatMap((event) => (event.owner ? [event.owner] : [])),
             ).then((loginById) => {
-                if (version.current === revision) setEvents((previousEvents) => applyResolvedOrganizers(previousEvents, loginById));
+                if (version.current === revision) setEvents((previousEvents) => applyResolvedOrganizers(
+                    previousEvents,
+                    loginById
+                ));
             });
 
             void Promise.all(mapped.events.map(async event => {
-                try { return [event.id, await getEventRegistrationCount(event.id)] as const; }
-                catch { return [event.id, null] as const; }
+                try {
+                    return [event.id, await getEventRegistrationCount(event.id)] as const;
+                } catch {
+                    return [event.id, null] as const;
+                }
             })).then(counts => {
                 if (version.current !== revision) return;
                 const byId = new Map(counts);
@@ -91,7 +103,7 @@ export function useCatalogData(flash: (message: string) => void) {
             .catch((error: Error) => {
                 if (mounted) {
                     setEventsError(error.message);
-                    flash(
+                    window.alert(
                         `Could not load events and event data: ${error.message}`,
                     );
                 }
@@ -103,7 +115,7 @@ export function useCatalogData(flash: (message: string) => void) {
         return () => {
             mounted = false;
         };
-    }, [flash, applyPublicCatalog]);
+    }, [applyPublicCatalog]);
 
     const refreshEventAttendees = useCallback(async (eventIds: string[]) => {
         const counts = await Promise.all(
@@ -132,7 +144,11 @@ export function useCatalogData(flash: (message: string) => void) {
             getEventRegistrationCount(id).catch(() => 0),
         ]);
         const resolved = applyResolvedOrganizers([{ ...event, attendees }], names)[0];
-        setEvents(previous => previous.some(item => item.id === id) ? previous.map(item => item.id === id ? resolved : item) : [...previous, resolved]);
+        setEvents(previous => previous.some(item => item.id === id)
+            ? previous.map(item => item.id === id
+                ? resolved
+                : item)
+            : [...previous, resolved]);
     }, [lookups]);
 
     return {

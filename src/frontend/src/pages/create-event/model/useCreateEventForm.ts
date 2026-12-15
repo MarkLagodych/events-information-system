@@ -7,7 +7,10 @@ type EventFormState = Omit<EventCreateData, "capacity" | "address" | "price"> & 
     address: string;
 };
 
-export function useCreateEventForm(venues: VenueRecord[], onCreate: (data: EventCreateData) => void | Promise<void>) {
+export function useCreateEventForm(
+    venues: VenueRecord[],
+    onCreate: (data: EventCreateData) => void | Promise<void>
+) {
     const [form, setForm] = useState<EventFormState>({
         title: "",
         category: null,
@@ -67,7 +70,13 @@ export function useCreateEventForm(venues: VenueRecord[], onCreate: (data: Event
     }
 
     function removeTicketType(index: number) {
-        setForm((prev) => ({ ...prev, ticketTypes: prev.ticketTypes.filter((_, ticketIndex) => ticketIndex !== index) }));
+        setForm((prev) => ({
+            ...prev,
+            ticketTypes: prev.ticketTypes.filter((
+                _,
+                ticketIndex
+            ) => ticketIndex !== index)
+        }));
     }
 
     return { form, setField, selectVenue, addTicketType, updateTicketType, removeTicketType, submitEvent };

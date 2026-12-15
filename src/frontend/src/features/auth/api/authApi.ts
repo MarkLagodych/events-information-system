@@ -12,7 +12,7 @@ export async function authenticate(
             : { login: credentials.email, password: credentials.password })
         : credentials;
 
-    const response = await apiRequest<string>(`/api/auth/${mode}`, {
+    const response = await apiRequest<string>(`/api/auth/${mode}`, false, {
         method: "POST",
         body: JSON.stringify(body),
     });
@@ -22,7 +22,7 @@ export async function authenticate(
     }
 
     const profileResponse = await apiRequest<AuthenticatedUser>(
-        "/api/users/me",
+        "/api/users/me", false,
         {
             headers: { Authorization: `Bearer ${token}` },
         },
@@ -35,12 +35,12 @@ export async function authenticate(
 }
 
 export async function logout() {
-    await apiRequest("/api/auth/logout", { method: "POST" });
+    await apiRequest("/api/auth/logout", false, { method: "POST" });
     clearSavedToken();
 }
 
 export async function getCurrentUser(token: string) {
-    const response = await apiRequest<AuthenticatedUser>("/api/users/me", {
+    const response = await apiRequest<AuthenticatedUser>("/api/users/me", false, {
         headers: { Authorization: `Bearer ${token}` },
     });
     return response.data?.details;

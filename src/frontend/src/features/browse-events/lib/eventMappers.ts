@@ -1,5 +1,5 @@
 import type { EventRecord, CategoryRecord } from "../../../entities/catalog";
-import type { AuthenticatedUser, UserRecord } from "../../../entities/user";
+import type { AuthenticatedUser } from "../../../entities/user";
 import { categoryAndDescendantIds } from "../../../entities/catalog";
 
 function matchesSearchQuery(
@@ -15,19 +15,12 @@ function matchesSearchQuery(
 export function resolveDisplayEvents(
     events: EventRecord[],
     user: AuthenticatedUser | null,
-    users: UserRecord[],
 ): EventRecord[] {
-    const userLoginsById = new Map(
-        users.map((item) => [item.id, item.login] as const),
+    if (!user) return events;
+
+    return events.map((event) =>
+        event.owner === user.id ? { ...event, organizer: user.login } : event,
     );
-    return events.map((event) => {
-        const organizer = user && event.owner === user.id
-            ? user.login
-            : event.owner
-                ? userLoginsById.get(event.owner)
-                : undefined;
-        return organizer ? { ...event, organizer } : event;
-    });
 }
 
 export function filterVisibleEvents(

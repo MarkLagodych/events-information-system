@@ -5,7 +5,12 @@ import type { Suggestion } from "../../../entities/suggestion";
 import { useState } from "react";
 import type { VenueDraft } from "../../../features/moderate-requests";
 import { SectionHeading } from "../../../shared/ui/molecules/SectionHeading";
-import { PendingEventsPanel, ApprovedVenuesPanel, SuggestionRequestsPanel, EditVenueDialog } from "../../../features/moderate-requests";
+import {
+    PendingEventsPanel,
+    ApprovedVenuesPanel,
+    SuggestionRequestsPanel,
+    EditVenueDialog
+} from "../../../features/moderate-requests";
 
 type ModerationPageProps = {
     events: EventRecord[];

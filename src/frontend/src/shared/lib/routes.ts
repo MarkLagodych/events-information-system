@@ -17,4 +17,6 @@ export const routes = {
     fallback: "*",
 } as const;
 
-export function userPath(id: string) { return routes.userDetail.replace(":id", encodeURIComponent(id)); }
+export function userPath(id: string) {
+    return routes.userDetail.replace(":id", encodeURIComponent(id));
+}

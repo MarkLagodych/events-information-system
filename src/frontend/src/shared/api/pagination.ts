@@ -1,23 +1,62 @@
 import type { PageParams, ApiResponse, PageResult } from "./types";
 import { apiRequest } from "./httpClient";
 
-type PageEnvelope<T> = { content: T[]; number: number; totalPages: number; totalElements: number; };
+interface PageEnvelope<T> {
+    content: T[];
+    number: number;
+    totalPages: number;
+    totalElements: number;
+}
 
-export function withPagination(path: string, params: PageParams): string {
-    const query = new URLSearchParams({ page: String(Math.max(0, params.page - 1)), size: String(params.pageSize) });
+function withPagination(path: string, params: PageParams): string {
+    const query = new URLSearchParams({
+        page: String(Math.max(0, params.page - 1)),
+        size: String(params.pageSize),
+    });
     return `${path}${path.includes("?") ? "&" : "?"}${query}`;
 }
 
-export function toPageResult<TRaw, TItem>(raw: ApiResponse<Partial<PageEnvelope<TRaw>>>, mapItem: (item: TRaw) => TItem): PageResult<TItem> {
-    const details = raw.data?.details;
-    if (!details || !Array.isArray(details.content) || typeof details.number !== "number" || typeof details.totalPages !== "number" || typeof details.totalElements !== "number") {
+export async function requestPage<T>(
+    path: string,
+    isPublicGet: boolean,
+    params: PageParams,
+    options?: RequestInit,
+): Promise<PageResult<T>> {
+    const response = await apiRequest<PageEnvelope<T>>(
+        withPagination(path, params),
+        isPublicGet,
+        options,
+    );
+    const details = response.data?.details;
+    if (
+        !details ||
+        !Array.isArray(details.content) ||
+        typeof details.number !== "number" ||
+        typeof details.totalPages !== "number" ||
+        typeof details.totalElements !== "number"
+    ) {
         throw new Error("Invalid paginated response.");
     }
-    return { items: details.content.map(mapItem), page: details.number + 1, totalPages: Math.max(1, details.totalPages), totalItems: details.totalElements };
+
+    return {
+        items: details.content,
+        page: details.number + 1,
+        totalPages: Math.max(1, details.totalPages),
+        totalItems: details.totalElements,
+    };
 }
 
-export async function fetchAllPages<T>(path: string, options?: RequestInit): Promise<T[]> {
-    const fetchPage = async (page: number) => toPageResult(await apiRequest<PageEnvelope<T>>(withPagination(path, { page, pageSize: 100 }), options), item => item);
+export async function fetchAllPages<T>(
+    path: string,
+    isPublicGet: boolean,
+    options?: RequestInit,
+): Promise<T[]> {
+    const fetchPage = (page: number) => requestPage<T>(
+        path,
+        isPublicGet,
+        { page, pageSize: 100 },
+        options,
+    );
     const first = await fetchPage(1);
     const items = [...first.items];
     for (let page = 2; page <= first.totalPages; page++) {

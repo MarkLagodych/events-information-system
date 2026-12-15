@@ -42,7 +42,6 @@ function partitionUserRegistrations(
 }
 
 export function useAuthSession(
-    flash: (message: string) => void,
     onNavigate: (nextPage: string) => void,
 ) {
     const [user, setUser] = useState<AuthenticatedUser | null>(null);
@@ -85,13 +84,13 @@ export function useAuthSession(
                         if (/401|unauthorized/i.test(message)) {
                             clearAuthState();
                         }
-                        flash(`Could not load your registrations: ${message}`);
+                        window.alert(`Could not load your registrations: ${message}`);
                     }
                 }
             } catch (error) {
                 clearAuthState();
                 if (mounted) {
-                    flash(
+                    window.alert(
                         `Your saved session could not be restored: ${getErrorMessage(error)}`,
                     );
                 }
@@ -103,7 +102,7 @@ export function useAuthSession(
         return () => {
             mounted = false;
         };
-    }, [flash, loadMyRegistrations, clearAuthState]);
+    }, [loadMyRegistrations, clearAuthState]);
 
     useEffect(() => {
         if (!user || !registrations.state.pendingPaymentIds.length) return;
@@ -135,10 +134,10 @@ export function useAuthSession(
                 if (/401|unauthorized/i.test(message)) {
                     clearAuthState();
                 }
-                flash(`Could not load your registrations: ${message}`);
+                window.alert(`Could not load your registrations: ${message}`);
             });
             onNavigate("events");
-            flash(
+            window.alert(
                 mode === "login" ? "Signed in successfully." : "Account created successfully.",
             );
         } catch (error) {
@@ -152,12 +151,14 @@ export function useAuthSession(
         await logout().catch(() => { });
         clearAuthState();
         onNavigate("events");
-        flash("Signed out.");
+        window.alert("Signed out.");
     }
 
     return {
         user,
-        setUser: (updated: AuthenticatedUser) => setUser(current => current?.id === updated.id ? updated : current),
+        setUser: (updated: AuthenticatedUser) => setUser(current => current?.id === updated.id
+            ? updated
+            : current),
         role,
         isRegistered,
         isUser,

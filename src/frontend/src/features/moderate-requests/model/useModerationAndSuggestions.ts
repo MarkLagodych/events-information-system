@@ -2,7 +2,12 @@ import type { PublicDataResponse, EventRecord } from "../../../entities/catalog"
 import { mapCatalogData, loadPublicData, toEventRecord } from "../../../entities/catalog";
 import { useState, useCallback, useEffect } from "react";
 import type { Suggestion, PendingSuggestion, SuggestionDraft } from "../../../entities/suggestion";
-import { loadModerationQueue, getMySuggestionRequests, createVenueRequest, createCategoryRequest } from "../api/moderationApi";
+import {
+    loadModerationQueue,
+    getMySuggestionRequests,
+    createVenueRequest,
+    createCategoryRequest
+} from "../api/moderationApi";
 import { mapModerationSuggestions, mapMySuggestions } from "../lib/suggestionMappers";
 import { getErrorMessage } from "../../../shared/lib/errors";
 
@@ -17,7 +22,6 @@ interface UseModerationAndSuggestionsParams {
         publicData: PublicDataResponse,
         preserveAttendees?: boolean,
     ) => ReturnType<typeof mapCatalogData>;
-    flash: (message: string) => void;
 }
 
 export function useModerationAndSuggestions({
@@ -28,7 +32,6 @@ export function useModerationAndSuggestions({
     page,
     categoryIds,
     applyPublicCatalog,
-    flash,
 }: UseModerationAndSuggestionsParams) {
     const [pendingEvents, setPendingEvents] = useState<EventRecord[]>([]);
     const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
@@ -47,7 +50,15 @@ export function useModerationAndSuggestions({
             true,
         );
         setPendingEvents(
-            queue.events.map((event) => ({ ...toEventRecord(event, categoriesById, venuesById), reviewedById: event.reviewedById, rejectionReason: event.rejectionReason })),
+            queue.events.map((event) => ({
+                ...toEventRecord(
+                    event,
+                    categoriesById,
+                    venuesById
+                ),
+                reviewedById: event.reviewedById,
+                rejectionReason: event.rejectionReason
+            })),
         );
         setSuggestions(mapModerationSuggestions(queue, categoryNames));
     }, [applyPublicCatalog]);
@@ -71,22 +82,22 @@ export function useModerationAndSuggestions({
     useEffect(() => {
         if (canModerate && page === "moderation") {
             refreshModerationData().catch((error: unknown) => {
-                flash(
+                window.alert(
                     `Could not load moderation requests: ${getErrorMessage(error)}`,
                 );
             });
         }
-    }, [page, canModerate, refreshModerationData, flash]);
+    }, [page, canModerate, refreshModerationData]);
 
     useEffect(() => {
         if (isRegistered && page === "suggest") {
             refreshMySuggestions().catch((error: unknown) => {
-                flash(
+                window.alert(
                     `Could not load your pending suggestions: ${getErrorMessage(error)}`,
                 );
             });
         }
-    }, [page, isRegistered, refreshMySuggestions, flash]);
+    }, [page, isRegistered, refreshMySuggestions]);
 
     async function sendSuggestionRequest(suggestion: SuggestionDraft) {
         if (suggestion.kind === "venue") {
@@ -106,17 +117,17 @@ export function useModerationAndSuggestions({
     async function submitSuggestion(suggestion: SuggestionDraft) {
         try {
             await sendSuggestionRequest(suggestion);
-            flash("Request submitted for moderator review.");
+            window.alert("Request submitted for moderator review.");
             if (isUser) {
                 void refreshMySuggestions().catch((error: unknown) => {
-                    flash(
+                    window.alert(
                         `Request submitted, but your pending list could not be refreshed: ${getErrorMessage(error)
                         }`,
                     );
                 });
             }
         } catch (error) {
-            flash(`Could not submit request: ${getErrorMessage(error)}`);
+            window.alert(`Could not submit request: ${getErrorMessage(error)}`);
         }
     }
 
