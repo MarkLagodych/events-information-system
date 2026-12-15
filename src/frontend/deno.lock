@@ -677,6 +677,8 @@
     "packageJson": {
       "dependencies": [
         "npm:@tailwindcss/vite@^4.3.3",
+        "npm:@tanstack/react-query-devtools@^5.108.7",
+        "npm:@tanstack/react-query@^5.108.7",
         "npm:@types/node@^24.13.3",
         "npm:@types/react-dom@^19.2.7",
         "npm:@types/react@^19.2.18",
