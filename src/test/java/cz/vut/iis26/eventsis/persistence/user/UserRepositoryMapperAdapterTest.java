@@ -13,6 +13,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+
+import java.util.List;
 import java.util.Optional;
 
 import static cz.vut.iis26.eventsis.support.Fixtures.*;
@@ -66,6 +71,25 @@ class UserRepositoryMapperAdapterTest {
         );
 
         presentationMapper = new UserPresentationMapperImpl();
+    }
+
+    @Test void listingPreservesContentAndPaginationMetadata() {
+        var pageable = PageRequest.of(1, 2, Sort.by("login", "id"));
+
+        when(jpaRepository.findAll(pageable))
+            .thenReturn(new PageImpl<>(List.of(entity), pageable, 3));
+
+        var result = repository.findAll(pageable);
+
+        assertEquals(1, result.getNumber());
+        assertEquals(2, result.getSize());
+        assertEquals(3L, result.getTotalElements());
+        assertEquals(2, result.getTotalPages());
+        assertEquals(OTHER, result.getContent().getFirst().getId());
+        assertEquals(entity.getEmail(), result.getContent().getFirst().getEmail());
+
+        verify(jpaRepository).findAll(pageable);
+        verify(jpaRepository, never()).findAll();
     }
 
     @Test void passwordHashIsUpdatedInEntity() {

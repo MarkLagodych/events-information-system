@@ -28,9 +28,11 @@ class AccountLifecycleScenarioTest {
     private UserService userService;
     private TokenGenerator tokenGenerator;
     private UUID nextUserId;
+    private UUID actorId;
 
     @BeforeEach void setUp() {
         users.clear();
+        actorId = ADMIN;
 
         users.put(ADMIN, new AuthenticatedUserModel(
             ADMIN,
@@ -112,12 +114,6 @@ class AccountLifecycleScenarioTest {
         when(userRepo.findById(any())).thenAnswer(i ->
             Optional.ofNullable(users.get(i.getArgument(0, UUID.class)))
                 .map(this::asUserModel)
-        );
-
-        when(userRepo.findAll()).thenAnswer(_ ->
-            users.values().stream()
-                .map(this::asUserModel)
-                .toList()
         );
 
         when(userRepo.existsByEmail(anyString())).thenAnswer(i ->
@@ -213,7 +209,7 @@ class AccountLifecycleScenarioTest {
 
         CurrentUser adminContext = new CurrentUser() {
             @Override public UUID getId() {
-                return ADMIN;
+                return actorId;
             }
 
             @Override public UUID getSessionId() {
@@ -221,7 +217,7 @@ class AccountLifecycleScenarioTest {
             }
 
             @Override public boolean hasAnyRole(UserRole... roles) {
-                return Arrays.asList(roles).contains(UserRole.ADMIN);
+                return Arrays.asList(roles).contains(users.get(actorId).getRole());
             }
         };
 
@@ -426,6 +422,22 @@ class AccountLifecycleScenarioTest {
         verifyNoInteractions(tokenGenerator);
 
         assertTrue(login().startsWith("token:"));
+    }
+
+    @Test void userCanChangeOwnPasswordAndLogInAgain() {
+        register();
+        actorId = nextUserId;
+
+        userService.updateMe(null, null, "newPassword123");
+
+        assertThrows(UnauthenticatedException.class, this::login);
+
+        assertEquals("token:" + nextUserId,
+            authService.login(new LoginUserArgs(
+                null, "person", "newPassword123"
+            )));
+
+        assertEquals("#root", users.get(ADMIN).getHashedPassword());
     }
 
     @Test void passwordChangeInvalidatesOldPasswordAndEnablesNewPassword() {

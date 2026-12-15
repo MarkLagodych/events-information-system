@@ -7,6 +7,10 @@ import cz.vut.iis26.eventsis.domain.user.args.*;
 import cz.vut.iis26.eventsis.domain.user.mapper.UserDomainMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
@@ -45,8 +49,50 @@ class UserServiceTest {
     }
 
     @Test void adminListingDelegatesToRepository() {
-        service.getAll();
-        verify(repository).findAll();
+        Pageable pageable = PageRequest.of(1, 10, Sort.by("login", "id"));
+        Page<UserModel> expected = Page.empty(pageable);
+
+        when(repository.findAll(pageable)).thenReturn(expected);
+
+        assertSame(expected, service.getAll(pageable));
+        verify(repository).findAll(pageable);
+    }
+
+    @Test void selfUpdateUsesAuthenticatedUsersIdAndHashesPassword() {
+        var existing = user(OWNER, UserRole.USER, true);
+
+        when(repository.findById(OWNER)).thenReturn(Optional.of(existing));
+        when(encoder.encode("newPassword123")).thenReturn("NEW_HASH");
+
+        var repositoryArgs = new UpdateUserProfileRepositoryArgs(
+            OWNER, null, "updated", "NEW_HASH"
+        );
+
+        when(mapper.toUpdateProfileRepositoryArgs(any(), eq("NEW_HASH")))
+            .thenReturn(repositoryArgs);
+
+        when(repository.updateProfile(repositoryArgs)).thenReturn(existing);
+
+        assertSame(existing, service.updateMe(null, "updated", "newPassword123"));
+
+        verify(mapper).toUpdateProfileRepositoryArgs(argThat(a ->
+            OWNER.equals(a.getId()) && "updated".equals(a.getLogin())
+                && "newPassword123".equals(a.getPassword())
+        ), eq("NEW_HASH"));
+
+        verify(repository).updateProfile(repositoryArgs);
+        verify(repository, never()).findById(OTHER);
+    }
+
+    @Test void selfUpdateRejectsEmptyPatch() {
+        when(repository.findById(OWNER))
+            .thenReturn(Optional.of(user(OWNER, UserRole.USER, true)));
+
+        assertThrows(IllegalFieldValueException.class,
+            () -> service.updateMe(null, null, null));
+
+        verify(repository, never()).updateProfile(any());
+        verifyNoInteractions(encoder, mapper);
     }
 
     @Test void creatingUserChecksEmailUniqueness() {
