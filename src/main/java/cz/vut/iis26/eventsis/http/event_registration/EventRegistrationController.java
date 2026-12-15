@@ -33,6 +33,21 @@ public class EventRegistrationController {
         this.mapper = mapper;
     }
 
+    @GetMapping("/event-registrations/pending-payments")
+    @ResponseStatus(HttpStatus.OK)
+    public GlobalOkDto getPendingPayments(
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "20") int size,
+        HttpServletRequest request
+    ) {
+        Pageable pageable = HttpUtils.createPageable(page, size, "id", "id", true, "id");
+        return new GlobalOkDto(
+            "Pending payments retrieved successfully",
+            service.getPendingPayments(pageable),
+            request.getRequestURI()
+        );
+    }
+
     @GetMapping("/events/{eventId}/registrations/count")
     @ResponseStatus(HttpStatus.OK)
     public GlobalOkDto getEventRegistrationCount(

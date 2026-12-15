@@ -24,5 +24,7 @@ export type BackendVenue = {
     name: string;
     address: string;
     description: string;
+    proposedById?: string;
+    reviewedById?: string | null;
     status: "PENDING" | "APPROVED" | "REJECTED";
 };

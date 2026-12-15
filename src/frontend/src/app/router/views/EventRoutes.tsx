@@ -28,7 +28,7 @@ export function EventsRoute({ model }: { model: AppModel; }) {
 
 export function EventDetailRoute({ model }: { model: AppModel; }) {
     const { selectedEvent, auth, registration, navigation, currentTime, catalog, flash } = model;
-    const feedback = useEventFeedback({ flash, selectedEventId: navigation.selectedEventId, user: auth.user, registeredIds: auth.registrations.state.registeredIds, events: catalog.events, setEvents: catalog.setEvents, currentTime });
+    const feedback = useEventFeedback({ flash, selectedEventId: navigation.selectedEventId, user: auth.user, registeredIds: auth.registrations.state.registeredIds, events: catalog.events, currentTime });
     const eventId = navigation.selectedEventId;
     const [detailError, setDetailError] = useState<{ id: string; message: string; }>();
     const { loadEvent, eventsLoading } = catalog;

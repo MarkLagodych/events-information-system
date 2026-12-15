@@ -1,7 +1,7 @@
-import { useState, useCallback, useEffect } from "react";
-import type { Dispatch, SetStateAction } from "react";
+import { useCallback, useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import type { EventRecord, EventReview } from "../../../entities/catalog";
-import { getEventCommentsPage, getEventReviewsPage } from "../../../entities/catalog";
+import { getEventCommentsPage, getEventReviewsPage, eventAverageRatingQueryKey } from "../../../entities/catalog";
 import type { AuthenticatedUser } from "../../../entities/user";
 import { resolveUserLogins } from "../../../entities/user";
 import type { PageParams } from "../../../shared/api/types";
@@ -9,36 +9,21 @@ import { useServerPage } from "../../../shared/api/useServerPage";
 import { getErrorMessage } from "../../../shared/lib/errors";
 import { submitEventComment, submitEventRating, updateComment, updateEventReview, deleteComment } from "../api/feedbackApi";
 
-async function loadOverallEventRating(eventId: string) {
-    const pageSize = 100;
-    const firstPage = await getEventReviewsPage(eventId, {
-        page: 1,
-        pageSize,
-    });
-    const ratings = firstPage.items.map((review) => review.rating);
-    for (let page = 2; page <= firstPage.totalPages; page++) {
-        const result = await getEventReviewsPage(eventId, {
-            page,
-            pageSize,
-        });
-        ratings.push(...result.items.map((review) => review.rating));
-    }
-    return ratings.length === 0 ? null : ratings.reduce((total, rating) => total + rating, 0) /
-        ratings.length;
-}
-
 interface EventFeedbackParams {
     selectedEventId: string | null;
     user: AuthenticatedUser | null;
     registeredIds: string[];
     events: EventRecord[];
-    setEvents: Dispatch<SetStateAction<EventRecord[]>>;
     currentTime: number;
     flash: (message: string) => void;
 }
 
-export function useEventFeedback({ selectedEventId, user, registeredIds, events, setEvents, currentTime, flash }: EventFeedbackParams) {
-    const [ratingReloadTick, setRatingReloadTick] = useState(0);
+export function useEventFeedback({ selectedEventId, user, registeredIds, events, currentTime, flash }: EventFeedbackParams) {
+    const queryClient = useQueryClient();
+
+    function invalidateAverageRating(eventId: string) {
+        void queryClient.invalidateQueries({ queryKey: eventAverageRatingQueryKey(eventId) });
+    }
 
     const commentsFetcher = useCallback(
         async (params: PageParams) => {
@@ -115,30 +100,6 @@ export function useEventFeedback({ selectedEventId, user, registeredIds, events,
         }
     }, [reviewsPage.error, flash, selectedEventId]);
 
-    useEffect(() => {
-        if (!selectedEventId) return;
-        let active = true;
-        loadOverallEventRating(selectedEventId)
-            .then((rating) => {
-                if (!active) return;
-                setEvents((previousEvents) =>
-                    previousEvents.map((event) =>
-                        event.id === selectedEventId ? { ...event, rating } : event
-                    )
-                );
-            })
-            .catch((error: unknown) => {
-                if (active) {
-                    flash(
-                        `Could not load event rating: ${getErrorMessage(error)}`,
-                    );
-                }
-            });
-        return () => {
-            active = false;
-        };
-    }, [flash, ratingReloadTick, selectedEventId, setEvents]);
-
     async function submitEventReview(
         eventId: string,
         rating: number,
@@ -155,12 +116,12 @@ export function useEventFeedback({ selectedEventId, user, registeredIds, events,
             ]);
             commentsPage.reload();
             reviewsPage.reload();
-            setRatingReloadTick((tick) => tick + 1);
+            invalidateAverageRating(eventId);
             flash("Your rating and comment have been posted.");
         } catch (error) {
             commentsPage.reload();
             reviewsPage.reload();
-            setRatingReloadTick((tick) => tick + 1);
+            invalidateAverageRating(eventId);
             flash(`Could not save your review: ${getErrorMessage(error)}`);
         }
     }
@@ -181,7 +142,7 @@ export function useEventFeedback({ selectedEventId, user, registeredIds, events,
         try {
             await updateEventReview(reviewId, rating);
             reviewsPage.reload();
-            setRatingReloadTick((tick) => tick + 1);
+            if (selectedEventId) invalidateAverageRating(selectedEventId);
             flash("Rating updated.");
         } catch (error) {
             flash(

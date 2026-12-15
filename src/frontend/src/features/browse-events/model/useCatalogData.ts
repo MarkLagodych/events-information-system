@@ -132,7 +132,7 @@ export function useCatalogData(flash: (message: string) => void) {
             getEventRegistrationCount(id).catch(() => 0),
         ]);
         const resolved = applyResolvedOrganizers([{ ...event, attendees }], names)[0];
-        setEvents(previous => previous.some(item => item.id === id) ? previous.map(item => item.id === id ? { ...resolved, rating: item.rating } : item) : [...previous, resolved]);
+        setEvents(previous => previous.some(item => item.id === id) ? previous.map(item => item.id === id ? resolved : item) : [...previous, resolved]);
     }, [lookups]);
 
     return {

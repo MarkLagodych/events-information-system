@@ -325,7 +325,8 @@ class EventRegistrationServiceTest {
         verify(repository, never()).confirmPayment(anyLong());
     }
 
-    @Test void cannotConfirmAnotherUsersPayment() {
+    @Test void attendeeCannotConfirmOwnPayment() {
+        when(user.getId()).thenReturn(OTHER);
         when(repository.findById(10L)).thenReturn(
             Optional.of(registration(OTHER, 7L, null))
         );
@@ -371,9 +372,9 @@ class EventRegistrationServiceTest {
         verify(repository, never()).confirmPayment(anyLong());
     }
 
-    @Test void ownerCanConfirmPaymentBeforeStart() {
+    @Test void organizerCanConfirmAttendeesPaymentBeforeStart() {
         when(repository.findById(10L)).thenReturn(
-            Optional.of(registration(OWNER, 7L, null))
+            Optional.of(registration(OTHER, 7L, null))
         );
 
         when(events.findById(1L)).thenReturn(Optional.of(event(
@@ -384,6 +385,35 @@ class EventRegistrationServiceTest {
         service.confirmPayment(10L);
 
         verify(repository).confirmPayment(10L);
+    }
+
+    @Test void moderatorCanConfirmAttendeesPayment() {
+        when(user.getId()).thenReturn(ADMIN);
+        when(user.hasAnyRole(UserRole.ADMIN, UserRole.MODERATOR)).thenReturn(true);
+        when(repository.findById(10L)).thenReturn(
+            Optional.of(registration(OTHER, 7L, null))
+        );
+        when(events.findById(1L)).thenReturn(Optional.of(event(
+            ApprovalStatus.APPROVED, FUTURE,
+            FUTURE.plusSeconds(3600), 10, List.of(fee(7L)), true
+        )));
+        service.confirmPayment(10L);
+        verify(repository).confirmPayment(10L);
+    }
+
+    @Test void pendingPaymentsAreScopedToOrganizer() {
+        Page<PendingPaymentModel> expected = Page.empty(PAGEABLE);
+        when(repository.findPendingPayments(eq(OWNER), eq(false), any(), eq(PAGEABLE)))
+            .thenReturn(expected);
+        assertSame(expected, service.getPendingPayments(PAGEABLE));
+    }
+
+    @Test void moderatorCanListAllPendingPayments() {
+        when(user.hasAnyRole(UserRole.ADMIN, UserRole.MODERATOR)).thenReturn(true);
+        Page<PendingPaymentModel> expected = Page.empty(PAGEABLE);
+        when(repository.findPendingPayments(eq(OWNER), eq(true), any(), eq(PAGEABLE)))
+            .thenReturn(expected);
+        assertSame(expected, service.getPendingPayments(PAGEABLE));
     }
 
     @Test void foreignUserCannotCancelRegistration() {

@@ -55,8 +55,6 @@ export function toEventRecord(
         status: event.status.charAt(0) + event.status.slice(1).toLowerCase(),
         organizer: "Organizer",
         description: event.description,
-        rating: null,
-        reviews: [],
         owner: event.organizerId,
     };
 }

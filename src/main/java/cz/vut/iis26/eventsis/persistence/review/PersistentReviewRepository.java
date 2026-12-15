@@ -39,6 +39,11 @@ public class PersistentReviewRepository implements ReviewRepository {
     }
 
     @Override
+    public Optional<Double> findAverageRatingByEventId(Long eventId) {
+        return jpaRepo.findAverageRatingByEventId(eventId);
+    }
+
+    @Override
     public CreatedReviewModel save(CreateReviewRepositoryArgs args) {
         ReviewEntity entity = mapper.toEntity(args);
         ReviewEntity savedEntity = jpaRepo.save(entity);

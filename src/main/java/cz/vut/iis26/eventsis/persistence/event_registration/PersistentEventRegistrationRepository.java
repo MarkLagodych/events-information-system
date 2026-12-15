@@ -3,6 +3,7 @@ package cz.vut.iis26.eventsis.persistence.event_registration;
 import cz.vut.iis26.eventsis.domain.event_registration.CreatedEventRegistrationModel;
 import cz.vut.iis26.eventsis.domain.event_registration.EventRegistrationRepository;
 import cz.vut.iis26.eventsis.domain.event_registration.GetEventRegistrationModel;
+import cz.vut.iis26.eventsis.domain.event_registration.PendingPaymentModel;
 import cz.vut.iis26.eventsis.domain.event_registration.args.CreateEventRegistrationRepositoryArgs;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
 import org.springframework.data.domain.Page;
@@ -54,6 +55,13 @@ public class PersistentEventRegistrationRepository implements EventRegistrationR
         return jpaRepository
             .findByEventId(eventId, pageable)
             .map(mapper::toDomain);
+    }
+
+    @Override
+    public Page<PendingPaymentModel> findPendingPayments(
+        UUID organizerId, boolean canModerate, Instant now, Pageable pageable
+    ) {
+        return jpaRepository.findPendingPayments(organizerId, canModerate, now, pageable);
     }
 
     @Override

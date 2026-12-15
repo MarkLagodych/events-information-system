@@ -1,17 +1,6 @@
 import { apiRequest } from "../../../shared/api/httpClient";
 import type { PageParams, PageResult } from "../../../shared/api/types";
-import { withPagination, toPageResult, fetchAllPages } from "../../../shared/api/pagination";
-
-export async function getEventFeedback(eventId: string) {
-    const [comments, reviews] = await Promise.all([
-        fetchAllPages<BackendComment>(`/api/events/${eventId}/comments`),
-        fetchAllPages<BackendReview>(`/api/events/${eventId}/reviews`),
-    ]);
-    return {
-        comments,
-        reviews,
-    };
-}
+import { withPagination, toPageResult } from "../../../shared/api/pagination";
 
 export async function getEventCommentsPage(
     eventId: string,
@@ -41,6 +30,17 @@ export async function getEventReviewsPage(
         withPagination(`/api/events/${eventId}/reviews`, params),
     );
     return toPageResult(response, (review) => review);
+}
+
+export async function getEventAverageRating(eventId: string): Promise<number | null> {
+    const response = await apiRequest<{ averageRating: number | null }>(
+        `/api/events/${encodeURIComponent(eventId)}/reviews/average`,
+    );
+    const rating = response.data?.details?.averageRating;
+    if (rating !== null && typeof rating !== "number") {
+        throw new Error("Invalid average rating response.");
+    }
+    return rating;
 }
 
 export type BackendComment = {

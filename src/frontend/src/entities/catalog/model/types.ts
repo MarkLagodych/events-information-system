@@ -30,8 +30,6 @@ export type EventRecord = {
     status: string;
     organizer: string;
     description: string;
-    rating: number | null;
-    reviews: EventReview[];
     owner?: string;
     rejectionReason?: string | null;
     reviewedById?: string | null;

@@ -212,6 +212,17 @@ public class EventRegistrationService {
         return registration;
     }
 
+    @Transactional(readOnly = true)
+    @PreAuthorize("isAuthenticated()")
+    public Page<PendingPaymentModel> getPendingPayments(Pageable pageable) {
+        return repository.findPendingPayments(
+            currentUser.getId(),
+            currentUser.hasAnyRole(UserRole.ADMIN, UserRole.MODERATOR),
+            Instant.now(),
+            pageable
+        );
+    }
+
     @Transactional
     @PreAuthorize("isAuthenticated()")
     public ConfirmEventRegistrationModel confirmPayment(Long id) {
@@ -236,12 +247,12 @@ public class EventRegistrationService {
                         + "' was not found."
                 )
             );
-        boolean isOwner = currentUser.getId().equals(registration.getUserId());
+        boolean isOrganizer = currentUser.getId().equals(event.getOrganizerId());
         boolean isAdminOrModerator = currentUser.hasAnyRole(UserRole.ADMIN, UserRole.MODERATOR);
 
-        if (!isOwner && !isAdminOrModerator) {
+        if (!isOrganizer && !isAdminOrModerator) {
             throw new UnauthorizedException(
-                "Only the registration owner, administrator or moderator can confirm payment."
+                "Only the event organizer, administrator or moderator can confirm payment."
             );
         }
 
@@ -249,6 +260,13 @@ public class EventRegistrationService {
             throw new IllegalFieldValueException(
                 "Advance payment is not required for this event."
             );
+        }
+
+        boolean requiresPayment = event.getFees().stream().anyMatch(fee ->
+            fee.getId().equals(registration.getEventFeeId()) && fee.getPrice().signum() > 0
+        );
+        if (!requiresPayment) {
+            throw new IllegalFieldValueException("The selected ticket does not require payment.");
         }
 
         if (!event.getStartsAt().isAfter(Instant.now())

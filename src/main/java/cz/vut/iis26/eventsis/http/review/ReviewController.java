@@ -6,6 +6,7 @@ import cz.vut.iis26.eventsis.domain.review.args.PatchReviewArgs;
 import cz.vut.iis26.eventsis.http.review.dto.request.CreateReviewRequestDto;
 import cz.vut.iis26.eventsis.http.review.dto.request.PatchReviewRequestDto;
 import cz.vut.iis26.eventsis.http.review.dto.response.CreatedReviewResponseDto;
+import cz.vut.iis26.eventsis.http.review.dto.response.GetAverageReviewResponseDto;
 import cz.vut.iis26.eventsis.http.review.dto.response.GetReviewResponseDto;
 import cz.vut.iis26.eventsis.http.review.dto.response.PatchedReviewResponseDto;
 import cz.vut.iis26.eventsis.http.review.mapper.ReviewPresentationMapper;
@@ -56,6 +57,19 @@ public class ReviewController {
         return new GlobalOkDto(
             "Reviews retrieved successfully",
             response,
+            request.getRequestURI()
+        );
+    }
+
+    @GetMapping("/events/{eventId}/reviews/average")
+    @ResponseStatus(HttpStatus.OK)
+    public GlobalOkDto getAverageRating(
+        @PathVariable("eventId") Long eventId,
+        HttpServletRequest request
+    ) {
+        return new GlobalOkDto(
+            "Average rating retrieved successfully",
+            new GetAverageReviewResponseDto(service.getAverageRating(eventId)),
             request.getRequestURI()
         );
     }

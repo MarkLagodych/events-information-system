@@ -503,4 +503,23 @@ class PaginationControllerTest {
             );
         }
     }
+    @Test void averageRatingEndpointReturnsGlobalAverage() throws Exception {
+        when(reviews.getAverageRating(1L)).thenReturn(4.25);
+        mvc.perform(get("/api/events/1/reviews/average"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.details.averageRating").value(4.25));
+        verify(reviews).getAverageRating(1L);
+        verify(reviews, never()).getAllReviews(anyLong(), any());
+    }
+
+    @Test void pendingPaymentsEndpointUsesServerPagination() throws Exception {
+        Pageable pageable = PageRequest.of(1, 10, Sort.by("id"));
+        when(registrations.getPendingPayments(pageable)).thenReturn(Page.empty(pageable));
+        mvc.perform(get("/api/event-registrations/pending-payments")
+                .param("page", "1").param("size", "10"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data.details.number").value(1))
+            .andExpect(jsonPath("$.data.details.totalElements").value(0));
+        verify(registrations).getPendingPayments(pageable);
+    }
 }

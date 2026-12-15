@@ -1,6 +1,6 @@
 import { UserLink } from "../../../entities/user";
 import type { EventRecord } from "../../../entities/catalog";
-import { formatEventDate } from "../../../entities/catalog";
+import { formatEventDate, useEventAverageRating } from "../../../entities/catalog";
 import { Button } from "../../../shared/ui/atoms/Button";
 import { cardClass } from "../../../shared/ui/styles";
 
@@ -12,6 +12,7 @@ interface EventCardProps {
 }
 
 export function EventCard({ event, registration, onOpen, onRegister }: EventCardProps) {
+    const average = useEventAverageRating(event.id, event.status === "Approved");
     const capacityText = event.capacity !== null
         ? `${event.attendees} / ${event.capacity}`
         : `${event.attendees} · unlimited capacity`;
@@ -25,9 +26,9 @@ export function EventCard({ event, registration, onOpen, onRegister }: EventCard
                     <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
                         {event.category}
                     </span>
-                    {event.rating && (
+                    {average.data != null && (
                         <span className="text-sm font-bold text-amber-600">
-                            ★ {event.rating}
+                            ★ {average.data.toFixed(2)}
                         </span>
                     )}
                 </div>

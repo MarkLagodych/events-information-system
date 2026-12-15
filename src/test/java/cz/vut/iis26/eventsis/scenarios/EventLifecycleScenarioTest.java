@@ -132,7 +132,7 @@ class EventLifecycleScenarioTest {
 
         assertNull(registered.getPaymentConfirmedAt());
 
-        f.asAttendee();
+        f.asOrganizer();
 
         var paid = f.registrationService.confirmPayment(
             registered.getId()
@@ -167,7 +167,7 @@ class EventLifecycleScenarioTest {
 
         var registered = f.register(id, 7L, OTHER);
 
-        f.asAttendee();
+        f.asOrganizer();
 
         assertNotNull(
             f.registrationService.confirmPayment(registered.getId())
@@ -211,7 +211,7 @@ class EventLifecycleScenarioTest {
 
         assertEquals(1, f.registrations.size());
 
-        f.asAttendee();
+        f.asOrganizer();
 
         assertNotNull(
             f.registrationService.confirmPayment(r.getId())
@@ -478,7 +478,7 @@ class EventLifecycleScenarioTest {
         // Simulated time passage.
         f.finish(id);
 
-        f.asAttendee();
+        f.asOrganizer();
 
         assertThrows(ResourceConflictException.class,
             () -> f.registrationService.confirmPayment(reg.getId()));
@@ -487,6 +487,7 @@ class EventLifecycleScenarioTest {
             f.registrations.get(reg.getId()).getPaymentConfirmedAt()
         );
 
+        f.asAttendee();
         assertThrows(ResourceConflictException.class,
             () -> f.registrationService.cancelEventRegistration(reg.getId()));
 

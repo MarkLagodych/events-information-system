@@ -69,9 +69,9 @@ export function ModerationRoute({ model }: { model: AppModel; }) {
 }
 
 export function PaymentsRoute({ model }: { model: AppModel; }) {
-    const { auth, catalog, flash } = model;
+    const { auth, flash } = model;
     return auth.user
-        ? <PaymentsSection key={auth.user.id} user={auth.user} events={catalog.events} onFlash={flash} />
+        ? <PaymentsSection key={auth.user.id} user={auth.user} onFlash={flash} />
         : <p>Sign in to view payments.</p>;
 }
 

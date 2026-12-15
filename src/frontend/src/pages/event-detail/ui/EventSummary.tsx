@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { UserLink } from "../../../entities/user";
-import { formatEventDate } from "../../../entities/catalog";
+import { formatEventDate, useEventAverageRating } from "../../../entities/catalog";
 import type { EventRecord } from "../../../entities/catalog";
 import { cardClass } from "../../../shared/ui/styles";
 
@@ -18,6 +18,7 @@ function Info(
 }
 
 export function EventSummary({ event }: { event: EventRecord; }) {
+    const average = useEventAverageRating(event.id, event.status === "Approved");
     return (
         <section className={`${cardClass} overflow-hidden`}>
             <div className="p-6 sm:p-8">
@@ -48,6 +49,9 @@ export function EventSummary({ event }: { event: EventRecord; }) {
                     <Info title="Venue" value={event.venue} />
                     <Info title="Address" value={event.address} />
                     <Info title="Organizer" value={<UserLink id={event.owner} name={event.organizer} />} />
+                    <Info title="Average rating" value={average.data != null
+                        ? `★ ${average.data.toFixed(2)} / 5`
+                        : average.isLoading ? "Loading..." : average.isError ? "Unavailable" : "Not rated yet"} />
                     <Info title="Price" value={event.price} />
                 </div>
             </div>

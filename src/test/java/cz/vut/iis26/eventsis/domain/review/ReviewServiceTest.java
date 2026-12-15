@@ -145,4 +145,23 @@ class ReviewServiceTest {
 
         verify(repository).removeById(7L);
     }
+    @Test void averageRatingIsRetrievedFromRepository() {
+        when(repository.findAverageRatingByEventId(1L)).thenReturn(Optional.of(4.25));
+        assertEquals(4.25, service.getAverageRating(1L), 0.0001);
+        verify(eligibility).assertApprovedEventExists(1L);
+        verify(repository).findAverageRatingByEventId(1L);
+        verify(repository, never()).findByEventId(anyLong(), any());
+    }
+
+    @Test void eventWithoutReviewsHasNoAverageRating() {
+        when(repository.findAverageRatingByEventId(1L)).thenReturn(Optional.empty());
+        assertNull(service.getAverageRating(1L));
+    }
+
+    @Test void unavailableEventCannotExposeAverageRating() {
+        doThrow(new ResourceNotFoundException("Event not found"))
+            .when(eligibility).assertApprovedEventExists(1L);
+        assertThrows(ResourceNotFoundException.class, () -> service.getAverageRating(1L));
+        verifyNoInteractions(repository);
+    }
 }

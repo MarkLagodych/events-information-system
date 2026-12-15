@@ -36,7 +36,7 @@ export function useEventList({ events, categories, lookups, query, category, can
     const byId = new Map(events.map(event => [event.id, event]));
     const items = server.items.map(event => {
         const cached = byId.get(event.id);
-        return cached ? { ...event, rating: cached.rating, organizer: cached.organizer === "Organizer" ? event.organizer : cached.organizer } : event;
+        return cached ? { ...event, organizer: cached.organizer === "Organizer" ? event.organizer : cached.organizer } : event;
     });
     return { page: filtered ? local : { ...server, items }, loading: !filtered && server.loading, error: filtered ? "" : server.error, reload: server.reload };
 }

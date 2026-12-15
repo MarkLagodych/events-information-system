@@ -4,6 +4,7 @@ import cz.vut.iis26.eventsis.domain.event_registration.args.CreateEventRegistrat
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -19,6 +20,10 @@ public interface EventRegistrationRepository {
     Page<GetEventRegistrationModel> findAllByUserId(UUID userId, Pageable pageable);
 
     Page<GetEventRegistrationModel> findAllByEventId(Long eventId, Pageable pageable);
+
+    Page<PendingPaymentModel> findPendingPayments(
+        UUID organizerId, boolean canModerate, Instant now, Pageable pageable
+    );
 
     GetEventRegistrationModel confirmPayment(Long id);
 

@@ -41,6 +41,12 @@ public class ReviewService {
         return repository.findByEventId(eventId, pageable);
     }
 
+    @Transactional(readOnly = true)
+    public Double getAverageRating(Long eventId) {
+        feedbackEligibility.assertApprovedEventExists(eventId);
+        return repository.findAverageRatingByEventId(eventId).orElse(null);
+    }
+
     @Transactional
     @PreAuthorize("isAuthenticated()")
     public CreatedReviewModel createReview(CreateReviewArgs args) {

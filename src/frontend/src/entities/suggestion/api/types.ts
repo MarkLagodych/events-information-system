@@ -12,6 +12,7 @@ export type BackendCategoryRequest = {
     status: "PENDING" | "APPROVED" | "REJECTED";
     parentId: number | null;
     proposedById: string;
+    reviewedById: string | null;
     rejectionReason: string | null;
 };
 

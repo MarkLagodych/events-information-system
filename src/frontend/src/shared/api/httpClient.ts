@@ -16,7 +16,7 @@ export async function apiRequest<T>(
         requestPath === "/api/categories" ||
         requestPath === "/api/venues" ||
         requestPath === "/api/events" ||
-        /^\/api\/events\/[^/]+(?:\/(?:comments|reviews|registrations\/count))?$/.test(requestPath) ||
+        /^\/api\/events\/[^/]+(?:\/(?:comments|reviews(?:\/average)?|registrations\/count))?$/.test(requestPath) ||
         /^\/api\/venues\/[^/]+$/.test(requestPath)
     );
     if (token && !headers.has("Authorization") && !isPublicGet) {

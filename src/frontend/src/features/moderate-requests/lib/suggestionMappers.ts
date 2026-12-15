@@ -39,6 +39,10 @@ function mapCategorySuggestion(
         kind: "category",
         name: item.name,
         parent: item.parentId == null ? undefined : categoryNames.get(item.parentId),
+        proposedById: item.proposedById,
+        reviewedById: item.reviewedById,
+        status: item.status,
+        rejectionReason: item.rejectionReason,
     };
 }
 
