@@ -22,15 +22,21 @@ export async function getMyRegistrations(token: string) {
 }
 
 export async function getEventRegistrations(eventId: string) {
-    return fetchAllPages<BackendEventRegistration>(`/api/events/${eventId}/registrations`, false);
+    return await fetchAllPages<BackendEventRegistration>(
+        `/api/events/${eventId}/registrations`,
+        false,
+    );
 }
 
 export async function getAllEventRegistrations() {
-    return fetchAllPages<BackendEventRegistration>("/api/event-registrations?mine=false", false);
+    return await fetchAllPages<BackendEventRegistration>(
+        "/api/event-registrations?mine=false",
+        false,
+    );
 }
 
 export async function getAttendeesPage(eventId: string, params: PageParams) {
-    return requestPage<BackendEventRegistration>(
+    return await requestPage<BackendEventRegistration>(
         `/api/events/${eventId}/registrations`,
         false,
         params,
@@ -40,7 +46,7 @@ export async function getAttendeesPage(eventId: string, params: PageParams) {
 export async function getEventRegistrationsPage(
     params: PageParams,
 ): Promise<PageResult<BackendEventRegistration>> {
-    return requestPage<BackendEventRegistration>(
+    return await requestPage<BackendEventRegistration>(
         "/api/event-registrations?mine=false",
         false,
         params,

@@ -6,14 +6,14 @@ export async function getEventCommentsPage(
     eventId: string,
     params: PageParams,
 ): Promise<PageResult<BackendComment>> {
-    return requestPage<BackendComment>(`/api/events/${eventId}/comments`, true, params);
+    return await requestPage<BackendComment>(`/api/events/${eventId}/comments`, true, params);
 }
 
 export async function getEventReviewsPage(
     eventId: string,
     params: PageParams,
 ): Promise<PageResult<BackendReview>> {
-    return requestPage<BackendReview>(`/api/events/${eventId}/reviews`, true, params);
+    return await requestPage<BackendReview>(`/api/events/${eventId}/reviews`, true, params);
 }
 
 export async function getEventAverageRating(eventId: string): Promise<number | null> {

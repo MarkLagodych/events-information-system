@@ -60,5 +60,5 @@ export async function deleteEvent(id: string) {
 }
 
 export async function getMyEventRequestsPage(params: PageParams) {
-    return requestPage<BackendEventRequest>("/api/event-requests?mine=true", false, params);
+    return await requestPage<BackendEventRequest>("/api/event-requests?mine=true", false, params);
 }

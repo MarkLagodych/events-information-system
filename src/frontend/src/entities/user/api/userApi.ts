@@ -6,7 +6,7 @@ import { requestPage } from "../../../shared/api/pagination";
 export async function getUsers(
     params: PageParams,
 ): Promise<PageResult<UserRecord>> {
-    return requestPage<UserRecord>("/api/users", false, params);
+    return await requestPage<UserRecord>("/api/users", false, params);
 }
 
 export async function getUserLogin(userId: string): Promise<string | null> {

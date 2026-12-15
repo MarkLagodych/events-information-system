@@ -16,7 +16,7 @@ export interface PendingPaymentRecord {
 export async function getPendingPaymentsPage(
     params: PageParams,
 ): Promise<PageResult<PendingPaymentRecord>> {
-    return requestPage<PendingPaymentRecord>(
+    return await requestPage<PendingPaymentRecord>(
         "/api/event-registrations/pending-payments",
         false,
         params,
