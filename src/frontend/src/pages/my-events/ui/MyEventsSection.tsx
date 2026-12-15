@@ -4,7 +4,7 @@ import { toEventRecord } from "../../../entities/catalog";
 import type { BackendCategory, BackendVenue } from "../../../entities/catalog";
 import type { PageParams } from "../../../shared/api/types";
 import { useServerPage } from "../../../shared/api/useServerPage";
-import type { EventRecord, VenueRecord, CategoryRecord } from "../../../entities/catalog";
+import type { CategoryRecord, EventRecord, VenueRecord } from "../../../entities/catalog";
 import { deleteEvent, updateEvent } from "../../../features/manage-events";
 import { formatActionError } from "../../../shared/lib/errors";
 import { MyEventsPage } from "./MyEventsPage";
@@ -34,7 +34,10 @@ function toEventUpdatePayload(event: EventRecord) {
 interface MyEventsSectionProps {
     events: EventRecord[];
     userId: string;
-    lookups: { categoriesById: Map<number, BackendCategory>; venuesById: Map<number, BackendVenue>; };
+    lookups: {
+        categoriesById: Map<number, BackendCategory>;
+        venuesById: Map<number, BackendVenue>;
+    };
     venues: VenueRecord[];
     categories: CategoryRecord[];
     onSelectEvent: (eventId: string | null) => void;
@@ -56,22 +59,22 @@ export function MyEventsSection({
         const result = await getMyEventRequestsPage(params);
         return {
             ...result,
-            items: result.items.map(request => ({
+            items: result.items.map((request) => ({
                 ...toEventRecord(
                     request,
                     lookups.categoriesById,
-                    lookups.venuesById
+                    lookups.venuesById,
                 ),
-                rejectionReason: request.rejectionReason
-            }))
+                rejectionReason: request.rejectionReason,
+            })),
         };
     }, [lookups]);
     const page = useServerPage(fetcher, 10, true, userId);
-    const publicById = new Map(events.map(event => [event.id, event]));
+    const publicById = new Map(events.map((event) => [event.id, event]));
     const approved = page.items
         .filter((event) => event.status === "Approved")
         .map((event) => publicById.get(event.id) ?? event);
-    const requests = page.items.filter(event => event.status !== "Approved");
+    const requests = page.items.filter((event) => event.status !== "Approved");
     async function handleDeleteEvent(event: EventRecord) {
         if (!window.confirm(`Delete "${event.title}"?`)) return;
 

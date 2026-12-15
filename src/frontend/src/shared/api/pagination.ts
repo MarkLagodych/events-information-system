@@ -1,4 +1,4 @@
-import type { PageParams, ApiResponse, PageResult } from "./types";
+import type { ApiResponse, PageParams, PageResult } from "./types";
 import { apiRequest } from "./httpClient";
 
 interface PageEnvelope<T> {
@@ -51,12 +51,13 @@ export async function fetchAllPages<T>(
     isPublicGet: boolean,
     options?: RequestInit,
 ): Promise<T[]> {
-    const fetchPage = (page: number) => requestPage<T>(
-        path,
-        isPublicGet,
-        { page, pageSize: 100 },
-        options,
-    );
+    const fetchPage = (page: number) =>
+        requestPage<T>(
+            path,
+            isPublicGet,
+            { page, pageSize: 100 },
+            options,
+        );
     const first = await fetchPage(1);
     const items = [...first.items];
     for (let page = 2; page <= first.totalPages; page++) {
@@ -66,7 +67,7 @@ export async function fetchAllPages<T>(
     return items;
 }
 
-export function responseItems<T>(response: ApiResponse<T[] | { content?: T[]; }>): T[] {
+export function responseItems<T>(response: ApiResponse<T[] | { content?: T[] }>): T[] {
     const details = response.data?.details;
     return Array.isArray(details) ? details : details?.content ?? [];
 }

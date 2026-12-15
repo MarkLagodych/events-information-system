@@ -22,7 +22,9 @@ interface EventDetailProps {
     currentTime: number;
 }
 
-export function EventDetail({ event, feedback, viewer, registration, onBack, currentTime }: EventDetailProps) {
+export function EventDetail(
+    { event, feedback, viewer, registration, onBack, currentTime }: EventDetailProps,
+) {
     const { registered, paymentPending, onRegister } = registration;
     const eventEnded = currentTime > 0 &&
         new Date(event.end).getTime() < currentTime;
@@ -32,9 +34,9 @@ export function EventDetail({ event, feedback, viewer, registration, onBack, cur
         {
             registered,
             paymentPending,
-            currentTime
+            currentTime,
         },
-        "Register for event"
+        "Register for event",
     );
 
     return (
@@ -49,14 +51,16 @@ export function EventDetail({ event, feedback, viewer, registration, onBack, cur
                 <EventSummary event={event} />
                 <aside className="space-y-5">
                     <EventCapacity event={event} />
-                    {viewer.currentUserId
-                        && (viewer.canModerate
-                            || viewer.currentUserId === event.owner)
-                        && <RegisteredUsers
-                            eventId={event.id}
-                            viewerId={viewer.currentUserId}
-                            attendeeCount={event.attendees}
-                        />}
+                    {viewer.currentUserId &&
+                        (viewer.canModerate ||
+                            viewer.currentUserId === event.owner) &&
+                        (
+                            <RegisteredUsers
+                                eventId={event.id}
+                                viewerId={viewer.currentUserId}
+                                attendeeCount={event.attendees}
+                            />
+                        )}
                     <div className={`${cardClass} space-y-3 p-6`}>
                         <button
                             onClick={onRegister}

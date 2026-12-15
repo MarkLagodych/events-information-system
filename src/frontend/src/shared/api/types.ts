@@ -1,6 +1,6 @@
 export type ApiResponse<T> = {
-    data?: { details?: T; };
-    error?: { message?: string; details?: unknown; };
+    data?: { details?: T };
+    error?: { message?: string; details?: unknown };
 };
 
 export interface PageParams {
@@ -22,4 +22,7 @@ export type ServerPage<T> = PageResult<T> & {
     reload: () => void;
 };
 
-export type Pagination = Pick<ServerPage<unknown>, "page" | "totalPages" | "totalItems" | "setPage">;
+export type Pagination = Pick<
+    ServerPage<unknown>,
+    "page" | "totalPages" | "totalItems" | "setPage"
+>;

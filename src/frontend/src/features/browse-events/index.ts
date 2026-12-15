@@ -1,4 +1,4 @@
 export { useCatalogData } from "./model/useCatalogData";
-export { resolveDisplayEvents, filterVisibleEvents } from "./lib/eventMappers";
+export { filterVisibleEvents, resolveDisplayEvents } from "./lib/eventMappers";
 
 export { useEventList } from "./model/useEventList";

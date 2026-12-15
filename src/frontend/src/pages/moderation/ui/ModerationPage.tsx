@@ -6,10 +6,10 @@ import { useState } from "react";
 import type { VenueDraft } from "../../../features/moderate-requests";
 import { SectionHeading } from "../../../shared/ui/molecules/SectionHeading";
 import {
-    PendingEventsPanel,
     ApprovedVenuesPanel,
+    EditVenueDialog,
+    PendingEventsPanel,
     SuggestionRequestsPanel,
-    EditVenueDialog
 } from "../../../features/moderate-requests";
 
 type ModerationPageProps = {

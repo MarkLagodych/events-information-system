@@ -13,7 +13,7 @@ export type BackendEvent = {
     capacity: number | null;
     advancePaymentRequired: boolean;
     status: "PENDING" | "APPROVED" | "REJECTED";
-    fees: { id: number; name: string; price: number; }[];
+    fees: { id: number; name: string; price: number }[];
     organizerId: string;
     categoryId: number;
     venueId: number;

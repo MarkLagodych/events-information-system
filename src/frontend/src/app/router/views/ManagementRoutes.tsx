@@ -5,7 +5,7 @@ import { CreateEventSection } from "../../../pages/create-event";
 import { ModerationSection } from "../../../pages/moderation";
 import { PaymentsSection } from "../../../pages/payments";
 import { UsersSection } from "../../../pages/users";
-export function SuggestRoute({ model }: { model: AppModel; }) {
+export function SuggestRoute({ model }: { model: AppModel }) {
     const { auth, catalog, moderation } = model;
     if (!auth.isRegistered) return <p>Sign in to submit suggestions.</p>;
 
@@ -20,7 +20,7 @@ export function SuggestRoute({ model }: { model: AppModel; }) {
     );
 }
 
-export function MyEventsRoute({ model }: { model: AppModel; }) {
+export function MyEventsRoute({ model }: { model: AppModel }) {
     const { catalog, auth, navigation, currentTime } = model;
     if (!auth.user) return <p>Sign in to view your events.</p>;
     return (
@@ -38,7 +38,7 @@ export function MyEventsRoute({ model }: { model: AppModel; }) {
     );
 }
 
-export function CreateRoute({ model }: { model: AppModel; }) {
+export function CreateRoute({ model }: { model: AppModel }) {
     const { catalog, moderation, navigation, auth } = model;
     if (!auth.user) return <p>Sign in to create events.</p>;
     return (
@@ -52,7 +52,7 @@ export function CreateRoute({ model }: { model: AppModel; }) {
     );
 }
 
-export function ModerationRoute({ model }: { model: AppModel; }) {
+export function ModerationRoute({ model }: { model: AppModel }) {
     const { moderation, catalog, auth } = model;
     if (!auth.canModerate) return <p>Moderator access required.</p>;
     return (
@@ -65,20 +65,22 @@ export function ModerationRoute({ model }: { model: AppModel; }) {
     );
 }
 
-export function PaymentsRoute({ model }: { model: AppModel; }) {
+export function PaymentsRoute({ model }: { model: AppModel }) {
     const { auth } = model;
     return auth.user
         ? <PaymentsSection key={auth.user.id} user={auth.user} />
         : <p>Sign in to view payments.</p>;
 }
 
-export function AdminUsersRoute({ model }: { model: AppModel; }) {
+export function AdminUsersRoute({ model }: { model: AppModel }) {
     const { auth } = model;
-    return auth.isAdmin
-        && auth.user
-        ? <UsersSection
-            key={auth.user.id}
-            userId={auth.user.id}
-        />
+    return auth.isAdmin &&
+            auth.user
+        ? (
+            <UsersSection
+                key={auth.user.id}
+                userId={auth.user.id}
+            />
+        )
         : <p>Administrator access required.</p>;
 }

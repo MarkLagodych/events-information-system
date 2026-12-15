@@ -7,7 +7,9 @@ export function useAppNavigation() {
     const routerNavigate = useNavigate();
     const eventMatch = useMatch(routePaths.eventDetail);
     const [mobileMenu, setMobileMenu] = useState(false);
-    const page = location.pathname === routePaths.home ? "events" : location.pathname.split("/")[2] ?? "events";
+    const page = location.pathname === routePaths.home
+        ? "events"
+        : location.pathname.split("/")[2] ?? "events";
     const selectedEventId = eventMatch?.params.eventId ?? null;
 
     const navigate = useCallback((nextPage: string) => {

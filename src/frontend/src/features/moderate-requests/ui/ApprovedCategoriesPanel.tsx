@@ -1,4 +1,4 @@
-import { useState, type SubmitEvent } from "react";
+import { type SubmitEvent, useState } from "react";
 import { categoryAndDescendantIds, type CategoryRecord } from "../../../entities/catalog";
 import { Button } from "../../../shared/ui/atoms/Button";
 import { Input } from "../../../shared/ui/atoms/Input";
@@ -111,32 +111,36 @@ export function ApprovedCategoriesPanel({ categories, refresh }: ApprovedCategor
                 {page.items.map((category) => (
                     <li key={category.id} className="rounded-xl bg-slate-50 p-4">
                         <h3 className="font-bold">{category.name}</h3>
-                        {editing === category.id ? (
-                            <CategoryEditor
-                                category={category}
-                                categories={categories}
-                                onSave={(name, parent) => save(category, name, parent)}
-                                onCancel={() => setEditing(null)}
-                                busy={busy}
-                            />
-                        ) : (
-                            <div className="mt-2 flex gap-2">
-                                <Button
-                                    disabled={busy}
-                                    variant="secondary"
-                                    onClick={() => setEditing(category.id)}
-                                >
-                                    Edit
-                                </Button>
-                                <Button
-                                    disabled={busy}
-                                    variant="secondary"
-                                    onClick={() => remove(category)}
-                                >
-                                    Delete
-                                </Button>
-                            </div>
-                        )}
+                        {editing === category.id
+                            ? (
+                                <CategoryEditor
+                                    category={category}
+                                    categories={categories}
+                                    onSave={(name, parent) => save(category, name, parent)}
+                                    onCancel={() =>
+                                        setEditing(null)}
+                                    busy={busy}
+                                />
+                            )
+                            : (
+                                <div className="mt-2 flex gap-2">
+                                    <Button
+                                        disabled={busy}
+                                        variant="secondary"
+                                        onClick={() => setEditing(category.id)}
+                                    >
+                                        Edit
+                                    </Button>
+                                    <Button
+                                        disabled={busy}
+                                        variant="secondary"
+                                        onClick={() =>
+                                            remove(category)}
+                                    >
+                                        Delete
+                                    </Button>
+                                </div>
+                            )}
                     </li>
                 ))}
             </ul>

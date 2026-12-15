@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Input } from "../../../shared/ui/atoms/Input";
 import { Button } from "../../../shared/ui/atoms/Button";
 import { Select } from "../../../shared/ui/atoms/Select";
-import type { CategoryRecord, VenueRecord, EventCreateData } from "../../../entities/catalog";
+import type { CategoryRecord, EventCreateData, VenueRecord } from "../../../entities/catalog";
 import type { SuggestionDraft } from "../../../entities/suggestion";
 import { cardClass, inputClass } from "../../../shared/ui/styles";
 import { Field } from "../../../shared/ui/molecules/Field";
@@ -26,10 +26,10 @@ export function CreateEventForm({ venues, categories, onCreate, onSuggest }: Cre
         addTicketType,
         updateTicketType,
         removeTicketType,
-        submitEvent
+        submitEvent,
     } = useCreateEventForm(
         venues,
-        onCreate
+        onCreate,
     );
     const [suggestionType, setSuggestionType] = useState<
         SuggestionDraft["kind"] | null

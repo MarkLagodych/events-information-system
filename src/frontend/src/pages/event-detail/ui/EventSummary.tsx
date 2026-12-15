@@ -5,7 +5,7 @@ import type { EventRecord } from "../../../entities/catalog";
 import { cardClass } from "../../../shared/ui/styles";
 
 function Info(
-    { title, value }: { title: string; value: ReactNode; },
+    { title, value }: { title: string; value: ReactNode },
 ) {
     return (
         <div className="rounded-2xl bg-slate-50 p-4">
@@ -17,7 +17,7 @@ function Info(
     );
 }
 
-export function EventSummary({ event }: { event: EventRecord; }) {
+export function EventSummary({ event }: { event: EventRecord }) {
     const average = useEventAverageRating(event.id, event.status === "Approved");
     return (
         <section className={`${cardClass} overflow-hidden`}>
@@ -48,14 +48,20 @@ export function EventSummary({ event }: { event: EventRecord; }) {
                     />
                     <Info title="Venue" value={event.venue} />
                     <Info title="Address" value={event.address} />
-                    <Info title="Organizer" value={<UserLink id={event.owner} name={event.organizer} />} />
-                    <Info title="Average rating" value={average.data != null
-                        ? `★ ${average.data.toFixed(2)} / 5`
-                        : average.isLoading
+                    <Info
+                        title="Organizer"
+                        value={<UserLink id={event.owner} name={event.organizer} />}
+                    />
+                    <Info
+                        title="Average rating"
+                        value={average.data != null
+                            ? `★ ${average.data.toFixed(2)} / 5`
+                            : average.isLoading
                             ? "Loading..."
                             : average.isError
-                                ? "Unavailable"
-                                : "Not rated yet"} />
+                            ? "Unavailable"
+                            : "Not rated yet"}
+                    />
                     <Info title="Price" value={event.price} />
                 </div>
             </div>

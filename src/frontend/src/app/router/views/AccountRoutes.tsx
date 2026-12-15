@@ -1,7 +1,7 @@
 import type { AppModel } from "../../model/useAppModel";
 import { AuthSection } from "../../../pages/auth";
 import { ProfilePage } from "../../../pages/profile";
-export function AuthRoute({ model, mode }: { model: AppModel; mode: "login" | "register"; }) {
+export function AuthRoute({ model, mode }: { model: AppModel; mode: "login" | "register" }) {
     const { auth, navigation } = model;
     return (
         <AuthSection
@@ -15,13 +15,15 @@ export function AuthRoute({ model, mode }: { model: AppModel; mode: "login" | "r
     );
 }
 
-export function ProfileRoute({ model }: { model: AppModel; }) {
+export function ProfileRoute({ model }: { model: AppModel }) {
     const { user, setUser } = model.auth;
     return user
-        ? <ProfilePage
-            key={user.id}
-            user={user}
-            onUpdated={setUser}
-        />
+        ? (
+            <ProfilePage
+                key={user.id}
+                user={user}
+                onUpdated={setUser}
+            />
+        )
         : <p>Sign in to view your profile.</p>;
 }

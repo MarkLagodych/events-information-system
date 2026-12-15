@@ -2,15 +2,25 @@ import { DialogForm } from "../../../shared/ui/organisms/DialogForm";
 import { Input } from "../../../shared/ui/atoms/Input";
 import { Select } from "../../../shared/ui/atoms/Select";
 import { Button } from "../../../shared/ui/atoms/Button";
-import type { EventRecord, CategoryRecord, VenueRecord } from "../../../entities/catalog";
+import type { CategoryRecord, EventRecord, VenueRecord } from "../../../entities/catalog";
 import type { Dispatch, SetStateAction, SubmitEvent } from "react";
 import { cardClass, inputClass } from "../../../shared/ui/styles";
 import { Field } from "../../../shared/ui/molecules/Field";
 import { categoryPath } from "../../../entities/catalog";
 
-export type EventEditForm = Pick<EventRecord,
-    "title" | "categoryId" | "start" | "end" | "venueId" | "advancePaymentRequired" | "ticketTypes" | "description"
-> & { capacity: number | string; };
+export type EventEditForm =
+    & Pick<
+        EventRecord,
+        | "title"
+        | "categoryId"
+        | "start"
+        | "end"
+        | "venueId"
+        | "advancePaymentRequired"
+        | "ticketTypes"
+        | "description"
+    >
+    & { capacity: number | string };
 
 export function EventEditDialog(
     { form, setForm, categories, venues, onSubmit, onClose, onUpdateTicket }: {
@@ -103,7 +113,8 @@ export function EventEditDialog(
                     <input
                         type="checkbox"
                         checked={form.advancePaymentRequired}
-                        onChange={(event) => setField("advancePaymentRequired", event.target.checked)}
+                        onChange={(event) =>
+                            setField("advancePaymentRequired", event.target.checked)}
                     />
                     <span className="text-sm font-bold text-slate-700">
                         Require advance payment

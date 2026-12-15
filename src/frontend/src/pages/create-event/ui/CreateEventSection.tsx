@@ -1,4 +1,4 @@
-import type { VenueRecord, CategoryRecord, EventCreateData } from "../../../entities/catalog";
+import type { CategoryRecord, EventCreateData, VenueRecord } from "../../../entities/catalog";
 import type { SuggestionDraft } from "../../../entities/suggestion";
 import { createEvent as createEventRequest } from "../../../features/manage-events";
 import { formatActionError } from "../../../shared/lib/errors";

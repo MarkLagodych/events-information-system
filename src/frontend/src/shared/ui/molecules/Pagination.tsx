@@ -1,16 +1,16 @@
 import type { Pagination } from "../../api/types";
 import { buttonSecondary } from "../styles";
 
-export function PaginationControls({ pagination }: { pagination: Pagination; }) {
+export function PaginationControls({ pagination }: { pagination: Pagination }) {
     const { page: currentPage, totalPages, totalItems, setPage: onPageChange } = pagination;
 
     const buttonClass = `${buttonSecondary} disabled:cursor-not-allowed disabled:opacity-50`;
 
     return (
-        <div className={
-            "flex flex-wrap items-center justify-between gap-3 " +
-            "border-t border-slate-200 px-5 py-3 text-sm text-slate-600"
-        }>
+        <div
+            className={"flex flex-wrap items-center justify-between gap-3 " +
+                "border-t border-slate-200 px-5 py-3 text-sm text-slate-600"}
+        >
             <p>
                 Page {currentPage} of {totalPages} ({totalItems} total)
             </p>

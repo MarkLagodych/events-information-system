@@ -12,13 +12,15 @@ export function App() {
     return (
         <MainTemplate
             header={<AppHeader session={auth} navigation={navigation} />}
-            overlay={<RegistrationModal
-                event={registration.registrationEvent ?? null}
-                ticketType={registration.selectedTicketType}
-                onTicketTypeChange={registration.setSelectedTicketType}
-                onCancel={registration.cancelRegistration}
-                onConfirm={registration.confirmRegistration}
-            />}
+            overlay={
+                <RegistrationModal
+                    event={registration.registrationEvent ?? null}
+                    ticketType={registration.selectedTicketType}
+                    onTicketTypeChange={registration.setSelectedTicketType}
+                    onCancel={registration.cancelRegistration}
+                    onConfirm={registration.confirmRegistration}
+                />
+            }
             footer={<AppFooter />}
         >
             <AppRoutes model={model} />

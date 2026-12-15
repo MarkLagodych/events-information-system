@@ -10,7 +10,7 @@ import { getErrorMessage } from "../../../shared/lib/errors";
 
 export function EditProfileForm({
     user,
-    onUpdated
+    onUpdated,
 }: {
     user: AuthenticatedUser;
     onUpdated: (user: AuthenticatedUser) => void;
@@ -53,7 +53,7 @@ export function EditProfileForm({
             <Field label="Username">
                 <Input
                     value={login}
-                    onChange={e => setLogin(e.target.value)}
+                    onChange={(e) => setLogin(e.target.value)}
                     required
                     maxLength={255}
                     autoComplete="username"
@@ -63,7 +63,7 @@ export function EditProfileForm({
                 <Input
                     type="email"
                     value={email}
-                    onChange={e => setEmail(e.target.value)}
+                    onChange={(e) => setEmail(e.target.value)}
                     required
                     maxLength={255}
                     autoComplete="email"
@@ -73,7 +73,7 @@ export function EditProfileForm({
                 <Input
                     type="password"
                     value={password}
-                    onChange={e => setPassword(e.target.value)}
+                    onChange={(e) => setPassword(e.target.value)}
                     minLength={8}
                     maxLength={72}
                     autoComplete="new-password"

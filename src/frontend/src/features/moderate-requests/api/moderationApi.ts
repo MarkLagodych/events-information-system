@@ -1,16 +1,19 @@
 import { apiRequest } from "../../../shared/api/httpClient";
 import { fetchAllPages } from "../../../shared/api/pagination";
 import type {
+    BackendCategoryRequest,
     BackendEventRequest,
     BackendVenueRequest,
-    BackendCategoryRequest
 } from "../../../entities/suggestion";
 
 export async function loadModerationQueue() {
     const [events, venues, categories] = await Promise.all([
         fetchAllPages<BackendEventRequest>("/api/event-requests?mine=false&status=PENDING", false),
         fetchAllPages<BackendVenueRequest>("/api/venue-requests?mine=false&status=PENDING", false),
-        apiRequest<BackendCategoryRequest[]>("/api/category-requests?mine=false&status=PENDING", false),
+        apiRequest<BackendCategoryRequest[]>(
+            "/api/category-requests?mine=false&status=PENDING",
+            false,
+        ),
     ]);
     return { events, venues, categories: categories.data?.details ?? [] };
 }
@@ -47,7 +50,7 @@ export async function rejectVenueRequest(id: number, rejectionReason: string) {
 
 export async function updateVenue(
     id: number,
-    venue: { name: string; address: string; description: string; },
+    venue: { name: string; address: string; description: string },
 ) {
     await apiRequest(`/api/venues/${id}`, false, {
         method: "PATCH",
@@ -96,14 +99,14 @@ export async function deleteVenue(id: number) {
     await apiRequest(
         `/api/venues/${id}`,
         false,
-        { method: "DELETE" }
+        { method: "DELETE" },
     );
 }
 export async function deleteCategory(id: number) {
     await apiRequest(
         `/api/categories/${id}`,
         false,
-        { method: "DELETE" }
+        { method: "DELETE" },
     );
 }
 export async function updateCategory(
@@ -112,14 +115,14 @@ export async function updateCategory(
         name: string;
         parentId?: number;
         removeParent?: boolean;
-    }
+    },
 ) {
     await apiRequest(
         `/api/categories/${id}`,
         false,
         {
             method: "PATCH",
-            body: JSON.stringify(changes)
-        }
+            body: JSON.stringify(changes),
+        },
     );
 }

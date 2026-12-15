@@ -22,12 +22,13 @@ export function PendingRequests({ requests, loading, error }: {
                 {page.items.map((request) => (
                     <article
                         key={request.id}
-                        className={`rounded-xl border p-4 ${request.status === "Approved"
-                            ? "border-emerald-300 bg-emerald-50"
-                            : request.status === "Rejected"
+                        className={`rounded-xl border p-4 ${
+                            request.status === "Approved"
+                                ? "border-emerald-300 bg-emerald-50"
+                                : request.status === "Rejected"
                                 ? "border-rose-300 bg-rose-50"
                                 : "border-amber-300 bg-amber-50"
-                            }`}
+                        }`}
                     >
                         <div className="flex items-center justify-between gap-3">
                             <div>
@@ -41,12 +42,13 @@ export function PendingRequests({ requests, loading, error }: {
                                 </h3>
                             </div>
                             <span
-                                className={`rounded-full px-2.5 py-1 text-xs font-bold ${request.status === "Approved"
-                                    ? "bg-emerald-100 text-emerald-700"
-                                    : request.status === "Rejected"
+                                className={`rounded-full px-2.5 py-1 text-xs font-bold ${
+                                    request.status === "Approved"
+                                        ? "bg-emerald-100 text-emerald-700"
+                                        : request.status === "Rejected"
                                         ? "bg-rose-100 text-rose-700"
                                         : "bg-amber-100 text-amber-700"
-                                    }`}
+                                }`}
                             >
                                 {request.status}
                             </span>

@@ -56,7 +56,7 @@ export function RegistrationModal({
                         {event.ticketTypes.map((ticket) => (
                             <option key={ticket.name} value={ticket.name}>
                                 {ticket.name} · {ticket.price.trim().toLowerCase() ===
-                                    "free"
+                                        "free"
                                     ? "Free admission"
                                     : ticket.price}
                             </option>
@@ -72,9 +72,7 @@ export function RegistrationModal({
                 >
                     Cancel
                 </Button>
-                <Button
-                    variant="primary"
-                >
+                <Button variant="primary">
                     Confirm Registration
                 </Button>
             </div>

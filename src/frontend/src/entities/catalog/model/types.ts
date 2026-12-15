@@ -1,6 +1,6 @@
 import type { ServerPage } from "../../../shared/api/types";
 
-export type TicketType = { id?: number; name: string; price: string; };
+export type TicketType = { id?: number; name: string; price: string };
 
 export type EventReview = {
     id: string;

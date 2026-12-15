@@ -1,16 +1,16 @@
 import type { Suggestion } from "../../../entities/suggestion";
 import {
-    approveVenueRequest,
-    rejectVenueRequest,
     approveCategoryRequest,
-    rejectCategoryRequest,
+    ApprovedCategoriesPanel,
     approveEventRequest,
-    rejectEventRequest,
-    updateVenue,
+    approveVenueRequest,
     deleteVenue,
-    ApprovedCategoriesPanel
+    rejectCategoryRequest,
+    rejectEventRequest,
+    rejectVenueRequest,
+    updateVenue,
 } from "../../../features/moderate-requests";
-import type { EventRecord, VenueRecord, CategoryRecord } from "../../../entities/catalog";
+import type { CategoryRecord, EventRecord, VenueRecord } from "../../../entities/catalog";
 import { useServerPage } from "../../../shared/api/useServerPage";
 import { getVenuesPage } from "../../../entities/catalog";
 import { useEffect } from "react";
@@ -136,17 +136,19 @@ export function ModerationSection({
             window.alert(formatActionError("Could not delete venue", error));
         }
     }
-    return (<>
-        <ModerationPage
-            events={pendingEvents}
-            venuesPage={venuesPage}
-            suggestions={suggestions}
-            onReviewSuggestion={reviewSuggestion}
-            onApproveEvent={(id) => void decideEventRequest(id, true)}
-            onRejectEvent={(id) => void decideEventRequest(id, false)}
-            onUpdateVenue={saveVenue}
-            onDeleteVenue={removeVenue}
-        />
-        <ApprovedCategoriesPanel categories={categories} refresh={onRefreshModerationData} />
-    </>);
+    return (
+        <>
+            <ModerationPage
+                events={pendingEvents}
+                venuesPage={venuesPage}
+                suggestions={suggestions}
+                onReviewSuggestion={reviewSuggestion}
+                onApproveEvent={(id) => void decideEventRequest(id, true)}
+                onRejectEvent={(id) => void decideEventRequest(id, false)}
+                onUpdateVenue={saveVenue}
+                onDeleteVenue={removeVenue}
+            />
+            <ApprovedCategoriesPanel categories={categories} refresh={onRefreshModerationData} />
+        </>
+    );
 }

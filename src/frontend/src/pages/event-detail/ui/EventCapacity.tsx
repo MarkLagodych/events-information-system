@@ -1,7 +1,7 @@
 import type { EventRecord } from "../../../entities/catalog";
 import { cardClass } from "../../../shared/ui/styles";
 
-export function EventCapacity({ event }: { event: EventRecord; }) {
+export function EventCapacity({ event }: { event: EventRecord }) {
     const fillPercents = event.capacity !== null && event.capacity > 0
         ? Math.min(100, Math.floor(event.attendees / event.capacity * 100))
         : 0;
@@ -12,10 +12,11 @@ export function EventCapacity({ event }: { event: EventRecord; }) {
 
     const freeSpotsText = event.capacity == null
         ? `${event.attendees} registered · Unlimited capacity`
-        : `${Math.max(
-            0,
-            event.capacity - event.attendees,
-        )
+        : `${
+            Math.max(
+                0,
+                event.capacity - event.attendees,
+            )
         } spots available`;
 
     return (

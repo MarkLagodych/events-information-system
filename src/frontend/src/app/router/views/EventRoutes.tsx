@@ -5,7 +5,7 @@ import type { AppModel } from "../../model/useAppModel";
 import { EventsPage } from "../../../pages/events";
 import { EventDetail } from "../../../pages/event-detail";
 import { CalendarPage } from "../../../pages/calendar";
-export function EventsRoute({ model }: { model: AppModel; }) {
+export function EventsRoute({ model }: { model: AppModel }) {
     const { catalog, filters, navigation, registration, auth, currentTime, eventList } = model;
     return (
         <EventsPage
@@ -26,17 +26,17 @@ export function EventsRoute({ model }: { model: AppModel; }) {
     );
 }
 
-export function EventDetailRoute({ model }: { model: AppModel; }) {
+export function EventDetailRoute({ model }: { model: AppModel }) {
     const { selectedEvent, auth, registration, navigation, currentTime, catalog } = model;
     const feedback = useEventFeedback({
         selectedEventId: navigation.selectedEventId,
         user: auth.user,
         registeredIds: auth.registrations.state.registeredIds,
         events: catalog.events,
-        currentTime
+        currentTime,
     });
     const eventId = navigation.selectedEventId;
-    const [detailError, setDetailError] = useState<{ id: string; message: string; }>();
+    const [detailError, setDetailError] = useState<{ id: string; message: string }>();
     const { loadEvent, eventsLoading } = catalog;
     useEffect(() => {
         if (!eventId || eventsLoading || selectedEvent) return;
@@ -48,7 +48,9 @@ export function EventDetailRoute({ model }: { model: AppModel; }) {
             active = false;
         };
     }, [eventId, eventsLoading, loadEvent, selectedEvent]);
-    if (!selectedEvent) return <p>{detailError?.id === eventId ? detailError?.message : "Loading event..."}</p>;
+    if (!selectedEvent) {
+        return <p>{detailError?.id === eventId ? detailError?.message : "Loading event..."}</p>;
+    }
 
     return (
         <EventDetail
@@ -59,20 +61,23 @@ export function EventDetailRoute({ model }: { model: AppModel; }) {
                 reviewsPage: feedback.reviewsPage,
                 onSubmitReview: (
                     rating,
-                    comment
+                    comment,
                 ) => feedback.submitEventReview(
                     selectedEvent.id,
                     rating,
-                    comment
+                    comment,
                 ),
-                onRemoveReview: (reviewId) => feedback.removeEventReview(selectedEvent.id, reviewId),
+                onRemoveReview: (reviewId) =>
+                    feedback.removeEventReview(selectedEvent.id, reviewId),
                 onEditComment: feedback.editEventComment,
                 onEditReview: feedback.editEventReview,
             }}
             viewer={{ currentUserId: auth.user?.id, canModerate: auth.canModerate }}
             registration={{
                 registered: auth.registrations.state.registeredIds.includes(selectedEvent.id),
-                paymentPending: auth.registrations.state.pendingPaymentIds.includes(selectedEvent.id),
+                paymentPending: auth.registrations.state.pendingPaymentIds.includes(
+                    selectedEvent.id,
+                ),
                 onRegister: () => registration.registerForEvent(selectedEvent),
             }}
             currentTime={currentTime}
@@ -81,7 +86,7 @@ export function EventDetailRoute({ model }: { model: AppModel; }) {
     );
 }
 
-export function CalendarRoute({ model }: { model: AppModel; }) {
+export function CalendarRoute({ model }: { model: AppModel }) {
     const { catalog, auth, navigation } = model;
     const calendarIds = new Set(auth.registrations.state.calendarIds);
     const events = catalog.events.filter((event) => calendarIds.has(event.id));

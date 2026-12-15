@@ -32,12 +32,22 @@ function getMenuItems({ isRegistered, canModerate, isAdmin }: HeaderSession) {
     ];
 
     return {
-        desktop: [events, ...(isRegistered ? [calendar, suggest, myEvents, create] : []), ...management],
-        mobile: [events, ...(isRegistered ? [calendar, myEvents, create, suggest] : []), ...management],
+        desktop: [
+            events,
+            ...(isRegistered ? [calendar, suggest, myEvents, create] : []),
+            ...management,
+        ],
+        mobile: [
+            events,
+            ...(isRegistered ? [calendar, myEvents, create, suggest] : []),
+            ...management,
+        ],
     };
 }
 
-export function AppHeader({ session, navigation }: { session: HeaderSession; navigation: HeaderNavigation; }) {
+export function AppHeader(
+    { session, navigation }: { session: HeaderSession; navigation: HeaderNavigation },
+) {
     const { user, role, signOut } = session;
     const { page, mobileMenu, navigate, toggleMobileMenu } = navigation;
     const menu = getMenuItems(session);
@@ -74,7 +84,9 @@ export function AppHeader({ session, navigation }: { session: HeaderSession; nav
                                     type="button"
                                     onClick={() => navigate("profile")}
                                     className="text-sm font-semibold text-emerald-700 hover:underline"
-                                >{user.login} · {role}</button>
+                                >
+                                    {user.login} · {role}
+                                </button>
                                 <Button
                                     onClick={signOut}
                                     variant="secondary"
@@ -113,7 +125,10 @@ export function AppHeader({ session, navigation }: { session: HeaderSession; nav
                 <div className="border-t border-slate-200 bg-white px-4 py-6 lg:hidden">
                     <div className="grid gap-4">
                         {menu.mobile.map((item) => (
-                            <MobileNav key={item.page} onClick={() => navigate(item.page)}>
+                            <MobileNav
+                                key={item.page}
+                                onClick={() => navigate(item.page)}
+                            >
                                 {item.label}
                             </MobileNav>
                         ))}
@@ -124,7 +139,9 @@ export function AppHeader({ session, navigation }: { session: HeaderSession; nav
                                         type="button"
                                         onClick={() => navigate("profile")}
                                         className="text-sm font-semibold text-emerald-700 hover:underline"
-                                    >{user.login} · {role}</button>
+                                    >
+                                        {user.login} · {role}
+                                    </button>
                                     <Button
                                         onClick={signOut}
                                         variant="secondary"
@@ -142,8 +159,7 @@ export function AppHeader({ session, navigation }: { session: HeaderSession; nav
                                         Sign in
                                     </Button>
                                     <Button
-                                        onClick={() =>
-                                            navigate("register")}
+                                        onClick={() => navigate("register")}
                                         variant="primary"
                                     >
                                         Register

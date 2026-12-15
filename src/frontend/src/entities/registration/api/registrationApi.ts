@@ -1,13 +1,17 @@
 import { apiRequest } from "../../../shared/api/httpClient";
-import type { BackendRegistration, BackendEventRegistration, BackendEventRegistrationCount } from "./types";
+import type {
+    BackendEventRegistration,
+    BackendEventRegistrationCount,
+    BackendRegistration,
+} from "./types";
 import type { PageParams, PageResult } from "../../../shared/api/types";
-import { requestPage, fetchAllPages } from "../../../shared/api/pagination";
+import { fetchAllPages, requestPage } from "../../../shared/api/pagination";
 
 export async function getMyRegistrations(token: string) {
     const registrations = await fetchAllPages<BackendRegistration>(
         "/api/event-registrations?mine=true",
         false,
-        { headers: { Authorization: `Bearer ${token}` } }
+        { headers: { Authorization: `Bearer ${token}` } },
     );
     return registrations.map((registration) => ({
         eventId: String(registration.eventId),
@@ -26,18 +30,27 @@ export async function getAllEventRegistrations() {
 }
 
 export async function getAttendeesPage(eventId: string, params: PageParams) {
-    return requestPage<BackendEventRegistration>(`/api/events/${eventId}/registrations`, false, params);
+    return requestPage<BackendEventRegistration>(
+        `/api/events/${eventId}/registrations`,
+        false,
+        params,
+    );
 }
 
 export async function getEventRegistrationsPage(
     params: PageParams,
 ): Promise<PageResult<BackendEventRegistration>> {
-    return requestPage<BackendEventRegistration>("/api/event-registrations?mine=false", false, params);
+    return requestPage<BackendEventRegistration>(
+        "/api/event-registrations?mine=false",
+        false,
+        params,
+    );
 }
 
 export async function getEventRegistrationCount(eventId: string) {
     const response = await apiRequest<BackendEventRegistrationCount>(
-        `/api/events/${eventId}/registrations/count`, true,
+        `/api/events/${eventId}/registrations/count`,
+        true,
     );
     return response.data?.details?.count ?? 0;
 }

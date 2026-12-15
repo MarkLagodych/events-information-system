@@ -44,7 +44,7 @@ export async function updateEvent(
         capacity?: number;
         removeCapacity?: boolean;
         advancePaymentRequired?: boolean;
-        fees?: { name: string; price: number; }[];
+        fees?: { name: string; price: number }[];
         categoryId?: number;
         venueId?: number;
     },

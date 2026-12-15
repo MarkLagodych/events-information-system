@@ -6,7 +6,7 @@ import { cardClass } from "../../../shared/ui/styles";
 
 interface EventCardProps {
     event: EventRecord;
-    registration: { disabled: boolean; label: string; };
+    registration: { disabled: boolean; label: string };
     onOpen: () => void;
     onRegister: () => void;
 }
@@ -42,7 +42,9 @@ export function EventCard({ event, registration, onOpen, onRegister }: EventCard
                     <p>📅 {formatEventDate(event.start)}</p>
                     <p>📍 {event.venue}, {event.address}</p>
                     <p>👥 {capacityText}</p>
-                    <p>Organizer: <UserLink id={event.owner} name={event.organizer} /></p>
+                    <p>
+                        Organizer: <UserLink id={event.owner} name={event.organizer} />
+                    </p>
                 </div>
                 <div className="mt-auto flex items-center justify-between gap-3 pt-5">
                     <strong className="text-sm text-slate-900">

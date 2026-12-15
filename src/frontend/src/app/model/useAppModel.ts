@@ -1,9 +1,9 @@
 import { useAppNavigation } from "../router/useAppNavigation";
-import { useState, useMemo, useCallback } from "react";
+import { useCallback, useMemo, useState } from "react";
 import type { CategoryRecord } from "../../entities/catalog";
 import { useCurrentTime } from "../../shared/lib/useCurrentTime";
 import { useAuthSession } from "../../features/auth";
-import { useCatalogData, resolveDisplayEvents, useEventList } from "../../features/browse-events";
+import { resolveDisplayEvents, useCatalogData, useEventList } from "../../features/browse-events";
 import { useEventRegistration } from "../../features/register-for-event";
 import { useModerationAndSuggestions } from "../../features/moderate-requests";
 
@@ -19,7 +19,7 @@ export function useAppModel() {
     const catalog = useCatalogData();
     const displayEvents = useMemo(
         () => resolveDisplayEvents(catalog.events, auth.user),
-        [catalog.events, auth.user]
+        [catalog.events, auth.user],
     );
     const eventList = useEventList({
         events: displayEvents,
@@ -52,7 +52,7 @@ export function useAppModel() {
         applyPublicCatalog: catalog.applyPublicCatalog,
     });
 
-    const selectedEvent = displayEvents.find(event => event.id === selectedEventId);
+    const selectedEvent = displayEvents.find((event) => event.id === selectedEventId);
 
     return {
         eventList,

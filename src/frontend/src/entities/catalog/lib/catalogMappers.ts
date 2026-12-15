@@ -1,5 +1,5 @@
 import type { PublicDataResponse } from "../api/responseTypes";
-import type { CategoryRecord, VenueRecord, EventRecord } from "../model/types";
+import type { CategoryRecord, EventRecord, VenueRecord } from "../model/types";
 import { categoryPath, flattenCategories } from "./category";
 import { indexCatalogLookups } from "./catalogLookups";
 import { formatStatus } from "../../../shared/lib/status";

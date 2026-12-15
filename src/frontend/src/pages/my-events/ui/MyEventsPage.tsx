@@ -1,6 +1,6 @@
 import type { ServerPage } from "../../../shared/api/types";
 import { PaginationControls } from "../../../shared/ui/molecules/Pagination";
-import type { EventRecord, VenueRecord, CategoryRecord } from "../../../entities/catalog";
+import type { CategoryRecord, EventRecord, VenueRecord } from "../../../entities/catalog";
 import { useState } from "react";
 import type { EventEditForm } from "../../../features/manage-events";
 import type { SubmitEvent } from "react";

@@ -17,8 +17,9 @@ export async function getEventReviewsPage(
 }
 
 export async function getEventAverageRating(eventId: string): Promise<number | null> {
-    const response = await apiRequest<{ averageRating: number | null; }>(
-        `/api/events/${encodeURIComponent(eventId)}/reviews/average`, true,
+    const response = await apiRequest<{ averageRating: number | null }>(
+        `/api/events/${encodeURIComponent(eventId)}/reviews/average`,
+        true,
     );
     const rating = response.data?.details?.averageRating;
     if (rating !== null && typeof rating !== "number") {

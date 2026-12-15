@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 export function MobileNav(
-    { onClick, children }: { onClick: () => void; children: ReactNode; },
+    { onClick, children }: { onClick: () => void; children: ReactNode },
 ) {
     return (
         <button

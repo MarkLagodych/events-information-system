@@ -2,9 +2,9 @@ import { useCallback, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { EventRecord, EventReview } from "../../../entities/catalog";
 import {
+    eventAverageRatingQueryKey,
     getEventCommentsPage,
     getEventReviewsPage,
-    eventAverageRatingQueryKey
 } from "../../../entities/catalog";
 import type { AuthenticatedUser } from "../../../entities/user";
 import { resolveUserLogins } from "../../../entities/user";
@@ -12,11 +12,11 @@ import type { PageParams } from "../../../shared/api/types";
 import { useServerPage } from "../../../shared/api/useServerPage";
 import { getErrorMessage } from "../../../shared/lib/errors";
 import {
+    deleteComment,
     submitEventComment,
     submitEventRating,
     updateComment,
     updateEventReview,
-    deleteComment
 } from "../api/feedbackApi";
 
 interface EventFeedbackParams {
@@ -32,7 +32,7 @@ export function useEventFeedback({
     user,
     registeredIds,
     events,
-    currentTime
+    currentTime,
 }: EventFeedbackParams) {
     const queryClient = useQueryClient();
 

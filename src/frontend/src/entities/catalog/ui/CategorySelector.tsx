@@ -65,7 +65,7 @@ function SelectSubcategory(
 }
 
 function SelectedCategory(
-    { category }: { category: CategoryRecord; },
+    { category }: { category: CategoryRecord },
 ) {
     return (
         <span>

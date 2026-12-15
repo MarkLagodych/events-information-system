@@ -1,5 +1,10 @@
 import { useCallback, useMemo } from "react";
-import type { CategoryRecord, EventRecord, BackendCategory, BackendVenue } from "../../../entities/catalog";
+import type {
+    BackendCategory,
+    BackendVenue,
+    CategoryRecord,
+    EventRecord,
+} from "../../../entities/catalog";
 import { getEventsPage } from "../../../entities/catalog";
 import { resolveUserLogins } from "../../../entities/user";
 import { getEventRegistrationCount } from "../../../entities/registration";
@@ -11,7 +16,10 @@ import { filterVisibleEvents } from "../lib/eventMappers";
 interface EventListOptions {
     events: EventRecord[];
     categories: CategoryRecord[];
-    lookups: { categoriesById: Map<number, BackendCategory>; venuesById: Map<number, BackendVenue>; };
+    lookups: {
+        categoriesById: Map<number, BackendCategory>;
+        venuesById: Map<number, BackendVenue>;
+    };
     query: string;
     category: CategoryRecord | null;
     canModerate: boolean;
@@ -25,13 +33,15 @@ export function useEventList({
     query,
     category,
     canModerate,
-    enabled
+    enabled,
 }: EventListOptions) {
     const filtered = Boolean(query.trim() || category);
     const fetcher = useCallback(async (params: PageParams) => {
         const result = await getEventsPage(params, lookups.categoriesById, lookups.venuesById);
-        const logins = await resolveUserLogins(result.items.flatMap(event => event.owner ? [event.owner] : []));
-        const items = await Promise.all(result.items.map(async event => ({
+        const logins = await resolveUserLogins(
+            result.items.flatMap((event) => event.owner ? [event.owner] : []),
+        );
+        const items = await Promise.all(result.items.map(async (event) => ({
             ...event,
             organizer: event.owner ? logins.get(event.owner) ?? event.organizer : event.organizer,
             attendees: await getEventRegistrationCount(event.id).catch(() => event.attendees),
@@ -44,15 +54,13 @@ export function useEventList({
         [events, query, category, categories, canModerate],
     );
     const local = useLocalPage(matching, 9, JSON.stringify([query, category?.id]));
-    const byId = new Map(events.map(event => [event.id, event]));
-    const items = server.items.map(event => {
+    const byId = new Map(events.map((event) => [event.id, event]));
+    const items = server.items.map((event) => {
         const cached = byId.get(event.id);
         return cached
             ? {
                 ...event,
-                organizer: cached.organizer === "Organizer"
-                    ? event.organizer
-                    : cached.organizer
+                organizer: cached.organizer === "Organizer" ? event.organizer : cached.organizer,
             }
             : event;
     });

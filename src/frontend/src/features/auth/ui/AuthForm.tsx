@@ -1,7 +1,7 @@
 import { Input } from "../../../shared/ui/atoms/Input";
 import type { Credentials } from "../model/types";
 import { useState } from "react";
-import { cardClass, buttonPrimary } from "../../../shared/ui/styles";
+import { buttonPrimary, cardClass } from "../../../shared/ui/styles";
 import { Field } from "../../../shared/ui/molecules/Field";
 
 type AuthFormProps = {

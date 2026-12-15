@@ -1,10 +1,10 @@
 export {
-    getMyRegistrations,
-    getEventRegistrationCount,
-    getEventRegistrationsPage,
-    getAttendeesPage,
     getAllEventRegistrations,
-    getEventRegistrations
+    getAttendeesPage,
+    getEventRegistrationCount,
+    getEventRegistrations,
+    getEventRegistrationsPage,
+    getMyRegistrations,
 } from "./api/registrationApi";
 export type { BackendEventRegistration } from "./api/types";
 

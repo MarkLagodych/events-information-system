@@ -26,8 +26,8 @@ function PendingPayment(
         "en-US",
         {
             style: "currency",
-            currency: "EUR"
-        }
+            currency: "EUR",
+        },
     ).format(registration.amount);
 
     return (
@@ -76,7 +76,8 @@ export function PaymentPage({
     registrations,
     loading,
     pagination,
-    onConfirmPayment, busy,
+    onConfirmPayment,
+    busy,
 }: PaymentPageProps) {
     return (
         <>

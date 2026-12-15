@@ -4,7 +4,7 @@ import { cardClass } from "../../../shared/ui/styles";
 
 export function ProfilePage({
     user,
-    onUpdated
+    onUpdated,
 }: {
     user: AuthenticatedUser;
     onUpdated: (user: AuthenticatedUser) => void;

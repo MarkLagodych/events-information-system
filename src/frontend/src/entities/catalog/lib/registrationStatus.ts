@@ -6,7 +6,11 @@ interface RegistrationStatus {
     currentTime: number;
 }
 
-export function getRegistrationStatus(event: EventRecord, status: RegistrationStatus, availableLabel: string) {
+export function getRegistrationStatus(
+    event: EventRecord,
+    status: RegistrationStatus,
+    availableLabel: string,
+) {
     const { registered, paymentPending, currentTime } = status;
     const started = new Date(event.start).getTime() <= currentTime;
     const full = event.capacity !== null && event.attendees >= event.capacity;

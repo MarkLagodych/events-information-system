@@ -1,5 +1,5 @@
-import type { BackendEvent, BackendCategory, BackendVenue } from "../api/types";
-import type { EventRecord, CategoryRecord } from "../model/types";
+import type { BackendCategory, BackendEvent, BackendVenue } from "../api/types";
+import type { CategoryRecord, EventRecord } from "../model/types";
 import { categoryPath } from "./category";
 
 export function toEventRecord(
@@ -27,11 +27,12 @@ export function toEventRecord(
     const ticketTypes = event.fees.map((fee) => ({
         id: fee.id,
         name: fee.name,
-        price: fee.price === 0 ? "Free" : `${fee.price.toLocaleString("en-US", {
-            minimumFractionDigits: Number.isInteger(fee.price) ? 0 : 2,
-            maximumFractionDigits: 2,
-        })
-            } €`,
+        price: fee.price === 0 ? "Free" : `${
+            fee.price.toLocaleString("en-US", {
+                minimumFractionDigits: Number.isInteger(fee.price) ? 0 : 2,
+                maximumFractionDigits: 2,
+            })
+        } €`,
     }));
 
     return {

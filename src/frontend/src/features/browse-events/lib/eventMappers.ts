@@ -1,4 +1,4 @@
-import type { EventRecord, CategoryRecord } from "../../../entities/catalog";
+import type { CategoryRecord, EventRecord } from "../../../entities/catalog";
 import type { AuthenticatedUser } from "../../../entities/user";
 import { categoryAndDescendantIds } from "../../../entities/catalog";
 
@@ -19,7 +19,7 @@ export function resolveDisplayEvents(
     if (!user) return events;
 
     return events.map((event) =>
-        event.owner === user.id ? { ...event, organizer: user.login } : event,
+        event.owner === user.id ? { ...event, organizer: user.login } : event
     );
 }
 

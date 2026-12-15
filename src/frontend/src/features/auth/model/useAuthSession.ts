@@ -1,10 +1,10 @@
 import { getMyRegistrations, useRegistrationState } from "../../../entities/registration";
 import type { PublicDataResponse } from "../../../entities/catalog";
-import { useState, useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { AuthenticatedUser } from "../../../entities/user";
 import { clearSavedToken, getSavedToken } from "../../../shared/api/httpClient";
 import { loadPublicData } from "../../../entities/catalog";
-import { getCurrentUser, authenticate as authenticateWithApi, logout } from "../api/authApi";
+import { authenticate as authenticateWithApi, getCurrentUser, logout } from "../api/authApi";
 import { getErrorMessage } from "../../../shared/lib/errors";
 import type { Credentials } from "./types";
 
@@ -61,7 +61,9 @@ export function useAuthSession(
             getMyRegistrations(token),
             loadPublicData(),
         ]);
-        if (getSavedToken() === token) restore(partitionUserRegistrations(registrations, publicData.events));
+        if (getSavedToken() === token) {
+            restore(partitionUserRegistrations(registrations, publicData.events));
+        }
     }, [restore]);
 
     useEffect(() => {
@@ -148,7 +150,7 @@ export function useAuthSession(
     }
 
     async function signOut() {
-        await logout().catch(() => { });
+        await logout().catch(() => {});
         clearAuthState();
         onNavigate("events");
         window.alert("Signed out.");
@@ -156,9 +158,8 @@ export function useAuthSession(
 
     return {
         user,
-        setUser: (updated: AuthenticatedUser) => setUser(current => current?.id === updated.id
-            ? updated
-            : current),
+        setUser: (updated: AuthenticatedUser) =>
+            setUser((current) => current?.id === updated.id ? updated : current),
         role,
         isRegistered,
         isUser,

@@ -1,10 +1,10 @@
 import type { UserRecord } from "../../../entities/user";
 import {
-    useAdminUsers,
     createUser as createUserRequest,
-    updateUserProfile,
+    setUserActive,
     setUserRole,
-    setUserActive
+    updateUserProfile,
+    useAdminUsers,
 } from "../../../features/manage-users";
 import { formatActionError } from "../../../shared/lib/errors";
 import { UsersPage } from "./UsersPage";
@@ -69,16 +69,18 @@ export function UsersSection({
         }
     }
 
-    return (<>
-        {usersPage.loading && <p role="status">Loading users...</p>}
-        {usersPage.error && <p role="alert">{usersPage.error}</p>}
-        <UsersPage
-            users={usersPage.items}
-            pagination={usersPage}
-            onCreateUser={createAdminUser}
-            onUpdateRole={changeUserRole}
-            onUpdateProfile={changeUserProfile}
-            onToggleActive={toggleUserActive}
-        />
-    </>);
+    return (
+        <>
+            {usersPage.loading && <p role="status">Loading users...</p>}
+            {usersPage.error && <p role="alert">{usersPage.error}</p>}
+            <UsersPage
+                users={usersPage.items}
+                pagination={usersPage}
+                onCreateUser={createAdminUser}
+                onUpdateRole={changeUserRole}
+                onUpdateProfile={changeUserProfile}
+                onToggleActive={toggleUserActive}
+            />
+        </>
+    );
 }

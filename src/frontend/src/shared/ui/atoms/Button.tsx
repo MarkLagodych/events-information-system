@@ -6,10 +6,10 @@ type ButtonProps = ComponentProps<"button"> & {
 };
 
 export function Button({ variant, className, ...props }: ButtonProps) {
-    return <button
-        {...props}
-        className={className ?? (variant === "primary"
-            ? buttonPrimary
-            : buttonSecondary)}
-    />;
+    return (
+        <button
+            {...props}
+            className={className ?? (variant === "primary" ? buttonPrimary : buttonSecondary)}
+        />
+    );
 }

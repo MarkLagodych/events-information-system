@@ -1,12 +1,12 @@
 import type { PageParams, PageResult } from "./types";
-import { useState, useEffect, useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { getErrorMessage } from "../lib/errors";
 
 export function useServerPage<T>(
     fetcher: (params: PageParams) => Promise<PageResult<T>>,
     pageSize = 10,
     enabled = true,
-    scope = ""
+    scope = "",
 ) {
     const [position, setPosition] = useState({ scope, page: 1 });
     const page = position.scope === scope ? position.page : 1;
@@ -18,12 +18,14 @@ export function useServerPage<T>(
         error: string;
     }>();
     const key = JSON.stringify([scope, page, pageSize, reloadTick]);
-    const setPage = useCallback((next: number) => setPosition({ scope, page: Math.max(1, next) }), [scope]);
-    const reload = useCallback(() => setReloadTick(n => n + 1), []);
+    const setPage = useCallback((next: number) => setPosition({ scope, page: Math.max(1, next) }), [
+        scope,
+    ]);
+    const reload = useCallback(() => setReloadTick((n) => n + 1), []);
     useEffect(() => {
         if (!enabled) return;
         let active = true;
-        fetcher({ page, pageSize }).then(data => {
+        fetcher({ page, pageSize }).then((data) => {
             if (!active) return;
             if (page > data.totalPages) {
                 setPage(data.totalPages);

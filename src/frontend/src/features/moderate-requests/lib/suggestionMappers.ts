@@ -1,5 +1,5 @@
 import type { ModerationQueueResponse, MySuggestionRequestsResponse } from "../api/responseTypes";
-import type { Suggestion, PendingSuggestion } from "../../../entities/suggestion";
+import type { PendingSuggestion, Suggestion } from "../../../entities/suggestion";
 import { formatStatus } from "../../../shared/lib/status";
 
 function invertCategoryIds(

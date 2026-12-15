@@ -11,7 +11,8 @@ export async function getUsers(
 
 export async function getUserLogin(userId: string): Promise<string | null> {
     const response = await apiRequest<UserRecord>(
-        `/api/users/${userId}/public`, true,
+        `/api/users/${userId}/public`,
+        true,
     );
     return response.data?.details?.login ?? null;
 }
@@ -19,7 +20,10 @@ export async function getUserLogin(userId: string): Promise<string | null> {
 export type PublicUser = Pick<UserRecord, "id" | "login" | "email">;
 
 export async function getPublicUser(userId: string): Promise<PublicUser> {
-    const response = await apiRequest<PublicUser>(`/api/users/${encodeURIComponent(userId)}/public`, true);
+    const response = await apiRequest<PublicUser>(
+        `/api/users/${encodeURIComponent(userId)}/public`,
+        true,
+    );
     if (!response.data?.details) throw new Error("User profile not found.");
     return response.data.details;
 }
@@ -32,8 +36,8 @@ export async function updateMyProfile(
         false,
         {
             method: "PATCH",
-            body: JSON.stringify(changes)
-        }
+            body: JSON.stringify(changes),
+        },
     );
     if (!response.data?.details) throw new Error("The backend did not return the updated profile.");
     return response.data.details;

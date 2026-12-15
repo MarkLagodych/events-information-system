@@ -13,7 +13,7 @@ export type NewUserDraft = {
     role: "USER" | "MODERATOR";
 };
 
-export type ProfileDraft = { login: string; email: string; };
+export type ProfileDraft = { login: string; email: string };
 
 export function NewUserDialog(
     { newUser, setNewUser, onSubmit, onClose }: {

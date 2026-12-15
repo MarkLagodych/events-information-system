@@ -5,7 +5,7 @@ import { apiRequest, authTokenKey, clearSavedToken } from "../../../shared/api/h
 export async function authenticate(
     mode: "login" | "register",
     credentials: Credentials,
-): Promise<{ token: string; user: AuthenticatedUser; }> {
+): Promise<{ token: string; user: AuthenticatedUser }> {
     const body = mode === "login"
         ? (credentials.email.includes("@")
             ? { email: credentials.email, password: credentials.password }
@@ -22,7 +22,8 @@ export async function authenticate(
     }
 
     const profileResponse = await apiRequest<AuthenticatedUser>(
-        "/api/users/me", false,
+        "/api/users/me",
+        false,
         {
             headers: { Authorization: `Bearer ${token}` },
         },

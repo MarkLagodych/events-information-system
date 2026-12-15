@@ -3,7 +3,7 @@ import { UserLink } from "../../../entities/user";
 import type { ServerPage } from "../../../shared/api/types";
 import { Button } from "../../../shared/ui/atoms/Button";
 import type { EventRecord, VenueRecord } from "../../../entities/catalog";
-import { cardClass, buttonSecondary } from "../../../shared/ui/styles";
+import { buttonSecondary, cardClass } from "../../../shared/ui/styles";
 import { formatEventDate } from "../../../entities/catalog";
 import { PaginationControls } from "../../../shared/ui/molecules/Pagination";
 import type { Suggestion } from "../../../entities/suggestion";
@@ -28,7 +28,8 @@ export function PendingEventsPanel(
                                 <UserLink
                                     id={event.owner}
                                     name={event.organizer}
-                                /> · {formatEventDate(event.start)}
+                                />{" "}
+                                · {formatEventDate(event.start)}
                             </p>
                             <dl className="mt-3 grid gap-1 text-sm">
                                 <dt className="font-bold">Event ID / Status</dt>
@@ -47,15 +48,17 @@ export function PendingEventsPanel(
                                 <dd>
                                     {event.ticketTypes.length
                                         ? event.ticketTypes
-                                            .map((ticket) => `${ticket.name} (${ticket.price}, #${ticket.id ?? "—"})`)
+                                            .map((ticket) =>
+                                                `${ticket.name} (${ticket.price}, #${
+                                                    ticket.id ?? "—"
+                                                })`
+                                            )
                                             .join(" · ")
                                         : "Free to register"}
                                 </dd>
                                 <dt className="font-bold">Advance payment</dt>
                                 <dd>
-                                    {event.advancePaymentRequired
-                                        ? "Required"
-                                        : "Not required"}
+                                    {event.advancePaymentRequired ? "Required" : "Not required"}
                                 </dd>
                                 <dt className="font-bold">Reviewed by</dt>
                                 <dd>
@@ -101,7 +104,8 @@ export function PendingEventsPanel(
 export function ApprovedVenuesPanel(
     {
         venuesPage,
-        onEdit, onDelete,
+        onEdit,
+        onDelete,
     }: {
         venuesPage: ServerPage<VenueRecord>;
         onEdit: (venue: VenueRecord) => void;
@@ -119,10 +123,18 @@ export function ApprovedVenuesPanel(
                         <p className="mt-1 text-sm text-slate-500">{venue.address}</p>
                         <p className="text-sm">{venue.description}</p>
                         <p className="text-sm">#{venue.id} · {venue.status}</p>
-                        {venue.proposedById
-                            && <p className="text-sm">Proposed by: <UserLink id={venue.proposedById} /></p>}
-                        {venue.reviewedById
-                            && <p className="text-sm">Reviewed by: <UserLink id={venue.reviewedById} /></p>}
+                        {venue.proposedById &&
+                            (
+                                <p className="text-sm">
+                                    Proposed by: <UserLink id={venue.proposedById} />
+                                </p>
+                            )}
+                        {venue.reviewedById &&
+                            (
+                                <p className="text-sm">
+                                    Reviewed by: <UserLink id={venue.reviewedById} />
+                                </p>
+                            )}
                         <button
                             onClick={() => onEdit(venue)}
                             className={`${buttonSecondary} mt-4`}
@@ -177,31 +189,37 @@ export function SuggestionRequestsPanel(
                             </p>
                         )}
                         <dl className="mt-2 text-sm">
-                            {suggestion.kind === "venue"
-                                && <>
-                                    <dt>Description</dt>
-                                    <dd>
-                                        {suggestion.description
-                                            || "—"}
-                                    </dd>
-                                </>}
+                            {suggestion.kind === "venue" &&
+                                (
+                                    <>
+                                        <dt>Description</dt>
+                                        <dd>
+                                            {suggestion.description ||
+                                                "—"}
+                                        </dd>
+                                    </>
+                                )}
                             <dt>Request ID / Status</dt>
-                                <dd>{suggestion.requestId} / {suggestion.status}</dd>
+                            <dd>{suggestion.requestId} / {suggestion.status}</dd>
                             <dt>Proposed by</dt>
-                                <dd><UserLink id={suggestion.proposedById} /></dd>
+                            <dd>
+                                <UserLink id={suggestion.proposedById} />
+                            </dd>
                             <dt>Reviewed by</dt>
-                                <dd>
+                            <dd>
                                 {suggestion.reviewedById
                                     ? <UserLink id={suggestion.reviewedById} />
                                     : "Not reviewed"}
                             </dd>
-                            {suggestion.rejectionReason
-                                && <>
-                                    <dt>Rejection reason</dt>
-                                    <dd>
-                                        {suggestion.rejectionReason}
-                                    </dd>
-                                </>}
+                            {suggestion.rejectionReason &&
+                                (
+                                    <>
+                                        <dt>Rejection reason</dt>
+                                        <dd>
+                                            {suggestion.rejectionReason}
+                                        </dd>
+                                    </>
+                                )}
                         </dl>
                         <div className="mt-4 flex gap-2">
                             <Button

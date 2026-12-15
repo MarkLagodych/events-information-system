@@ -1,12 +1,12 @@
-import type { PublicDataResponse, EventRecord } from "../../../entities/catalog";
-import { mapCatalogData, loadPublicData, toEventRecord } from "../../../entities/catalog";
-import { useState, useCallback, useEffect } from "react";
-import type { Suggestion, PendingSuggestion, SuggestionDraft } from "../../../entities/suggestion";
+import type { EventRecord, PublicDataResponse } from "../../../entities/catalog";
+import { loadPublicData, mapCatalogData, toEventRecord } from "../../../entities/catalog";
+import { useCallback, useEffect, useState } from "react";
+import type { PendingSuggestion, Suggestion, SuggestionDraft } from "../../../entities/suggestion";
 import {
-    loadModerationQueue,
-    getMySuggestionRequests,
+    createCategoryRequest,
     createVenueRequest,
-    createCategoryRequest
+    getMySuggestionRequests,
+    loadModerationQueue,
 } from "../api/moderationApi";
 import { mapModerationSuggestions, mapMySuggestions } from "../lib/suggestionMappers";
 import { getErrorMessage } from "../../../shared/lib/errors";
@@ -54,10 +54,10 @@ export function useModerationAndSuggestions({
                 ...toEventRecord(
                     event,
                     categoriesById,
-                    venuesById
+                    venuesById,
                 ),
                 reviewedById: event.reviewedById,
-                rejectionReason: event.rejectionReason
+                rejectionReason: event.rejectionReason,
             })),
         );
         setSuggestions(mapModerationSuggestions(queue, categoryNames));
@@ -121,7 +121,8 @@ export function useModerationAndSuggestions({
             if (isUser) {
                 void refreshMySuggestions().catch((error: unknown) => {
                     window.alert(
-                        `Request submitted, but your pending list could not be refreshed: ${getErrorMessage(error)
+                        `Request submitted, but your pending list could not be refreshed: ${
+                            getErrorMessage(error)
                         }`,
                     );
                 });

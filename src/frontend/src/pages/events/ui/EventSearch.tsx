@@ -9,7 +9,9 @@ export interface EventFilters {
     setCategory: (category: CategoryRecord | null) => void;
 }
 
-export function EventSearch({ categories, filters }: { categories: CategoryRecord[]; filters: EventFilters; }) {
+export function EventSearch(
+    { categories, filters }: { categories: CategoryRecord[]; filters: EventFilters },
+) {
     const { query, setQuery, setCategory } = filters;
     const categoriesById = new Map(categories.map((item) => [item.id, item]));
 

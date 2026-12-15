@@ -1,4 +1,4 @@
-export { deleteEvent, updateEvent, createEvent } from "./api/eventApi";
+export { createEvent, deleteEvent, updateEvent } from "./api/eventApi";
 export type { EventEditForm } from "./ui/EventEditDialog";
 export { EventEditDialog } from "./ui/EventEditDialog";
 

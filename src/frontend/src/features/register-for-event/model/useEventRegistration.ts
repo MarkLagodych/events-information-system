@@ -2,9 +2,12 @@ import type { RegistrationState } from "../../../entities/registration";
 import type { Dispatch, SetStateAction } from "react";
 import type { EventRecord } from "../../../entities/catalog";
 import { useState } from "react";
-import { cancelEventRegistration, registerForEvent as sendEventRegistration } from "../api/registrationApi";
+import {
+    cancelEventRegistration,
+    registerForEvent as sendEventRegistration,
+} from "../api/registrationApi";
 import { getErrorMessage } from "../../../shared/lib/errors";
-import { removeId, appendUniqueId } from "../../../shared/lib/ids";
+import { appendUniqueId, removeId } from "../../../shared/lib/ids";
 
 function getRegistrationBlockReason({
     event,
@@ -52,7 +55,7 @@ export function useEventRegistration({
         setRegisteredIds,
         setCalendarIds,
         setRegistrationIds,
-        setPendingPaymentIds
+        setPendingPaymentIds,
     } = registrations.actions;
     const [registrationEventId, setRegistrationEventId] = useState<string | null>(null);
     const [selectedTicketType, setSelectedTicketType] = useState("");
@@ -133,7 +136,8 @@ export function useEventRegistration({
         );
         void refreshEventAttendees([eventId]).catch((error: unknown) => {
             window.alert(
-                `Registration saved, but attendee count could not be refreshed: ${getErrorMessage(error)
+                `Registration saved, but attendee count could not be refreshed: ${
+                    getErrorMessage(error)
                 }`,
             );
         });
@@ -161,7 +165,9 @@ export function useEventRegistration({
             );
 
             if (registrationId == null) {
-                window.alert("Could not register for event: The backend did not return a registration ID.");
+                window.alert(
+                    "Could not register for event: The backend did not return a registration ID.",
+                );
                 return;
             }
 

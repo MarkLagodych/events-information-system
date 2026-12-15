@@ -16,14 +16,17 @@ export function UserLink({ id, name }: UserLinkProps) {
         staleTime: 60_000,
     });
     const fallback = name && name !== id &&
-        !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(name)
-        ? name : undefined;
+            !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(name)
+        ? name
+        : undefined;
     const login = query.data?.login ?? fallback ??
         (query.isFetching ? "Loading..." : "Unknown user");
 
-    return id ? (
-        <Link className="font-semibold text-emerald-700 hover:underline" to={userPath(id)}>
-            {login}
-        </Link>
-    ) : <span>{login}</span>;
+    return id
+        ? (
+            <Link className="font-semibold text-emerald-700 hover:underline" to={userPath(id)}>
+                {login}
+            </Link>
+        )
+        : <span>{login}</span>;
 }

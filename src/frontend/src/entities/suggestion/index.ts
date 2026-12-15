@@ -1,2 +1,2 @@
-export type { Suggestion, PendingSuggestion, SuggestionDraft } from "./model/types";
-export type { BackendEventRequest, BackendVenueRequest, BackendCategoryRequest } from "./api/types";
+export type { PendingSuggestion, Suggestion, SuggestionDraft } from "./model/types";
+export type { BackendCategoryRequest, BackendEventRequest, BackendVenueRequest } from "./api/types";

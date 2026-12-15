@@ -13,8 +13,14 @@ export interface PendingPaymentRecord {
     amount: number;
 }
 
-export async function getPendingPaymentsPage(params: PageParams): Promise<PageResult<PendingPaymentRecord>> {
-    return requestPage<PendingPaymentRecord>("/api/event-registrations/pending-payments", false, params);
+export async function getPendingPaymentsPage(
+    params: PageParams,
+): Promise<PageResult<PendingPaymentRecord>> {
+    return requestPage<PendingPaymentRecord>(
+        "/api/event-registrations/pending-payments",
+        false,
+        params,
+    );
 }
 
 export async function confirmEventRegistrationPayment(registrationId: number) {

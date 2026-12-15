@@ -1,5 +1,5 @@
 import type { Pagination } from "../../../shared/api/types";
-import type { EventRecord, CategoryRecord } from "../../../entities/catalog";
+import type { CategoryRecord, EventRecord } from "../../../entities/catalog";
 import { getRegistrationStatus } from "../../../entities/catalog";
 import { cardClass } from "../../../shared/ui/styles";
 import { PaginationControls } from "../../../shared/ui/molecules/Pagination";
@@ -32,7 +32,7 @@ export function EventsPage({
     error,
     filters,
     registration,
-    onOpen
+    onOpen,
 }: EventsPageProps) {
     return (
         <>
@@ -67,8 +67,8 @@ export function EventsPage({
                             {loading
                                 ? "Loading events..."
                                 : error
-                                    ? "Events could not be loaded."
-                                    : "No events are available yet."}
+                                ? "Events could not be loaded."
+                                : "No events are available yet."}
                         </p>
                         {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
                     </div>

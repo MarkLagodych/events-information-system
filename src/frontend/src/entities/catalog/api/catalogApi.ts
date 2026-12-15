@@ -1,8 +1,8 @@
 import { apiRequest } from "../../../shared/api/httpClient";
-import type { BackendCategory, BackendVenue, BackendEvent } from "./types";
-import { responseItems, fetchAllPages, requestPage } from "../../../shared/api/pagination";
+import type { BackendCategory, BackendEvent, BackendVenue } from "./types";
+import { fetchAllPages, requestPage, responseItems } from "../../../shared/api/pagination";
 import type { PageParams, PageResult } from "../../../shared/api/types";
-import type { VenueRecord, EventRecord } from "../model/types";
+import type { EventRecord, VenueRecord } from "../model/types";
 import { formatStatus } from "../../../shared/lib/status";
 import { toEventRecord } from "../lib/eventMapper";
 
@@ -43,9 +43,12 @@ export async function getEventsPage(
 export async function getEvent(
     eventId: string,
     categoriesById: Map<number, BackendCategory>,
-    venuesById: Map<number, BackendVenue>
+    venuesById: Map<number, BackendVenue>,
 ): Promise<EventRecord> {
-    const response = await apiRequest<BackendEvent>(`/api/events/${encodeURIComponent(eventId)}`, true);
+    const response = await apiRequest<BackendEvent>(
+        `/api/events/${encodeURIComponent(eventId)}`,
+        true,
+    );
     if (!response.data?.details) throw new Error("Event not found.");
     return toEventRecord(response.data.details, categoriesById, venuesById);
 }
