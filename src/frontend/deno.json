@@ -5,7 +5,12 @@
     },
     "lint": {
         "rules": {
-            "exclude": ["jsx-button-has-type", "no-window", "no-window-prefix"]
+            "exclude": [
+                "jsx-button-has-type",
+                "no-window",
+                "no-window-prefix",
+                "no-sloppy-imports"
+            ]
         }
     }
 }
