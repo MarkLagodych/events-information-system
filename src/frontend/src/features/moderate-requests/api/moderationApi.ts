@@ -1,45 +1,22 @@
 import { apiRequest } from "../../../shared/api/httpClient";
+import { fetchAllPages } from "../../../shared/api/pagination";
 import type { BackendEventRequest, BackendVenueRequest, BackendCategoryRequest } from "../../../entities/suggestion";
 
 export async function loadModerationQueue() {
     const [events, venues, categories] = await Promise.all([
-        apiRequest<BackendEventRequest[]>(
-            "/api/event-requests?mine=false&status=PENDING",
-        ),
-        apiRequest<BackendVenueRequest[]>(
-            "/api/venue-requests?mine=false&status=PENDING",
-        ),
-        apiRequest<BackendCategoryRequest[]>(
-            "/api/category-requests?mine=false&status=PENDING",
-        ),
+        fetchAllPages<BackendEventRequest>("/api/event-requests?mine=false&status=PENDING"),
+        fetchAllPages<BackendVenueRequest>("/api/venue-requests?mine=false&status=PENDING"),
+        apiRequest<BackendCategoryRequest[]>("/api/category-requests?mine=false&status=PENDING"),
     ]);
-
-    return {
-        events: events.data?.details ?? [],
-        venues: venues.data?.details ?? [],
-        categories: categories.data?.details ?? [],
-    };
+    return { events, venues, categories: categories.data?.details ?? [] };
 }
 
 export async function getMySuggestionRequests() {
     const [venues, categories] = await Promise.all([
-        apiRequest<BackendVenueRequest[]>("/api/venue-requests?mine=true"),
-        apiRequest<BackendCategoryRequest[]>(
-            "/api/category-requests?mine=true",
-        ),
+        fetchAllPages<BackendVenueRequest>("/api/venue-requests?mine=true"),
+        apiRequest<BackendCategoryRequest[]>("/api/category-requests?mine=true"),
     ]);
-
-    return {
-        venues: venues.data?.details ?? [],
-        categories: categories.data?.details ?? [],
-    };
-}
-
-export async function getMyEventRequests() {
-    const response = await apiRequest<BackendEventRequest[]>(
-        "/api/event-requests?mine=true",
-    );
-    return response.data?.details ?? [];
+    return { venues, categories: categories.data?.details ?? [] };
 }
 
 export async function approveEventRequest(id: string) {
@@ -110,3 +87,7 @@ export async function rejectCategoryRequest(
         body: JSON.stringify({ rejectionReason }),
     });
 }
+
+export async function deleteVenue(id: number) { await apiRequest(`/api/venues/${id}`, { method: "DELETE" }); }
+export async function deleteCategory(id: number) { await apiRequest(`/api/categories/${id}`, { method: "DELETE" }); }
+export async function updateCategory(id: number, changes: { name: string; parentId?: number; removeParent?: boolean; }) { await apiRequest(`/api/categories/${id}`, { method: "PATCH", body: JSON.stringify(changes) }); }

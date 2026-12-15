@@ -1,3 +1,4 @@
+import { UserLink } from "../../../entities/user";
 import type { EventReview } from "../../../entities/catalog";
 import { Button } from "../../../shared/ui/atoms/Button";
 import { buttonSecondary } from "../../../shared/ui/styles";
@@ -49,7 +50,7 @@ export function ReviewCard(
     return (
         <article className="rounded-xl bg-slate-50 p-4">
             <div className="flex items-center justify-between gap-3">
-                <strong>{review.author}</strong>
+                <UserLink id={review.authorId} name={review.author} />
                 {review.rating != null && (
                     <span className="text-sm font-bold text-amber-600">
                         ★ {review.rating}/5

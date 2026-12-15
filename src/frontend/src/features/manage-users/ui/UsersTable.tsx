@@ -1,3 +1,4 @@
+import { UserLink } from "../../../entities/user";
 import type { Pagination } from "../../../shared/api/types";
 import { Button } from "../../../shared/ui/atoms/Button";
 import type { UserRecord } from "../../../entities/user";
@@ -12,7 +13,7 @@ function User({ user, onEdit, onUpdateRole, onToggleActive }: {
 }) {
     return (
         <>
-            <td className="px-5 py-4 font-bold">{user.login}</td>
+            <td className="px-5 py-4 font-bold"><UserLink id={user.id} name={user.login} /></td>
             <td className="px-5 py-4 text-slate-500">{user.email}</td>
             <td className="px-5 py-4">
                 {user.role === "ADMIN"
@@ -39,8 +40,8 @@ function User({ user, onEdit, onUpdateRole, onToggleActive }: {
             <td className="px-5 py-4">
                 <span
                     className={`rounded-full px-2.5 py-1 text-xs font-bold ${user.active
-                            ? "bg-emerald-100 text-emerald-700"
-                            : "bg-rose-100 text-rose-700"
+                        ? "bg-emerald-100 text-emerald-700"
+                        : "bg-rose-100 text-rose-700"
                         }`}
                 >
                     {user.active ? "Active" : "Blocked"}

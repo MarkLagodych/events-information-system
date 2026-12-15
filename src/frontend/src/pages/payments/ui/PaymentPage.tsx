@@ -1,3 +1,4 @@
+import { UserLink } from "../../../entities/user";
 import type { EventRecord } from "../../../entities/catalog";
 import type { Pagination } from "../../../shared/api/types";
 import { Button } from "../../../shared/ui/atoms/Button";
@@ -11,9 +12,10 @@ type PaymentPageProps = {
     registrations: BackendEventRegistration[];
     loading: boolean;
     pagination: Pagination;
-    paidFeeIds: Set<number>;
     events: Pick<EventRecord, "id" | "title" | "start" | "ticketTypes">[];
     onConfirmPayment: (registrationId: number) => void;
+    canConfirm: (registration: BackendEventRegistration) => boolean;
+    busy: boolean;
 };
 
 function getPaymentDetails(
@@ -32,10 +34,12 @@ function getPaymentDetails(
 }
 
 function PendingPayment(
-    { registration, events, onConfirmPayment }: {
+    { registration, events, onConfirmPayment, canConfirm, busy }: {
         registration: BackendEventRegistration;
         events: PaymentPageProps["events"];
         onConfirmPayment: (registrationId: number) => void;
+        canConfirm: PaymentPageProps["canConfirm"];
+        busy: boolean;
     },
 ) {
     const details = getPaymentDetails(registration, events);
@@ -44,7 +48,7 @@ function PendingPayment(
         <>
             <td className="px-5 py-4">
                 <span className="font-bold">
-                    {registration.userLogin}
+                    <UserLink id={registration.userId} name={registration.userLogin} />
                 </span>
             </td>
             <td className="px-5 py-4">
@@ -73,6 +77,8 @@ function PendingPayment(
             <td className="px-5 py-4 text-right">
                 <Button
                     type="button"
+                    disabled={busy || !canConfirm(registration)}
+                    title={!canConfirm(registration) ? "The backend does not authorize you to confirm this payment." : undefined}
                     onClick={() => onConfirmPayment(registration.id)}
                     variant="primary"
                 >
@@ -88,25 +94,20 @@ export function PaymentPage({
     loading,
     pagination,
     events,
-    paidFeeIds,
-    onConfirmPayment,
+    onConfirmPayment, canConfirm, busy,
 }: PaymentPageProps) {
-    const pendingPayments = registrations.filter((registration) =>
-        registration.eventFeeId != null &&
-        registration.paymentConfirmedAt == null &&
-        paidFeeIds.has(registration.eventFeeId)
-    );
+
 
     return (
         <>
             <SectionHeading
-                eyebrow="Administrator"
+                eyebrow="Event Management"
                 title="Payments"
                 text="Review and confirm pending payments for paid event registrations."
                 action={null}
             />
             <section className={`${cardClass} overflow-hidden`}>
-                {pendingPayments.length > 0
+                {registrations.length > 0
                     ? (
                         <div className="overflow-x-auto">
                             <table className="w-full min-w-[760px] text-left text-sm">
@@ -123,12 +124,14 @@ export function PaymentPage({
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-200">
-                                    {pendingPayments.map((registration) => (
+                                    {registrations.map((registration) => (
                                         <tr key={registration.id}>
                                             <PendingPayment
                                                 registration={registration}
                                                 events={events}
                                                 onConfirmPayment={onConfirmPayment}
+                                                canConfirm={canConfirm}
+                                                busy={busy}
                                             />
                                         </tr>
                                     ))}

@@ -1,3 +1,5 @@
+import { useLocalPage } from "../../../shared/api/useLocalPage";
+import { PaginationControls } from "../../../shared/ui/molecules/Pagination";
 import type { PendingSuggestion } from "../../../entities/suggestion";
 import { cardClass } from "../../../shared/ui/styles";
 
@@ -6,6 +8,7 @@ export function PendingRequests({ requests, loading, error }: {
     loading: boolean;
     error: string;
 }) {
+    const page = useLocalPage(requests, 10);
     return (
         <section className={`${cardClass} p-6`}>
             <h2 className="text-xl font-black">
@@ -16,14 +19,14 @@ export function PendingRequests({ requests, loading, error }: {
             </p>
             {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
             <div className="mt-4 space-y-3">
-                {requests.map((request) => (
+                {page.items.map((request) => (
                     <article
                         key={request.id}
                         className={`rounded-xl border p-4 ${request.status === "Approved"
-                                ? "border-emerald-300 bg-emerald-50"
-                                : request.status === "Rejected"
-                                    ? "border-rose-300 bg-rose-50"
-                                    : "border-amber-300 bg-amber-50"
+                            ? "border-emerald-300 bg-emerald-50"
+                            : request.status === "Rejected"
+                                ? "border-rose-300 bg-rose-50"
+                                : "border-amber-300 bg-amber-50"
                             }`}
                     >
                         <div className="flex items-center justify-between gap-3">
@@ -39,10 +42,10 @@ export function PendingRequests({ requests, loading, error }: {
                             </div>
                             <span
                                 className={`rounded-full px-2.5 py-1 text-xs font-bold ${request.status === "Approved"
-                                        ? "bg-emerald-100 text-emerald-700"
-                                        : request.status === "Rejected"
-                                            ? "bg-rose-100 text-rose-700"
-                                            : "bg-amber-100 text-amber-700"
+                                    ? "bg-emerald-100 text-emerald-700"
+                                    : request.status === "Rejected"
+                                        ? "bg-rose-100 text-rose-700"
+                                        : "bg-amber-100 text-amber-700"
                                     }`}
                             >
                                 {request.status}
@@ -77,6 +80,7 @@ export function PendingRequests({ requests, loading, error }: {
                     </p>
                 )}
             </div>
+            <PaginationControls pagination={page} />
         </section>
     );
 }

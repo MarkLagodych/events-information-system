@@ -67,6 +67,7 @@ export function useEventFeedback({ selectedEventId, user, registeredIds, events,
         commentsFetcher,
         5,
         Boolean(selectedEventId),
+        `${selectedEventId ?? ""}:${user?.id ?? ""}`,
     );
 
     const reviewsFetcher = useCallback(
@@ -97,6 +98,7 @@ export function useEventFeedback({ selectedEventId, user, registeredIds, events,
         reviewsFetcher,
         5,
         Boolean(selectedEventId),
+        `${selectedEventId ?? ""}:${user?.id ?? ""}`,
     );
 
     useEffect(() => {

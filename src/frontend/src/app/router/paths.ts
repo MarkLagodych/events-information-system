@@ -1,18 +1,5 @@
-export const routePaths = {
-    home: "/",
-    events: "/spa/events",
-    eventDetail: "/spa/events/:eventId",
-    login: "/spa/login",
-    register: "/spa/register",
-    calendar: "/spa/calendar",
-    suggest: "/spa/suggest",
-    myEvents: "/spa/my-events",
-    create: "/spa/create",
-    moderation: "/spa/moderation",
-    payments: "/spa/payments",
-    users: "/spa/users",
-    fallback: "*",
-} as const;
+import { routes as routePaths } from "../../shared/lib/routes";
+export { routePaths };
 
 export function getPagePath(page: string) {
     return `/spa/${page}`;

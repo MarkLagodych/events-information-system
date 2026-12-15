@@ -3,11 +3,10 @@ import { getUsers } from "../../../entities/user";
 import { useEffect } from "react";
 
 export function useAdminUsers(
-    isAdmin: boolean,
-    page: string,
+    userId: string,
     flash: (message: string) => void,
 ) {
-    const usersPage = useServerPage(getUsers, 10, isAdmin && page === "users");
+    const usersPage = useServerPage(getUsers, 10, true, userId);
 
     useEffect(() => {
         if (usersPage.error) {

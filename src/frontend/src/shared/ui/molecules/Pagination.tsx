@@ -1,9 +1,8 @@
 import type { Pagination } from "../../api/types";
 import { buttonSecondary } from "../styles";
 
-export function PaginationControls({ pagination }: { pagination: Pagination }) {
+export function PaginationControls({ pagination }: { pagination: Pagination; }) {
     const { page: currentPage, totalPages, totalItems, setPage: onPageChange } = pagination;
-    if (totalPages <= 1) return null;
 
     const buttonClass = `${buttonSecondary} disabled:cursor-not-allowed disabled:opacity-50`;
 

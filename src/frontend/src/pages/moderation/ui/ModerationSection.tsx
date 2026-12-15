@@ -1,6 +1,6 @@
 import type { Suggestion } from "../../../entities/suggestion";
-import { approveVenueRequest, rejectVenueRequest, approveCategoryRequest, rejectCategoryRequest, approveEventRequest, rejectEventRequest, updateVenue } from "../../../features/moderate-requests";
-import type { EventRecord, VenueRecord } from "../../../entities/catalog";
+import { approveVenueRequest, rejectVenueRequest, approveCategoryRequest, rejectCategoryRequest, approveEventRequest, rejectEventRequest, updateVenue, deleteVenue, ApprovedCategoriesPanel } from "../../../features/moderate-requests";
+import type { EventRecord, VenueRecord, CategoryRecord } from "../../../entities/catalog";
 import { useServerPage } from "../../../shared/api/useServerPage";
 import { getVenuesPage } from "../../../entities/catalog";
 import { useEffect } from "react";
@@ -45,6 +45,7 @@ async function submitSuggestionDecision(
 
 interface ModerationSectionProps {
     pendingEvents: EventRecord[];
+    categories: CategoryRecord[];
     suggestions: Suggestion[];
     onRefreshModerationData: () => Promise<void>;
     onFlash: (message: string) => void;
@@ -52,6 +53,7 @@ interface ModerationSectionProps {
 
 export function ModerationSection({
     pendingEvents,
+    categories,
     suggestions,
     onRefreshModerationData,
     onFlash,
@@ -99,6 +101,7 @@ export function ModerationSection({
         try {
             await submitSuggestionDecision(suggestion, approved, rejectionReason);
             await onRefreshModerationData();
+            venuesPage.reload();
             onFlash(approved ? "Request approved." : "Request rejected.");
         } catch (error) {
             onFlash(formatActionError("Could not update request", error));
@@ -119,7 +122,12 @@ export function ModerationSection({
         }
     }
 
-    return (
+    async function removeVenue(venue: VenueRecord) {
+        if (!window.confirm(`Delete venue "${venue.name}"?`)) return;
+        try { await deleteVenue(venue.id); venuesPage.reload(); await onRefreshModerationData(); onFlash("Venue deleted."); }
+        catch (error) { onFlash(formatActionError("Could not delete venue", error)); }
+    }
+    return (<>
         <ModerationPage
             events={pendingEvents}
             venuesPage={venuesPage}
@@ -128,6 +136,8 @@ export function ModerationSection({
             onApproveEvent={(id) => void decideEventRequest(id, true)}
             onRejectEvent={(id) => void decideEventRequest(id, false)}
             onUpdateVenue={saveVenue}
+            onDeleteVenue={removeVenue}
         />
-    );
+        <ApprovedCategoriesPanel categories={categories} refresh={onRefreshModerationData} />
+    </>);
 }

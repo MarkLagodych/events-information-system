@@ -13,7 +13,7 @@ function ReviewList({ page, emptyMessage, viewer, actions }: {
     viewer: FeedbackViewer;
     actions: FeedbackActions;
 }) {
-    const { items: reviews, loading } = page;
+    const { items: reviews, loading, error } = page;
     return (
         <div className="mt-4 space-y-3">
             {reviews.map((review) => (
@@ -24,7 +24,8 @@ function ReviewList({ page, emptyMessage, viewer, actions }: {
                     actions={actions}
                 />
             ))}
-            {reviews.length === 0 && (
+            {error && <p role="alert" className="text-red-700">{error}</p>}
+            {!error && reviews.length === 0 && (
                 <p className="mt-3 text-sm text-slate-500">
                     {loading ? "Loading..." : emptyMessage}
                 </p>

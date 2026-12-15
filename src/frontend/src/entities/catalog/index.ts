@@ -1,7 +1,7 @@
 export type { CategoryRecord, EventRecord, VenueRecord, EventReview, TicketType, EventFeedbackPage, EventCreateData } from "./model/types";
 export type { EventFeedbackResponse, PublicDataResponse } from "./api/responseTypes";
 export { categoryAndDescendantIds, categoryPath } from "./lib/category";
-export { loadPublicData, getEventsPage, getVenuesPage } from "./api/catalogApi";
+export { loadPublicData, getEventsPage, getVenuesPage, getEvent } from "./api/catalogApi";
 export type { BackendCategory, BackendVenue } from "./api/types";
 export { mapCatalogData } from "./lib/catalogMappers";
 export { getEventCommentsPage, getEventReviewsPage } from "./api/feedbackApi";

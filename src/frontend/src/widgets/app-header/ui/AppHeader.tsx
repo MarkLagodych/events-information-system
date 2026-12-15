@@ -27,7 +27,8 @@ function getMenuItems({ isRegistered, canModerate, isAdmin }: HeaderSession) {
     const create = { page: "create", label: "Create Event" };
     const management = [
         ...(canModerate ? [{ page: "moderation", label: "Moderation" }] : []),
-        ...(isAdmin ? [{ page: "users", label: "Users" }, { page: "payments", label: "Payments" }] : []),
+        ...(isAdmin ? [{ page: "users", label: "Users" }] : []),
+        ...(isRegistered ? [{ page: "payments", label: "Payments" }] : []),
     ];
 
     return {
@@ -36,7 +37,7 @@ function getMenuItems({ isRegistered, canModerate, isAdmin }: HeaderSession) {
     };
 }
 
-export function AppHeader({ session, navigation }: { session: HeaderSession; navigation: HeaderNavigation }) {
+export function AppHeader({ session, navigation }: { session: HeaderSession; navigation: HeaderNavigation; }) {
     const { user, role, signOut } = session;
     const { page, mobileMenu, navigate, toggleMobileMenu } = navigation;
     const menu = getMenuItems(session);
@@ -65,9 +66,7 @@ export function AppHeader({ session, navigation }: { session: HeaderSession; nav
                     {user
                         ? (
                             <>
-                                <span className="text-sm font-semibold text-slate-600">
-                                    {user.login} · {role}
-                                </span>
+                                <button type="button" onClick={() => navigate("profile")} className="text-sm font-semibold text-emerald-700 hover:underline">{user.login} · {role}</button>
                                 <Button
                                     onClick={signOut}
                                     variant="secondary"
@@ -113,9 +112,7 @@ export function AppHeader({ session, navigation }: { session: HeaderSession; nav
                         {user
                             ? (
                                 <div className="flex items-center justify-between gap-3">
-                                    <span className="text-sm font-semibold text-slate-600">
-                                        {user.login} · {role}
-                                    </span>
+                                    <button type="button" onClick={() => navigate("profile")} className="text-sm font-semibold text-emerald-700 hover:underline">{user.login} · {role}</button>
                                     <Button
                                         onClick={signOut}
                                         variant="secondary"

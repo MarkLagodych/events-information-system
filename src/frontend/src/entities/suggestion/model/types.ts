@@ -11,6 +11,10 @@ export type Suggestion = SuggestionDraft & {
     id: string;
     requestId: number;
     requestType: "category" | "venue";
+    proposedById?: string;
+    reviewedById?: string | null;
+    status?: string;
+    rejectionReason?: string | null;
 };
 
 export type PendingSuggestion = {

@@ -24,8 +24,8 @@ export function OwnedEventCard(
             </div>
             <span
                 className={`rounded-full px-2.5 py-1 text-xs font-bold ${event.status === "Approved"
-                        ? "bg-emerald-100 text-emerald-700"
-                        : "bg-amber-100 text-amber-700"
+                    ? "bg-emerald-100 text-emerald-700"
+                    : "bg-amber-100 text-amber-700"
                     }`}
             >
                 {event.status}

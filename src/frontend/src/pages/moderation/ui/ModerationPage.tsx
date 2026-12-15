@@ -14,6 +14,7 @@ type ModerationPageProps = {
     onReviewSuggestion: (suggestion: Suggestion, approved: boolean) => void;
     onApproveEvent: (id: string) => void;
     onRejectEvent: (id: string) => void;
+    onDeleteVenue: (venue: VenueRecord) => void;
     onUpdateVenue: (
         venue: VenueRecord,
         changes: Pick<VenueRecord, "name" | "address" | "description">,
@@ -28,6 +29,7 @@ export function ModerationPage({
     onApproveEvent,
     onRejectEvent,
     onUpdateVenue,
+    onDeleteVenue,
 }: ModerationPageProps) {
     const [editingVenue, setEditingVenue] = useState<VenueRecord | null>(null);
     const [venueDraft, setVenueDraft] = useState<VenueDraft>({
@@ -75,6 +77,7 @@ export function ModerationPage({
                 <ApprovedVenuesPanel
                     venuesPage={venuesPage}
                     onEdit={editVenue}
+                    onDelete={onDeleteVenue}
                 />
                 <SuggestionRequestsPanel
                     suggestions={suggestions}

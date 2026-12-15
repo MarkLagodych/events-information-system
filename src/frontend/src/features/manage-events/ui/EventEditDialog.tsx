@@ -10,7 +10,7 @@ import { categoryPath } from "../../../entities/catalog";
 
 export type EventEditForm = Pick<EventRecord,
     "title" | "categoryId" | "start" | "end" | "venueId" | "advancePaymentRequired" | "ticketTypes" | "description"
-> & { capacity: number | string };
+> & { capacity: number | string; };
 
 export function EventEditDialog(
     { form, setForm, categories, venues, onSubmit, onClose, onUpdateTicket }: {

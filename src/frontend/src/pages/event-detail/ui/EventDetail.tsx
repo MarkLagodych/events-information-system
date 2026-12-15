@@ -1,3 +1,4 @@
+import { RegisteredUsers } from "./RegisteredUsers";
 import { getRegistrationStatus } from "../../../entities/catalog";
 import type { EventRecord } from "../../../entities/catalog";
 import { buttonPrimary, cardClass } from "../../../shared/ui/styles";
@@ -40,6 +41,7 @@ export function EventDetail({ event, feedback, viewer, registration, onBack, cur
                 <EventSummary event={event} />
                 <aside className="space-y-5">
                     <EventCapacity event={event} />
+                    {viewer.currentUserId && (viewer.canModerate || viewer.currentUserId === event.owner) && <RegisteredUsers eventId={event.id} viewerId={viewer.currentUserId} attendeeCount={event.attendees} />}
                     <div className={`${cardClass} space-y-3 p-6`}>
                         <button
                             onClick={onRegister}

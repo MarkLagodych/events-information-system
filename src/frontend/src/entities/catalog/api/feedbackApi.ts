@@ -1,15 +1,15 @@
 import { apiRequest } from "../../../shared/api/httpClient";
 import type { PageParams, PageResult } from "../../../shared/api/types";
-import { withPagination, toPageResult } from "../../../shared/api/pagination";
+import { withPagination, toPageResult, fetchAllPages } from "../../../shared/api/pagination";
 
 export async function getEventFeedback(eventId: string) {
     const [comments, reviews] = await Promise.all([
-        apiRequest<BackendComment[]>(`/api/events/${eventId}/comments`),
-        apiRequest<BackendReview[]>(`/api/events/${eventId}/reviews`),
+        fetchAllPages<BackendComment>(`/api/events/${eventId}/comments`),
+        fetchAllPages<BackendReview>(`/api/events/${eventId}/reviews`),
     ]);
     return {
-        comments: comments.data?.details ?? [],
-        reviews: reviews.data?.details ?? [],
+        comments,
+        reviews,
     };
 }
 

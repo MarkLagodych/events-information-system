@@ -1,7 +1,7 @@
 import type { EventRecord } from "../../../entities/catalog";
 import { cardClass } from "../../../shared/ui/styles";
 
-export function EventCapacity({ event }: { event: EventRecord }) {
+export function EventCapacity({ event }: { event: EventRecord; }) {
     const fillPercents = event.capacity !== null && event.capacity > 0
         ? Math.min(100, Math.floor(event.attendees / event.capacity * 100))
         : 0;

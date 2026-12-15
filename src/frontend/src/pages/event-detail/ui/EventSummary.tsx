@@ -1,9 +1,11 @@
+import type { ReactNode } from "react";
+import { UserLink } from "../../../entities/user";
 import { formatEventDate } from "../../../entities/catalog";
 import type { EventRecord } from "../../../entities/catalog";
 import { cardClass } from "../../../shared/ui/styles";
 
 function Info(
-    { title, value }: { title: string; value: string | number; },
+    { title, value }: { title: string; value: ReactNode; },
 ) {
     return (
         <div className="rounded-2xl bg-slate-50 p-4">
@@ -15,7 +17,7 @@ function Info(
     );
 }
 
-export function EventSummary({ event }: { event: EventRecord }) {
+export function EventSummary({ event }: { event: EventRecord; }) {
     return (
         <section className={`${cardClass} overflow-hidden`}>
             <div className="p-6 sm:p-8">
@@ -45,7 +47,7 @@ export function EventSummary({ event }: { event: EventRecord }) {
                     />
                     <Info title="Venue" value={event.venue} />
                     <Info title="Address" value={event.address} />
-                    <Info title="Organizer" value={event.organizer} />
+                    <Info title="Organizer" value={<UserLink id={event.owner} name={event.organizer} />} />
                     <Info title="Price" value={event.price} />
                 </div>
             </div>

@@ -2,52 +2,32 @@ import type { PageParams, PageResult } from "./types";
 import { useState, useEffect, useCallback } from "react";
 import { getErrorMessage } from "../lib/errors";
 
-export function useServerPage<T>(
-    fetcher: (params: PageParams) => Promise<PageResult<T>>,
-    pageSize = 10,
-    enabled = true,
-) {
-    const [page, setPage] = useState(1);
-    const [data, setData] = useState<PageResult<T>>({
-        items: [],
-        page: 1,
-        totalPages: 1,
-        totalItems: 0,
-    });
-    const [error, setError] = useState("");
+export function useServerPage<T>(fetcher: (params: PageParams) => Promise<PageResult<T>>, pageSize = 10, enabled = true, scope = "") {
+    const [position, setPosition] = useState({ scope, page: 1 });
+    const page = position.scope === scope ? position.page : 1;
     const [reloadTick, setReloadTick] = useState(0);
-    const [settledKey, setSettledKey] = useState("");
-    const requestKey = `${page}:${pageSize}:${reloadTick}`;
-    const loading = enabled && settledKey !== requestKey;
-
+    const [result, setResult] = useState<{ key: string; scope: string; data?: PageResult<T>; error: string; }>();
+    const key = JSON.stringify([scope, page, pageSize, reloadTick]);
+    const setPage = useCallback((next: number) => setPosition({ scope, page: Math.max(1, next) }), [scope]);
+    const reload = useCallback(() => setReloadTick(n => n + 1), []);
     useEffect(() => {
         if (!enabled) return;
         let active = true;
-        fetcher({ page, pageSize })
-            .then((result) => {
-                if (!active) return;
-                setData(result);
-                setError("");
-                if (result.page !== page) setPage(result.page);
-            })
-            .catch((err: unknown) => {
-                if (active) setError(getErrorMessage(err));
-            })
-            .finally(() => {
-                if (active) setSettledKey(`${page}:${pageSize}:${reloadTick}`);
-            });
-
-        return () => {
-            active = false;
-        };
-    }, [enabled, fetcher, page, pageSize, reloadTick]);
-
+        fetcher({ page, pageSize }).then(data => {
+            if (!active) return;
+            if (page > data.totalPages) { setPage(data.totalPages); return; }
+            setResult({ key, scope, data, error: "" });
+        }).catch((error: unknown) => {
+            if (active) setResult({ key, scope, error: getErrorMessage(error) });
+        });
+        return () => { active = false; };
+    }, [enabled, fetcher, page, pageSize, key, scope, setPage]);
+    const current = enabled && result?.key === key ? result : undefined;
+    const previous = enabled && result?.scope === scope ? result.data : undefined;
     return {
-        ...data,
-        page,
-        setPage,
-        loading,
-        error,
-        reload: useCallback(() => setReloadTick((n) => n + 1), []),
+        items: current?.data?.items ?? [], page,
+        totalPages: current?.data?.totalPages ?? previous?.totalPages ?? 1,
+        totalItems: current?.data?.totalItems ?? previous?.totalItems ?? 0,
+        loading: enabled && !current, error: current?.error ?? "", setPage, reload,
     };
 }

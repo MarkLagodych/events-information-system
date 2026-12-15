@@ -1,12 +1,13 @@
 import type { PublicDataResponse, EventRecord } from "../../../entities/catalog";
-import { mapCatalogData, loadPublicData, toEventRecord, indexCatalogLookups } from "../../../entities/catalog";
+import { mapCatalogData, loadPublicData, toEventRecord } from "../../../entities/catalog";
 import { useState, useCallback, useEffect } from "react";
 import type { Suggestion, PendingSuggestion, SuggestionDraft } from "../../../entities/suggestion";
-import { loadModerationQueue, getMySuggestionRequests, getMyEventRequests, createVenueRequest, createCategoryRequest } from "../api/moderationApi";
+import { loadModerationQueue, getMySuggestionRequests, createVenueRequest, createCategoryRequest } from "../api/moderationApi";
 import { mapModerationSuggestions, mapMySuggestions } from "../lib/suggestionMappers";
 import { getErrorMessage } from "../../../shared/lib/errors";
 
 interface UseModerationAndSuggestionsParams {
+    userId: string | undefined;
     canModerate: boolean;
     isRegistered: boolean;
     isUser: boolean;
@@ -20,6 +21,7 @@ interface UseModerationAndSuggestionsParams {
 }
 
 export function useModerationAndSuggestions({
+    userId,
     canModerate,
     isRegistered,
     isUser,
@@ -33,7 +35,7 @@ export function useModerationAndSuggestions({
     const [mySuggestions, setMySuggestions] = useState<PendingSuggestion[]>([]);
     const [mySuggestionsLoading, setMySuggestionsLoading] = useState(false);
     const [mySuggestionsError, setMySuggestionsError] = useState("");
-    const [myEventRequests, setMyEventRequests] = useState<EventRecord[]>([]);
+    const [suggestionOwner, setSuggestionOwner] = useState<string>();
 
     const refreshModerationData = useCallback(async () => {
         const [queue, publicData] = await Promise.all([
@@ -45,7 +47,7 @@ export function useModerationAndSuggestions({
             true,
         );
         setPendingEvents(
-            queue.events.map((event) => toEventRecord(event, categoriesById, venuesById)),
+            queue.events.map((event) => ({ ...toEventRecord(event, categoriesById, venuesById), reviewedById: event.reviewedById, rejectionReason: event.rejectionReason })),
         );
         setSuggestions(mapModerationSuggestions(queue, categoryNames));
     }, [applyPublicCatalog]);
@@ -56,6 +58,7 @@ export function useModerationAndSuggestions({
         try {
             const requests = await getMySuggestionRequests();
             setMySuggestions(mapMySuggestions(requests, categoryIds));
+            setSuggestionOwner(userId);
         } catch (error) {
             const message = getErrorMessage(error);
             setMySuggestionsError(message);
@@ -63,21 +66,7 @@ export function useModerationAndSuggestions({
         } finally {
             setMySuggestionsLoading(false);
         }
-    }, [categoryIds]);
-
-    const refreshMyEventRequests = useCallback(async () => {
-        const [requests, publicData] = await Promise.all([
-            getMyEventRequests(),
-            loadPublicData(),
-        ]);
-        const { categoriesById, venuesById } = indexCatalogLookups(publicData);
-        setMyEventRequests(
-            requests.map((request) => ({
-                ...toEventRecord(request, categoriesById, venuesById),
-                rejectionReason: request.rejectionReason,
-            })),
-        );
-    }, []);
+    }, [categoryIds, userId]);
 
     useEffect(() => {
         if (canModerate && page === "moderation") {
@@ -98,16 +87,6 @@ export function useModerationAndSuggestions({
             });
         }
     }, [page, isRegistered, refreshMySuggestions, flash]);
-
-    useEffect(() => {
-        if (isRegistered && page === "my-events") {
-            refreshMyEventRequests().catch((error: unknown) => {
-                flash(
-                    `Could not load your event requests: ${getErrorMessage(error)}`,
-                );
-            });
-        }
-    }, [page, isRegistered, refreshMyEventRequests, flash]);
 
     async function sendSuggestionRequest(suggestion: SuggestionDraft) {
         if (suggestion.kind === "venue") {
@@ -144,12 +123,10 @@ export function useModerationAndSuggestions({
     return {
         pendingEvents,
         suggestions,
-        mySuggestions,
+        mySuggestions: suggestionOwner === userId ? mySuggestions : [],
         mySuggestionsLoading,
         mySuggestionsError,
-        myEventRequests,
         refreshModerationData,
-        refreshMyEventRequests,
         submitSuggestion,
     };
 }

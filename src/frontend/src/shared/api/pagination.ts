@@ -1,39 +1,33 @@
 import type { PageParams, ApiResponse, PageResult } from "./types";
+import { apiRequest } from "./httpClient";
 
-export function withPagination(
-    path: string,
-    params: PageParams,
-): string {
-    const searchParams = new URLSearchParams({
-        page: String(Math.max(0, params.page - 1)),
-        size: String(params.pageSize),
-    });
-    return `${path}?${searchParams.toString()}`;
+type PageEnvelope<T> = { content: T[]; number: number; totalPages: number; totalElements: number; };
+
+export function withPagination(path: string, params: PageParams): string {
+    const query = new URLSearchParams({ page: String(Math.max(0, params.page - 1)), size: String(params.pageSize) });
+    return `${path}${path.includes("?") ? "&" : "?"}${query}`;
 }
 
-export function toPageResult<TRaw, TItem>(
-    raw: ApiResponse<{
-        content?: TRaw[];
-        number?: number;
-        totalPages?: number;
-        totalElements?: number;
-    }>,
-    mapItem: (item: TRaw) => TItem,
-): PageResult<TItem> {
+export function toPageResult<TRaw, TItem>(raw: ApiResponse<Partial<PageEnvelope<TRaw>>>, mapItem: (item: TRaw) => TItem): PageResult<TItem> {
     const details = raw.data?.details;
-    return {
-        items: (details?.content ?? []).map(mapItem),
-        page: (details?.number ?? 0) + 1,
-        totalPages: Math.max(1, details?.totalPages ?? 0),
-        totalItems: details?.totalElements ?? 0,
-    };
+    if (!details || !Array.isArray(details.content) || typeof details.number !== "number" || typeof details.totalPages !== "number" || typeof details.totalElements !== "number") {
+        throw new Error("Invalid paginated response.");
+    }
+    return { items: details.content.map(mapItem), page: details.number + 1, totalPages: Math.max(1, details.totalPages), totalItems: details.totalElements };
 }
 
-export function responseItems<T>(
-    response: ApiResponse<T[] | { content?: T[]; }>,
-): T[] {
+export async function fetchAllPages<T>(path: string, options?: RequestInit): Promise<T[]> {
+    const fetchPage = async (page: number) => toPageResult(await apiRequest<PageEnvelope<T>>(withPagination(path, { page, pageSize: 100 }), options), item => item);
+    const first = await fetchPage(1);
+    const items = [...first.items];
+    for (let page = 2; page <= first.totalPages; page++) {
+        const result = await fetchPage(page);
+        items.push(...result.items);
+    }
+    return items;
+}
+
+export function responseItems<T>(response: ApiResponse<T[] | { content?: T[]; }>): T[] {
     const details = response.data?.details;
-    if (!details) return [];
-    if (Array.isArray(details)) return details;
-    return details.content ?? [];
+    return Array.isArray(details) ? details : details?.content ?? [];
 }

@@ -1,3 +1,6 @@
+import type { PageParams } from "../../../shared/api/types";
+import type { BackendEventRequest } from "../../../entities/suggestion";
+import { toPageResult, withPagination } from "../../../shared/api/pagination";
 import type { EventCreateData } from "../../../entities/catalog";
 import { apiRequest } from "../../../shared/api/httpClient";
 
@@ -54,4 +57,9 @@ export async function updateEvent(
 
 export async function deleteEvent(id: string) {
     await apiRequest(`/api/events/${id}`, { method: "DELETE" });
+}
+
+export async function getMyEventRequestsPage(params: PageParams) {
+    const response = await apiRequest<{ content: BackendEventRequest[]; number: number; totalPages: number; totalElements: number; }>(withPagination("/api/event-requests?mine=true", params));
+    return toPageResult(response, request => request);
 }

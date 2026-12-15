@@ -1,6 +1,6 @@
-import type { VenueRecord, CategoryRecord, EventRecord, EventCreateData } from "../../../entities/catalog";
+import type { VenueRecord, CategoryRecord, EventCreateData } from "../../../entities/catalog";
 import type { SuggestionDraft } from "../../../entities/suggestion";
-import { createEvent as createEventRequest, reloadPublicEvents } from "../../../features/manage-events";
+import { createEvent as createEventRequest } from "../../../features/manage-events";
 import { formatActionError } from "../../../shared/lib/errors";
 import { CreateEventPage } from "./CreateEventPage";
 
@@ -8,7 +8,7 @@ interface CreateEventSectionProps {
     venues: VenueRecord[];
     categories: CategoryRecord[];
     onSuggest: (suggestion: SuggestionDraft) => Promise<void>;
-    onEventsUpdated: (events: EventRecord[]) => void;
+    refreshCatalog: () => Promise<void>;
     onNavigate: (nextPage: string) => void;
     onFlash: (message: string) => void;
 }
@@ -17,7 +17,7 @@ export function CreateEventSection({
     venues,
     categories,
     onSuggest,
-    onEventsUpdated,
+    refreshCatalog,
     onNavigate,
     onFlash,
 }: CreateEventSectionProps) {
@@ -31,7 +31,7 @@ export function CreateEventSection({
         }
         try {
             await createEventRequest(data, categoryId, venueId);
-            await reloadPublicEvents(onEventsUpdated);
+            await refreshCatalog();
             onFlash("Event created and submitted for approval.");
             onNavigate("events");
         } catch (error) {

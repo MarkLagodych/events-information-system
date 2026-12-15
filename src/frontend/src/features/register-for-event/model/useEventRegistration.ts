@@ -19,7 +19,7 @@ function getRegistrationBlockReason({
 }): string | null {
     if (!isRegistered) return "Sign in to register for an event.";
     if (pendingPaymentIds.includes(event.id)) {
-        return "Payment pending. You can register after the administrator confirms it.";
+        return "Payment pending. You can register after the payment is confirmed.";
     }
     if (new Date(event.start).getTime() <= currentTime) {
         return "Registration is closed for this event.";
@@ -117,6 +117,7 @@ export function useEventRegistration({
     ) {
         if (requiresPayment) {
             setPendingPaymentIds((prev) => appendUniqueId(prev, eventId));
+            void refreshEventAttendees([eventId]);
             return;
         }
 
@@ -155,11 +156,12 @@ export function useEventRegistration({
                 registrationEvent.id,
                 selectedTicket?.id ?? null,
             );
+
             if (registrationId == null) {
-                throw new Error(
-                    "The backend did not return a registration ID.",
-                );
+                flash("Could not register for event: The backend did not return a registration ID.");
+                return;
             }
+
             setRegistrationIds((prev) => ({
                 ...prev,
                 [registrationEvent.id]: registrationId,
@@ -175,7 +177,7 @@ export function useEventRegistration({
         setRegistrationEventId(null);
         flash(
             paymentRequired
-                ? "Payment pending. The event will be added after administrator approval."
+                ? "Payment pending. The event will be added after payment confirmation."
                 : "Registration confirmed. The event was added to your calendar.",
         );
     }

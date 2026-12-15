@@ -62,7 +62,7 @@ export function useAuthSession(
             getMyRegistrations(token),
             loadPublicData(),
         ]);
-        restore(partitionUserRegistrations(registrations, publicData.events));
+        if (getSavedToken() === token) restore(partitionUserRegistrations(registrations, publicData.events));
     }, [restore]);
 
     useEffect(() => {
@@ -104,6 +104,16 @@ export function useAuthSession(
             mounted = false;
         };
     }, [flash, loadMyRegistrations, clearAuthState]);
+
+    useEffect(() => {
+        if (!user || !registrations.state.pendingPaymentIds.length) return;
+        function refreshRegistrations() {
+            const token = getSavedToken();
+            if (token) void loadMyRegistrations(token).catch(() => undefined);
+        }
+        window.addEventListener("focus", refreshRegistrations);
+        return () => window.removeEventListener("focus", refreshRegistrations);
+    }, [user, registrations.state.pendingPaymentIds.length, loadMyRegistrations]);
 
     const role = user?.role ?? "Unregistered";
     const isRegistered = role !== "Unregistered";
@@ -147,6 +157,7 @@ export function useAuthSession(
 
     return {
         user,
+        setUser: (updated: AuthenticatedUser) => setUser(current => current?.id === updated.id ? updated : current),
         role,
         isRegistered,
         isUser,

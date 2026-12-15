@@ -34,6 +34,7 @@ export type EventRecord = {
     reviews: EventReview[];
     owner?: string;
     rejectionReason?: string | null;
+    reviewedById?: string | null;
 };
 
 export type EventCreateData = {
@@ -64,6 +65,8 @@ export type VenueRecord = {
     address: string;
     description: string;
     status: string;
+    proposedById?: string;
+    reviewedById?: string | null;
 };
 
 export type EventFeedbackPage = ServerPage<EventReview>;

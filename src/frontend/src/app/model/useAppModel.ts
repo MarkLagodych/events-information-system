@@ -1,12 +1,10 @@
 import { useAppNavigation } from "../router/useAppNavigation";
-import { useState, useCallback, useMemo } from "react";
+import { useState, useMemo, useCallback } from "react";
 import type { CategoryRecord } from "../../entities/catalog";
 import { useNotice } from "../../shared/lib/useNotice";
 import { useCurrentTime } from "../../shared/lib/useCurrentTime";
 import { useAuthSession } from "../../features/auth";
-import { useAdminUsers } from "../../features/manage-users";
-import { useCatalogData, resolveDisplayEvents, filterVisibleEvents } from "../../features/browse-events";
-import { useEventFeedback } from "../../features/manage-event-feedback";
+import { useCatalogData, resolveDisplayEvents, useEventList } from "../../features/browse-events";
 import { useEventRegistration } from "../../features/register-for-event";
 import { useModerationAndSuggestions } from "../../features/moderate-requests";
 
@@ -20,35 +18,15 @@ export function useAppModel() {
     const currentTime = useCurrentTime();
 
     const auth = useAuthSession(flash, navigate);
-    const usersPage = useAdminUsers(auth.isAdmin, page, flash);
     const catalog = useCatalogData(flash);
-    const feedback = useEventFeedback({
-        flash,
-        selectedEventId,
-        user: auth.user,
-        registeredIds: auth.registrations.state.registeredIds,
-        events: catalog.events,
-        setEvents: catalog.setEvents,
-        currentTime,
-    });
-    const updateCatalogEvents = useCallback(
-        (nextEvents: Parameters<typeof catalog.setEvents>[0]) => {
-            catalog.setEvents(nextEvents);
-            catalog.eventsPage.reload();
-        },
-        [catalog.setEvents, catalog.eventsPage.reload],
-    );
-    const registrationEvents = useMemo(() => {
-        const eventsById = new Map(
-            catalog.events.map((event) => [event.id, event] as const),
-        );
-        for (const event of catalog.eventsPage.items) {
-            eventsById.set(event.id, event);
-        }
-        return [...eventsById.values()];
-    }, [catalog.events, catalog.eventsPage.items]);
+    const displayEvents = useMemo(() => resolveDisplayEvents(catalog.events, auth.user, []), [catalog.events, auth.user]);
+    const eventList = useEventList({ events: displayEvents, categories: catalog.categories, lookups: catalog.lookups, query, category, canModerate: auth.canModerate, enabled: page === "events" && !selectedEventId && !catalog.eventsLoading });
+    const updateCatalogEvents = useCallback((next: Parameters<typeof catalog.setEvents>[0]) => {
+        catalog.setEvents(next);
+        eventList.reload();
+    }, [catalog.setEvents, eventList.reload]);
     const registration = useEventRegistration({
-        events: registrationEvents,
+        events: catalog.events,
         isRegistered: auth.isRegistered,
         registrations: auth.registrations,
         setEvents: updateCatalogEvents,
@@ -57,6 +35,7 @@ export function useAppModel() {
         flash,
     });
     const moderation = useModerationAndSuggestions({
+        userId: auth.user?.id,
         canModerate: auth.canModerate,
         isRegistered: auth.isRegistered,
         isUser: auth.isUser,
@@ -66,44 +45,17 @@ export function useAppModel() {
         flash,
     });
 
-    const displayEvents = useMemo(
-        () =>
-            resolveDisplayEvents(
-                catalog.eventsPage.items,
-                auth.user,
-                usersPage.items,
-            ),
-        [catalog.eventsPage.items, auth.user, usersPage.items],
-    );
-    const catalogDisplayEvents = useMemo(
-        () => resolveDisplayEvents(catalog.events, auth.user, usersPage.items),
-        [catalog.events, auth.user, usersPage.items],
-    );
-    const selectedEvent = displayEvents.find((event) => event.id === selectedEventId) ??
-        catalogDisplayEvents.find((event) => event.id === selectedEventId);
-    const visibleEvents = useMemo(
-        () =>
-            filterVisibleEvents(
-                displayEvents,
-                query,
-                category,
-                catalog.categories,
-                auth.canModerate,
-            ),
-        [displayEvents, query, category, catalog.categories, auth.canModerate],
-    );
+    const selectedEvent = displayEvents.find(event => event.id === selectedEventId);
 
     return {
+        eventList,
         navigation,
         auth,
-        usersPage,
         catalog,
-        feedback,
         registration,
         moderation,
-        filters: { query, setQuery, setCategory, visibleEvents },
+        filters: { query, setQuery, setCategory },
         selectedEvent,
-        updateCatalogEvents,
         currentTime,
         notice,
         flash,

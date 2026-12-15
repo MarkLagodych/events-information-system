@@ -1,30 +1,18 @@
 import { apiRequest } from "../../../shared/api/httpClient";
 import type { BackendCategory, BackendVenue, BackendEvent } from "./types";
-import { responseItems, withPagination, toPageResult } from "../../../shared/api/pagination";
+import { responseItems, fetchAllPages, withPagination, toPageResult } from "../../../shared/api/pagination";
 import type { PageParams, PageResult } from "../../../shared/api/types";
 import type { VenueRecord, EventRecord } from "../model/types";
 import { formatStatus } from "../../../shared/lib/status";
 import { toEventRecord } from "../lib/eventMapper";
 
 export async function loadPublicData() {
-    const [categoriesResponse, venuesResponse, eventsResponse] = await Promise
-        .all([
-            apiRequest<BackendCategory[] | { content?: BackendCategory[]; }>(
-                "/api/categories",
-            ),
-            apiRequest<BackendVenue[] | { content?: BackendVenue[]; }>(
-                "/api/venues",
-            ),
-            apiRequest<BackendEvent[] | { content?: BackendEvent[]; }>(
-                "/api/events",
-            ),
-        ]);
-
-    return {
-        categories: responseItems(categoriesResponse),
-        venues: responseItems(venuesResponse),
-        events: responseItems(eventsResponse),
-    };
+    const [categoriesResponse, venues, events] = await Promise.all([
+        apiRequest<BackendCategory[]>("/api/categories"),
+        fetchAllPages<BackendVenue>("/api/venues"),
+        fetchAllPages<BackendEvent>("/api/events"),
+    ]);
+    return { categories: responseItems(categoriesResponse), venues, events };
 }
 
 export async function getVenuesPage(
@@ -54,4 +42,10 @@ export async function getEventsPage(
         totalElements?: number;
     }>(withPagination("/api/events", params));
     return toPageResult(response, (event) => toEventRecord(event, categoriesById, venuesById));
+}
+
+export async function getEvent(eventId: string, categoriesById: Map<number, BackendCategory>, venuesById: Map<number, BackendVenue>): Promise<EventRecord> {
+    const response = await apiRequest<BackendEvent>(`/api/events/${encodeURIComponent(eventId)}`);
+    if (!response.data?.details) throw new Error("Event not found.");
+    return toEventRecord(response.data.details, categoriesById, venuesById);
 }

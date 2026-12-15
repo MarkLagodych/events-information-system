@@ -1,3 +1,5 @@
+import type { ServerPage } from "../../../shared/api/types";
+import { PaginationControls } from "../../../shared/ui/molecules/Pagination";
 import type { EventRecord, VenueRecord, CategoryRecord } from "../../../entities/catalog";
 import { useState } from "react";
 import type { EventEditForm } from "../../../features/manage-events";
@@ -11,6 +13,7 @@ export function MyEventsPage(
     {
         events,
         requests = [],
+        page,
         onOpen,
         onEdit,
         onDelete,
@@ -20,6 +23,7 @@ export function MyEventsPage(
     }: {
         events: EventRecord[];
         requests?: EventRecord[];
+        page: ServerPage<EventRecord>;
         onOpen: (id: string) => void;
         onEdit: (event: EventRecord) => void;
         onDelete: (event: EventRecord) => void;
@@ -147,7 +151,10 @@ export function MyEventsPage(
                         onDelete={() => onDelete(event)}
                     />
                 ))}
-                {events.length === 0 && (
+                <PaginationControls pagination={page} />
+                {page.loading && <p>Loading your events...</p>}
+                {page.error && <p role="alert">{page.error}</p>}
+                {!page.loading && !page.error && events.length === 0 && requests.length === 0 && (
                     <div className={`${cardClass} p-10 text-center text-slate-500`}>
                         You have not created any events yet.
                     </div>

@@ -12,10 +12,12 @@ export async function apiRequest<T>(
     const method = (options.method ?? "GET").toUpperCase();
     const requestPath = path.split("?", 1)[0];
     const isPublicGet = method === "GET" && (
+        /^\/api\/users\/[^/]+\/public$/.test(requestPath) ||
         requestPath === "/api/categories" ||
         requestPath === "/api/venues" ||
         requestPath === "/api/events" ||
-        /^\/api\/events\/[^/]+$/.test(requestPath)
+        /^\/api\/events\/[^/]+(?:\/(?:comments|reviews|registrations\/count))?$/.test(requestPath) ||
+        /^\/api\/venues\/[^/]+$/.test(requestPath)
     );
     if (token && !headers.has("Authorization") && !isPublicGet) {
         headers.set("Authorization", `Bearer ${token}`);

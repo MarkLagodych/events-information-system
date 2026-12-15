@@ -21,6 +21,10 @@ function mapVenueSuggestion(
         name: venue.name,
         address: venue.address,
         description: venue.description,
+        proposedById: venue.proposedById,
+        reviewedById: venue.reviewedById,
+        status: venue.status,
+        rejectionReason: venue.rejectionReason,
     };
 }
 

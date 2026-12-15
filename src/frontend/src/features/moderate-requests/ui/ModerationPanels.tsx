@@ -1,3 +1,5 @@
+import { useLocalPage } from "../../../shared/api/useLocalPage";
+import { UserLink } from "../../../entities/user";
 import type { ServerPage } from "../../../shared/api/types";
 import { Button } from "../../../shared/ui/atoms/Button";
 import type { EventRecord, VenueRecord } from "../../../entities/catalog";
@@ -13,17 +15,30 @@ export function PendingEventsPanel(
         onReject: (id: string) => void;
     },
 ) {
+    const page = useLocalPage(events, 10);
     return (
         <section className={`${cardClass} p-6`}>
             <h2 className="text-xl font-black">Events Pending Approval</h2>
             <div className="mt-4 space-y-3">
-                {events.map((event) => (
+                {page.items.map((event) => (
                     <div key={event.id} className="rounded-2xl bg-slate-50 p-4">
                         <div className="flex-1">
                             <h3 className="font-black">{event.title}</h3>
                             <p className="mt-1 text-sm text-slate-500">
-                                {event.organizer} · {formatEventDate(event.start)}
+                                <UserLink id={event.owner} name={event.owner ?? event.organizer} /> · {formatEventDate(event.start)}
                             </p>
+                            <dl className="mt-3 grid gap-1 text-sm">
+                                <dt className="font-bold">Event ID / Status</dt><dd>{event.id} / {event.status}</dd>
+                                <dt className="font-bold">Description</dt><dd>{event.description}</dd>
+                                <dt className="font-bold">End</dt><dd>{formatEventDate(event.end)}</dd>
+                                <dt className="font-bold">Category</dt><dd>{event.category} (#{event.categoryId})</dd>
+                                <dt className="font-bold">Venue</dt><dd>{event.venue} (#{event.venueId}) · {event.address}</dd>
+                                <dt className="font-bold">Capacity</dt><dd>{event.capacity ?? "Unlimited"}</dd>
+                                <dt className="font-bold">Tickets</dt><dd>{event.ticketTypes.length ? event.ticketTypes.map(ticket => `${ticket.name} (${ticket.price}, #${ticket.id ?? "—"})`).join(" · ") : "Free to register"}</dd>
+                                <dt className="font-bold">Advance payment</dt><dd>{event.advancePaymentRequired ? "Required" : "Not required"}</dd>
+                                <dt className="font-bold">Reviewed by</dt><dd>{event.reviewedById ?? "Not reviewed"}</dd>
+                                {event.rejectionReason && <dd>{event.rejectionReason}</dd>}
+                            </dl>
                             {event.advancePaymentRequired && (
                                 <p className="mt-1 text-xs font-bold text-amber-700">
                                     Advance payment required
@@ -46,6 +61,7 @@ export function PendingEventsPanel(
                         </div>
                     </div>
                 ))}
+                <PaginationControls pagination={page} />
                 {events.length === 0 && (
                     <p className="mt-4 text-sm text-slate-500">
                         No events are waiting for approval.
@@ -59,10 +75,11 @@ export function PendingEventsPanel(
 export function ApprovedVenuesPanel(
     {
         venuesPage,
-        onEdit,
+        onEdit, onDelete,
     }: {
         venuesPage: ServerPage<VenueRecord>;
         onEdit: (venue: VenueRecord) => void;
+        onDelete: (venue: VenueRecord) => void;
     },
 ) {
     const venues = venuesPage.items;
@@ -74,15 +91,22 @@ export function ApprovedVenuesPanel(
                     <div key={venue.id} className="rounded-2xl bg-slate-50 p-4">
                         <h3 className="font-black">{venue.name}</h3>
                         <p className="mt-1 text-sm text-slate-500">{venue.address}</p>
+                        <p className="text-sm">{venue.description}</p>
+                        <p className="text-sm">#{venue.id} · {venue.status}</p>
+                        {venue.proposedById && <p className="text-sm">Proposed by: <UserLink id={venue.proposedById} name={venue.proposedById} /></p>}
+                        {venue.reviewedById && <p className="text-sm">Reviewed by: <UserLink id={venue.reviewedById} name={venue.reviewedById} /></p>}
                         <button
                             onClick={() => onEdit(venue)}
                             className={`${buttonSecondary} mt-4`}
                         >
                             Edit Venue
                         </button>
+                        <Button variant="secondary" onClick={() => onDelete(venue)}>Delete</Button>
                     </div>
                 ))}
-                {venues.length === 0 && (
+                {venuesPage.loading && <p>Loading venues...</p>}
+                {venuesPage.error && <p role="alert">{venuesPage.error}</p>}
+                {!venuesPage.loading && !venuesPage.error && venues.length === 0 && (
                     <p className="mt-4 text-sm text-slate-500">
                         No approved venues are available.
                     </p>
@@ -101,11 +125,12 @@ export function SuggestionRequestsPanel(
         onReview: (suggestion: Suggestion, approved: boolean) => void;
     },
 ) {
+    const page = useLocalPage(suggestions, 10);
     return (
         <section className={`${cardClass} p-6 xl:col-span-2`}>
             <h2 className="text-xl font-black">Venue and Category Requests</h2>
             <div className="mt-4 grid gap-3 md:grid-cols-2">
-                {suggestions.map((suggestion) => (
+                {page.items.map((suggestion) => (
                     <div
                         key={suggestion.id}
                         className="rounded-xl bg-slate-50 p-4"
@@ -123,6 +148,7 @@ export function SuggestionRequestsPanel(
                                 {suggestion.address}
                             </p>
                         )}
+                        {suggestion.kind === "venue" && <dl className="mt-2 text-sm"><dt>Description</dt><dd>{suggestion.description || "—"}</dd><dt>Request ID / Status</dt><dd>{suggestion.requestId} / {suggestion.status}</dd><dt>Proposed by</dt><dd><UserLink id={suggestion.proposedById} name={suggestion.proposedById ?? "Unknown"} /></dd><dt>Reviewed by</dt><dd>{suggestion.reviewedById ?? "Not reviewed"}</dd>{suggestion.rejectionReason && <dd>{suggestion.rejectionReason}</dd>}</dl>}
                         <div className="mt-4 flex gap-2">
                             <Button
                                 onClick={() => onReview(suggestion, true)}
@@ -139,6 +165,7 @@ export function SuggestionRequestsPanel(
                         </div>
                     </div>
                 ))}
+                <PaginationControls pagination={page} />
                 {suggestions.length === 0 && (
                     <p className="text-sm text-slate-500">
                         No requests are waiting for review.

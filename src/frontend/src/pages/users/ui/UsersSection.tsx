@@ -1,18 +1,18 @@
-import type { ServerPage } from "../../../shared/api/types";
 import type { UserRecord } from "../../../entities/user";
-import { createUser as createUserRequest, updateUserProfile, setUserRole, setUserActive } from "../../../features/manage-users";
+import { useAdminUsers, createUser as createUserRequest, updateUserProfile, setUserRole, setUserActive } from "../../../features/manage-users";
 import { formatActionError } from "../../../shared/lib/errors";
 import { UsersPage } from "./UsersPage";
 
 interface UsersSectionProps {
-    usersPage: ServerPage<UserRecord>;
+    userId: string;
     onFlash: (message: string) => void;
 }
 
 export function UsersSection({
-    usersPage,
+    userId,
     onFlash,
 }: UsersSectionProps) {
+    const usersPage = useAdminUsers(userId, onFlash);
     async function createAdminUser(details: {
         login: string;
         email: string;
@@ -65,7 +65,9 @@ export function UsersSection({
         }
     }
 
-    return (
+    return (<>
+        {usersPage.loading && <p role="status">Loading users...</p>}
+        {usersPage.error && <p role="alert">{usersPage.error}</p>}
         <UsersPage
             users={usersPage.items}
             pagination={usersPage}
@@ -74,5 +76,5 @@ export function UsersSection({
             onUpdateProfile={changeUserProfile}
             onToggleActive={toggleUserActive}
         />
-    );
+    </>);
 }

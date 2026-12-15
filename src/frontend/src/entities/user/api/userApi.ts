@@ -21,3 +21,17 @@ export async function getUserLogin(userId: string): Promise<string | null> {
     );
     return response.data?.details?.login ?? null;
 }
+
+export type PublicUser = Pick<UserRecord, "id" | "login" | "email">;
+
+export async function getPublicUser(userId: string): Promise<PublicUser> {
+    const response = await apiRequest<PublicUser>(`/api/users/${encodeURIComponent(userId)}/public`);
+    if (!response.data?.details) throw new Error("User profile not found.");
+    return response.data.details;
+}
+
+export async function updateMyProfile(changes: Partial<Pick<UserRecord, "login" | "email">> & { password?: string; }): Promise<UserRecord> {
+    const response = await apiRequest<UserRecord>("/api/users/me", { method: "PATCH", body: JSON.stringify(changes) });
+    if (!response.data?.details) throw new Error("The backend did not return the updated profile.");
+    return response.data.details;
+}
