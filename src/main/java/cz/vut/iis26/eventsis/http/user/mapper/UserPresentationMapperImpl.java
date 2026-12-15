@@ -31,7 +31,8 @@ public class UserPresentationMapperImpl implements UserPresentationMapper {
         return new UpdateUserProfileArgs(
             userId,
             dto.getEmail(),
-            dto.getLogin()
+            dto.getLogin(),
+            dto.getPassword()
         );
     }
 

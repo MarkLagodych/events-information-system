@@ -10,7 +10,10 @@ import org.springframework.stereotype.Component;
 public class UserDomainMapperImpl implements UserDomainMapper {
 
     @Override
-    public CreateUserRepositoryArgs fromCreateArgs(CreateUserArgs args, String passwordHash) {
+    public CreateUserRepositoryArgs fromCreateArgs(
+        CreateUserArgs args,
+        String passwordHash
+    ) {
         return new CreateUserRepositoryArgs(
             args.getEmail(),
             args.getLogin(),
@@ -21,12 +24,14 @@ public class UserDomainMapperImpl implements UserDomainMapper {
 
     @Override
     public UpdateUserProfileRepositoryArgs toUpdateProfileRepositoryArgs(
-        UpdateUserProfileArgs args
+        UpdateUserProfileArgs args,
+        String passwordHash
     ) {
         return new UpdateUserProfileRepositoryArgs(
             args.getId(),
             args.getEmail(),
-            args.getLogin()
+            args.getLogin(),
+            passwordHash
         );
     }
 }

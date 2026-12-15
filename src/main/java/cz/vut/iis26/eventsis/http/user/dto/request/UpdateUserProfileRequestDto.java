@@ -9,10 +9,8 @@ import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
-@AtLeastOneFieldNotNull(fields = {"email", "login"})
+@AtLeastOneFieldNotNull(fields = {"email", "login", "password"})
 public class UpdateUserProfileRequestDto {
-
-    // TODO: add password
 
     @Email
     @Size(max = 255)
@@ -28,4 +26,11 @@ public class UpdateUserProfileRequestDto {
         message = "Login cannot be blank."
     )
     private final String login;
+
+    @Size(min = 8, max = 72)
+    @Pattern(
+        regexp = "(?s).*\\S.*",
+        message = "Password cannot be blank."
+    )
+    private final String password;
 }

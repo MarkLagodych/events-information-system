@@ -77,6 +77,10 @@ public class UserRepositoryMapperAdapter implements UserRepository {
             entity.changeLogin(args.getLogin());
         }
 
+        if (args.getPasswordHash() != null) {
+            entity.changePasswordHash(args.getPasswordHash());
+        }
+
         return mapper.toModel(repository.saveAndFlush(entity));
     }
 

@@ -15,6 +15,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
 
@@ -115,7 +116,9 @@ public class UserService {
                 "User with id: '" + args.getId() + "' was not found."
             ));
 
-        if (args.getEmail() == null && args.getLogin() == null) {
+        if (args.getEmail() == null
+            && args.getLogin() == null
+            && args.getPassword() == null) {
             throw new IllegalFieldValueException(
                 "No user profile changes specified."
             );
@@ -131,6 +134,10 @@ public class UserService {
             throw new IllegalFieldValueException(
                 "Login cannot be blank."
             );
+        }
+
+        if (args.getPassword() != null) {
+            validatePassword(args.getPassword());
         }
 
         if (args.getEmail() != null
@@ -149,8 +156,15 @@ public class UserService {
             );
         }
 
+        String passwordHash = args.getPassword() != null
+            ? passwordEncoder.encode(args.getPassword())
+            : null;
+
         return repository.updateProfile(
-            mapper.toUpdateProfileRepositoryArgs(args)
+            mapper.toUpdateProfileRepositoryArgs(
+                args,
+                passwordHash
+            )
         );
     }
 
@@ -180,6 +194,26 @@ public class UserService {
         );
     }
 
+    private void validatePassword(String password) {
+        if (password.isBlank()) {
+            throw new IllegalFieldValueException(
+                "Password cannot be blank."
+            );
+        }
+
+        if (password.length() < 8) {
+            throw new IllegalFieldValueException(
+                "Password must contain at least 8 characters."
+            );
+        }
+
+        if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new IllegalFieldValueException(
+                "Password cannot exceed 72 bytes."
+            );
+        }
+    }
+
     private void adminCountConventionCheck(UserRole newRole) {
         if (newRole.equals(UserRole.ADMIN)) {
             throw new IllegalFieldValueException(
@@ -188,3 +222,4 @@ public class UserService {
         }
     }
 }
+

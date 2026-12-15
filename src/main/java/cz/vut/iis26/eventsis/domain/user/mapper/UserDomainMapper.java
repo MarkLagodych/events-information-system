@@ -8,8 +8,12 @@ import cz.vut.iis26.eventsis.domain.user.args.UpdateUserProfileRepositoryArgs;
 public interface UserDomainMapper {
 
     CreateUserRepositoryArgs fromCreateArgs(
-        CreateUserArgs args, String passwordHash);
+        CreateUserArgs args,
+        String passwordHash
+    );
 
     UpdateUserProfileRepositoryArgs toUpdateProfileRepositoryArgs(
-        UpdateUserProfileArgs args);
+        UpdateUserProfileArgs args,
+        String passwordHash
+    );
 }
