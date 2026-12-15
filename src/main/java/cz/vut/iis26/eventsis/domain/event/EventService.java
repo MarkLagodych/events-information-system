@@ -16,6 +16,8 @@ import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceConflictException;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.UnauthorizedException;
 import cz.vut.iis26.eventsis.domain.venue.VenueRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -56,9 +58,9 @@ public class EventService {
     }
 
     @Transactional(readOnly = true)
-    public List<ApprovedEventModel> getAllApproved(Long categoryId) {
+    public Page<ApprovedEventModel> getAllApproved(Long categoryId, Pageable pageable) {
         if (categoryId == null) {
-            return repository.findAllApproved();
+            return repository.findAllApproved(pageable);
         }
 
         List<CategoryModel> categories = categoryRepository.findAllApproved();
@@ -78,7 +80,7 @@ public class EventService {
             if (category.getParentId() != null) {
                 children.computeIfAbsent(
                     category.getParentId(),
-                    id -> new ArrayList<>()
+                    _ -> new ArrayList<>()
                 ).add(category.getId());
             }
         }
@@ -97,7 +99,7 @@ public class EventService {
             }
         }
 
-        return repository.findAllApprovedByCategoryIds(categoryIds);
+        return repository.findAllApprovedByCategoryIds(categoryIds, pageable);
     }
 
     @Transactional(readOnly = true)
@@ -143,15 +145,16 @@ public class EventService {
 
     @Transactional(readOnly = true)
     @PreAuthorize("isAuthenticated()")
-    public List<GetEventModel> getUserOrAll(GetUserOrAllEventsArgs args) {
+    public Page<GetEventModel> getUserOrAll(GetUserOrAllEventsArgs args, Pageable pageable) {
         if (args.isMine()) {
             if (args.getStatus() == null) {
-                return repository.findAllByProposedById(currentUser.getId());
+                return repository.findAllByProposedById(currentUser.getId(), pageable);
             }
 
             return repository.findAllByProposedByIdAndStatus(
                 currentUser.getId(),
-                args.getStatus()
+                args.getStatus(),
+                pageable
             );
         }
 
@@ -162,10 +165,10 @@ public class EventService {
         }
 
         if (args.getStatus() == null) {
-            return repository.findAll();
+            return repository.findAll(pageable);
         }
 
-        return repository.findAllByStatus(args.getStatus());
+        return repository.findAllByStatus(args.getStatus(), pageable);
     }
 
     @Transactional(readOnly = true)

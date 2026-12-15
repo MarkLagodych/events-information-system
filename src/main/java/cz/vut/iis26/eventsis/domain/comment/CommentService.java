@@ -8,6 +8,8 @@ import cz.vut.iis26.eventsis.domain.event.EventFeedbackEligibilityService;
 import cz.vut.iis26.eventsis.domain.shared.enums.UserRole;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.UnauthorizedException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,10 +37,10 @@ public class CommentService {
     }
 
     @Transactional(readOnly = true)
-    public List<GetCommentModel> getComments(Long eventId) {
+    public Page<GetCommentModel> getComments(Long eventId, Pageable pageable) {
         feedbackEligibility.assertApprovedEventExists(eventId);
 
-        return repository.findAllByEventId(eventId);
+        return repository.findAllByEventId(eventId, pageable);
     }
 
     @Transactional

@@ -8,8 +8,14 @@ import cz.vut.iis26.eventsis.domain.shared.enums.UserRole;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
 import static cz.vut.iis26.eventsis.support.Fixtures.OTHER;
@@ -19,6 +25,9 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 class CommentServiceTest {
+    private static final Pageable PAGEABLE =
+        PageRequest.of(1, 10, Sort.by("createdAt", "id"));
+
     private CommentRepository repository;
     private CommentDomainMapper mapper;
     private CurrentUser user;
@@ -39,10 +48,28 @@ class CommentServiceTest {
     }
 
     @Test void listingChecksEventIsApproved() {
-        service.getComments(1L);
+        Page<GetCommentModel> expected = new PageImpl<>(
+            List.of(comment(OWNER)), PAGEABLE, 11
+        );
+
+        when(repository.findAllByEventId(1L, PAGEABLE))
+            .thenReturn(expected);
+
+        assertSame(expected, service.getComments(1L, PAGEABLE));
+
         var ordered = inOrder(eligibility, repository);
         ordered.verify(eligibility).assertApprovedEventExists(1L);
-        ordered.verify(repository).findAllByEventId(1L);
+        ordered.verify(repository).findAllByEventId(1L, PAGEABLE);
+    }
+
+    @Test void listingUnapprovedEventDoesNotAccessComments() {
+        doThrow(new ResourceNotFoundException("Event not found"))
+            .when(eligibility).assertApprovedEventExists(1L);
+
+        assertThrows(ResourceNotFoundException.class,
+            () -> service.getComments(1L, PAGEABLE));
+
+        verifyNoInteractions(repository);
     }
 
     @Test void postingChecksThatEventEnded() {
@@ -56,8 +83,10 @@ class CommentServiceTest {
     @Test void failedEligibilityDoesNotSaveComment() {
         doThrow(new ResourceConflictException("Not finished"))
             .when(eligibility).assertCanPublish(1L);
+
         assertThrows(ResourceConflictException.class,
             () -> service.createComment(new CreateCommentArgs("Message", 1L)));
+
         verify(repository, never()).save(any());
     }
 
@@ -67,34 +96,52 @@ class CommentServiceTest {
     }
 
     @Test void cannotEditAnotherPersonsComment() {
-        when(repository.findById(7L)).thenReturn(Optional.of(comment(OTHER)));
+        when(repository.findById(7L))
+            .thenReturn(Optional.of(comment(OTHER)));
+
         assertThrows(UnauthorizedException.class,
             () -> service.patchComment(new PatchCommentArgs(7L, "New")));
+
         verify(repository, never()).patch(any());
     }
 
     @Test void ownerCanEditComment() {
-        when(repository.findById(7L)).thenReturn(Optional.of(comment(OWNER)));
+        when(repository.findById(7L))
+            .thenReturn(Optional.of(comment(OWNER)));
+
         service.patchComment(new PatchCommentArgs(7L, "New"));
+
         verify(mapper).toPatchRepositoryArgs(any(PatchCommentArgs.class));
     }
 
     @Test void strangerCannotDeleteComment() {
-        when(repository.findById(7L)).thenReturn(Optional.of(comment(OTHER)));
-        assertThrows(UnauthorizedException.class, () -> service.removeComment(7L));
+        when(repository.findById(7L))
+            .thenReturn(Optional.of(comment(OTHER)));
+
+        assertThrows(UnauthorizedException.class,
+            () -> service.removeComment(7L));
+
         verify(repository, never()).removeById(anyLong());
     }
 
     @Test void moderatorCanDeleteForeignComment() {
-        when(repository.findById(7L)).thenReturn(Optional.of(comment(OTHER)));
-        when(user.hasAnyRole(UserRole.MODERATOR, UserRole.ADMIN)).thenReturn(true);
+        when(repository.findById(7L))
+            .thenReturn(Optional.of(comment(OTHER)));
+
+        when(user.hasAnyRole(UserRole.MODERATOR, UserRole.ADMIN))
+            .thenReturn(true);
+
         service.removeComment(7L);
+
         verify(repository).removeById(7L);
     }
 
     @Test void ownerCanDeleteComment() {
-        when(repository.findById(7L)).thenReturn(Optional.of(comment(OWNER)));
+        when(repository.findById(7L))
+            .thenReturn(Optional.of(comment(OWNER)));
+
         service.removeComment(7L);
+
         verify(repository).removeById(7L);
     }
 }

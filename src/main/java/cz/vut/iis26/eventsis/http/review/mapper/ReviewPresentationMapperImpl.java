@@ -6,9 +6,8 @@ import cz.vut.iis26.eventsis.domain.review.PatchedReviewModel;
 import cz.vut.iis26.eventsis.http.review.dto.response.CreatedReviewResponseDto;
 import cz.vut.iis26.eventsis.http.review.dto.response.GetReviewResponseDto;
 import cz.vut.iis26.eventsis.http.review.dto.response.PatchedReviewResponseDto;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
-
-import java.util.List;
 
 @Component
 public class ReviewPresentationMapperImpl
@@ -25,13 +24,10 @@ public class ReviewPresentationMapperImpl
     }
 
     @Override
-    public List<GetReviewResponseDto> toGetResponseList(
-        List<GetReviewModel> models
+    public Page<GetReviewResponseDto> toGetResponseList(
+        Page<GetReviewModel> models
     ) {
-        return models
-            .stream()
-            .map(this::toGetResponse)
-            .toList();
+        return models.map(this::toGetResponse);
     }
 
     @Override

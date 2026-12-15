@@ -1,12 +1,18 @@
 package cz.vut.iis26.eventsis.persistence.event;
 
-import cz.vut.iis26.eventsis.domain.event.*;
+import cz.vut.iis26.eventsis.domain.event.ApprovedEventModel;
+import cz.vut.iis26.eventsis.domain.event.CreatedEventModel;
+import cz.vut.iis26.eventsis.domain.event.EventRepository;
+import cz.vut.iis26.eventsis.domain.event.GetEventModel;
+import cz.vut.iis26.eventsis.domain.event.PatchedEventModel;
 import cz.vut.iis26.eventsis.domain.event.args.ApproveEventRepositoryArgs;
 import cz.vut.iis26.eventsis.domain.event.args.CreateEventRepositoryArgs;
 import cz.vut.iis26.eventsis.domain.event.args.PatchEventRepositoryArgs;
 import cz.vut.iis26.eventsis.domain.event.args.RejectEventRepositoryArgs;
 import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
@@ -25,51 +31,56 @@ public class PersistentEventRepository implements EventRepository {
     }
 
     @Override
-    public List<ApprovedEventModel> findAllApproved() {
-        return jpaRepository.findByStatus(ApprovalStatus.APPROVED).stream()
-            .map(mapper::toDomainApproved)
-            .toList();
+    public Page<ApprovedEventModel> findAllApproved(Pageable pageable) {
+        return jpaRepository
+            .findByStatus(ApprovalStatus.APPROVED, pageable)
+            .map(mapper::toDomainApproved);
     }
 
     @Override
-    public List<GetEventModel> findAll() {
-        return jpaRepository.findAll().stream().map(mapper::toDomain).toList();
+    public Page<GetEventModel> findAll(Pageable pageable) {
+        return jpaRepository
+            .findAll(pageable)
+            .map(mapper::toDomain);
     }
 
     @Override
-    public List<GetEventModel> findAllByProposedById(UUID proposedById) {
-        return jpaRepository.findByOrganizerId(proposedById)
-            .stream()
-            .map(mapper::toDomain)
-            .toList();
+    public Page<GetEventModel> findAllByProposedById(UUID proposedById, Pageable pageable) {
+        return jpaRepository
+            .findByOrganizerId(proposedById, pageable)
+            .map(mapper::toDomain);
     }
 
     @Override
-    public List<GetEventModel> findAllByStatus(ApprovalStatus status) {
-        return jpaRepository.findByStatus(status).stream().map(mapper::toDomain).toList();
+    public Page<GetEventModel> findAllByStatus(ApprovalStatus status, Pageable pageable) {
+        return jpaRepository
+            .findByStatus(status, pageable)
+            .map(mapper::toDomain);
     }
 
     @Override
-    public List<ApprovedEventModel> findAllApprovedByCategoryIds(
-        Set<Long> categoryIds
+    public Page<ApprovedEventModel> findAllApprovedByCategoryIds(
+        Set<Long> categoryIds,
+        Pageable pageable
     ) {
         return jpaRepository
             .findByStatusAndCategoryIdIn(
                 ApprovalStatus.APPROVED,
-                categoryIds
+                categoryIds,
+                pageable
             )
-            .stream()
-            .map(mapper::toDomainApproved)
-            .toList();
+            .map(mapper::toDomainApproved);
     }
 
     @Override
-    public List<GetEventModel> findAllByProposedByIdAndStatus(
-        UUID proposedById, ApprovalStatus status) {
-        return jpaRepository.findByOrganizerIdAndStatus(proposedById, status)
-            .stream()
-            .map(mapper::toDomain)
-            .toList();
+    public Page<GetEventModel> findAllByProposedByIdAndStatus(
+        UUID proposedById,
+        ApprovalStatus status,
+        Pageable pageable
+    ) {
+        return jpaRepository
+            .findByOrganizerIdAndStatus(proposedById, status, pageable)
+            .map(mapper::toDomain);
     }
 
     @Override

@@ -6,8 +6,7 @@ import cz.vut.iis26.eventsis.domain.event_registration.GetEventRegistrationModel
 import cz.vut.iis26.eventsis.http.event_registration.dto.response.ConfirmEventRegistrationResponseDto;
 import cz.vut.iis26.eventsis.http.event_registration.dto.response.CreatedEventRegistrationResponseDto;
 import cz.vut.iis26.eventsis.http.event_registration.dto.response.GetEventRegistrationResponseDto;
-
-import java.util.List;
+import org.springframework.data.domain.Page;
 
 public interface EventRegistrationPresentationMapper {
 
@@ -17,8 +16,8 @@ public interface EventRegistrationPresentationMapper {
     GetEventRegistrationResponseDto toGetResponse(
         GetEventRegistrationModel model);
 
-    List<GetEventRegistrationResponseDto> toGetResponseList(
-        List<GetEventRegistrationModel> models);
+    Page<GetEventRegistrationResponseDto> toGetResponseList(
+        Page<GetEventRegistrationModel> models);
 
     ConfirmEventRegistrationResponseDto toConfirmResponse(
         ConfirmEventRegistrationModel model);

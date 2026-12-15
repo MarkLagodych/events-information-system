@@ -9,14 +9,15 @@ import cz.vut.iis26.eventsis.http.comment.dto.request.PatchedCommentResponseDto;
 import cz.vut.iis26.eventsis.http.comment.dto.response.CreatedCommentResponseDto;
 import cz.vut.iis26.eventsis.http.comment.dto.response.GetCommentResponseDto;
 import cz.vut.iis26.eventsis.http.comment.mapper.CommentPresentationMapper;
+import cz.vut.iis26.eventsis.http.shared.HttpUtils;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalCreatedDto;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalOkDto;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api")
@@ -37,10 +38,20 @@ public class CommentController {
     @ResponseStatus(HttpStatus.OK)
     public GlobalOkDto getComments(
         @PathVariable("eventId") Long eventId,
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "20") int size,
+        @RequestParam(defaultValue = "createdAt") String primarySortBy,
+        @RequestParam(defaultValue = "id") String secondarySortBy,
+        @RequestParam(defaultValue = "true") boolean ascending,
         HttpServletRequest request
     ) {
-        List<GetCommentResponseDto> response =
-            mapper.toGetResponseList(service.getComments(eventId));
+        Pageable pageable = HttpUtils.createPageable(
+            page, size, primarySortBy, secondarySortBy, ascending,
+            "id", "createdAt"
+        );
+
+        Page<GetCommentResponseDto> response =
+            mapper.toGetResponseList(service.getComments(eventId, pageable));
 
         return new GlobalOkDto(
             "Comments retrieved successfully",
