@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { useLocation, useMatch, useNavigate } from "react-router";
-import { AppHeader, RegistrationModal } from "./components/AppChrome.tsx";
+import { AppFooter, AppHeader, NoticeBanner } from "./components/AppChrome.tsx";
+import { RegistrationModal } from "./components/RegistrationModal.tsx";
 import {
     filterVisibleEvents,
     resolveDisplayEvents,
@@ -12,7 +13,7 @@ import {
     useModerationAndSuggestions,
     useNotice,
 } from "./appData.ts";
-import { AppContent, AppFooter, NoticeBanner } from "./appSections.tsx";
+import { AppContent } from "./appSections.tsx";
 import { CategoryRecord } from "./types.ts";
 import "./App.css";
 
