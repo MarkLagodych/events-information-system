@@ -6,8 +6,10 @@ import cz.vut.iis26.eventsis.domain.comment.CreatedCommentModel;
 import cz.vut.iis26.eventsis.domain.comment.GetCommentModel;
 import cz.vut.iis26.eventsis.domain.comment.args.PatchCommentRepositoryArgs;
 import cz.vut.iis26.eventsis.domain.comment.PatchedCommentModel;
-import java.util.List;
 import java.util.Optional;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -28,8 +30,10 @@ public class PersistentCommentRepository implements CommentRepository {
     }
 
     @Override
-    public List<GetCommentModel> findAllByEventId(Long eventId) {
-        return jpaRepo.findByEventId(eventId).stream().map(mapper::toDomain).toList();
+    public Page<GetCommentModel> findAllByEventId(Long eventId, Pageable pageable) {
+        return jpaRepo
+            .findByEventId(eventId, pageable)
+            .map(mapper::toDomain);
     }
 
     @Override

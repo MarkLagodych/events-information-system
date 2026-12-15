@@ -3,12 +3,11 @@ package cz.vut.iis26.eventsis.http.comment.mapper;
 import cz.vut.iis26.eventsis.domain.comment.CreatedCommentModel;
 import cz.vut.iis26.eventsis.domain.comment.GetCommentModel;
 import cz.vut.iis26.eventsis.domain.comment.PatchedCommentModel;
+import cz.vut.iis26.eventsis.http.comment.dto.request.PatchedCommentResponseDto;
 import cz.vut.iis26.eventsis.http.comment.dto.response.CreatedCommentResponseDto;
 import cz.vut.iis26.eventsis.http.comment.dto.response.GetCommentResponseDto;
-import cz.vut.iis26.eventsis.http.comment.dto.request.PatchedCommentResponseDto;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
-
-import java.util.List;
 
 @Component
 public class CommentPresentationMapperImpl
@@ -26,13 +25,11 @@ public class CommentPresentationMapperImpl
     }
 
     @Override
-    public List<GetCommentResponseDto> toGetResponseList(
-        List<GetCommentModel> models
+    public Page<GetCommentResponseDto> toGetResponseList(
+        Page<GetCommentModel> models
     ) {
         return models
-            .stream()
-            .map(this::toGetResponse)
-            .toList();
+            .map(this::toGetResponse);
     }
 
     @Override

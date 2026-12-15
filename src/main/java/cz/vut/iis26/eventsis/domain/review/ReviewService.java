@@ -8,11 +8,11 @@ import cz.vut.iis26.eventsis.domain.review.mapper.ReviewDomainMapper;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceConflictException;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.UnauthorizedException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 public class ReviewService {
@@ -35,10 +35,10 @@ public class ReviewService {
     }
 
     @Transactional(readOnly = true)
-    public List<GetReviewModel> getAllReviews(Long eventId) {
+    public Page<GetReviewModel> getAllReviews(Long eventId, Pageable pageable) {
         feedbackEligibility.assertApprovedEventExists(eventId);
 
-        return repository.findByEventId(eventId);
+        return repository.findByEventId(eventId, pageable);
     }
 
     @Transactional

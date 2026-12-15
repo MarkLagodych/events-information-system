@@ -12,14 +12,15 @@ import cz.vut.iis26.eventsis.http.event.dto.response.CreatedEventResponseDto;
 import cz.vut.iis26.eventsis.http.event.dto.response.GetEventResponseDto;
 import cz.vut.iis26.eventsis.http.event.dto.response.PatchedEventResponseDto;
 import cz.vut.iis26.eventsis.http.event.mapper.EventPresentationMapper;
+import cz.vut.iis26.eventsis.http.shared.HttpUtils;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalCreatedDto;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalOkDto;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api")
@@ -40,13 +41,20 @@ public class EventController {
     @ResponseStatus(HttpStatus.OK)
     public GlobalOkDto getAllApprovedEvents(
         @RequestParam(value = "categoryId", required = false) Long categoryId,
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "20") int size,
+        @RequestParam(defaultValue = "title") String primarySortBy,
+        @RequestParam(defaultValue = "id") String secondarySortBy,
+        @RequestParam(defaultValue = "true") boolean ascending,
         HttpServletRequest request
     ) {
-        // TODO: pagination
+        // TODO: test pagination
 
-        List<ApprovedEventResponseDto> response =
+        Pageable pageable = HttpUtils.createPageable(page, size, primarySortBy, secondarySortBy, ascending);
+
+        Page<ApprovedEventResponseDto> response =
             mapper.toGetApprovedResponseList(
-                service.getAllApproved(categoryId)
+                service.getAllApproved(categoryId, pageable)
             );
 
         return new GlobalOkDto(
@@ -94,12 +102,18 @@ public class EventController {
     public GlobalOkDto getUserOrAllEvents(
         @RequestParam(value = "mine", defaultValue = "true") boolean mine,
         @RequestParam(value = "status", required = false) ApprovalStatus status,
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "20") int size,
+        @RequestParam(defaultValue = "title") String primarySortBy,
+        @RequestParam(defaultValue = "id") String secondarySortBy,
+        @RequestParam(defaultValue = "true") boolean ascending,
         HttpServletRequest request
     ) {
-        // TODO: pagination
+        // TODO: test pagination
+        Pageable pageable = HttpUtils.createPageable(page, size, primarySortBy, secondarySortBy, ascending);
 
-        List<GetEventResponseDto> response = mapper.toGetResponseList(
-            service.getUserOrAll(new GetUserOrAllEventsArgs(mine, status))
+        Page<GetEventResponseDto> response = mapper.toGetResponseList(
+            service.getUserOrAll(new GetUserOrAllEventsArgs(mine, status), pageable)
         );
 
         return new GlobalOkDto(

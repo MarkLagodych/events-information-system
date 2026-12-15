@@ -10,6 +10,7 @@ import cz.vut.iis26.eventsis.http.event.dto.request.CreateEventRequestDto;
 import cz.vut.iis26.eventsis.http.event.dto.request.PatchEventFeeRequestDto;
 import cz.vut.iis26.eventsis.http.event.dto.request.PatchEventRequestDto;
 import cz.vut.iis26.eventsis.http.event.dto.response.*;
+import org.springframework.data.domain.Page;
 
 import java.util.List;
 
@@ -21,8 +22,8 @@ public interface EventPresentationMapper {
     List<ApprovedEventFeeResponseDto> toGetApprovedFeeResponseList(
         List<ApprovedEventFeeModel> models);
 
-    List<ApprovedEventResponseDto> toGetApprovedResponseList(
-        List<ApprovedEventModel> models);
+    Page<ApprovedEventResponseDto> toGetApprovedResponseList(
+        Page<ApprovedEventModel> models);
 
     ApprovedEventResponseDto toGetApprovedResponse(
         ApprovedEventModel model);
@@ -49,7 +50,7 @@ public interface EventPresentationMapper {
 
     GetEventResponseDto toGetResponse(GetEventModel model);
 
-    List<GetEventResponseDto> toGetResponseList(List<GetEventModel> models);
+    Page<GetEventResponseDto> toGetResponseList(Page<GetEventModel> models);
 
     PatchEventFeeArgs toPatchFeeArgs(PatchEventFeeRequestDto dto);
 

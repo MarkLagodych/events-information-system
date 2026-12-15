@@ -2,8 +2,9 @@ package cz.vut.iis26.eventsis.http.venue;
 
 import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
 import cz.vut.iis26.eventsis.domain.venue.CreatedVenueModel;
-import cz.vut.iis26.eventsis.domain.venue.args.GetUserOrAllVenuesArgs;
 import cz.vut.iis26.eventsis.domain.venue.VenueService;
+import cz.vut.iis26.eventsis.domain.venue.args.GetUserOrAllVenuesArgs;
+import cz.vut.iis26.eventsis.http.shared.HttpUtils;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalCreatedDto;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalOkDto;
 import cz.vut.iis26.eventsis.http.venue.dto.request.CreateVenueRequestDto;
@@ -16,10 +17,10 @@ import cz.vut.iis26.eventsis.http.venue.dto.response.PatchedVenueResponseDto;
 import cz.vut.iis26.eventsis.http.venue.mapper.VenuePresentationMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api")
@@ -39,12 +40,19 @@ public class VenueController {
     @GetMapping("/venues")
     @ResponseStatus(HttpStatus.OK)
     public GlobalOkDto getAllApprovedVenues(
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "20") int size,
+        @RequestParam(defaultValue = "rating") String primarySortBy,
+        @RequestParam(defaultValue = "eventId") String secondarySortBy,
+        @RequestParam(defaultValue = "true") boolean ascending,
         HttpServletRequest request
     ) {
-        // TODO: pagination
+        // TODO: test pagination
 
-        List<ApprovedVenueResponseDto> response =
-            mapper.toApprovedResponseList(service.getAllApproved());
+        Pageable pageable = HttpUtils.createPageable(page, size, primarySortBy, secondarySortBy, ascending);
+
+        Page<ApprovedVenueResponseDto> response =
+            mapper.toApprovedResponseList(service.getAllApproved(pageable));
 
         return new GlobalOkDto(
             "Approved venues retrieved successfully",
@@ -91,12 +99,19 @@ public class VenueController {
     public GlobalOkDto getUserOrAllVenues(
         @RequestParam(value = "mine", defaultValue = "true") boolean mine,
         @RequestParam(value = "status", required = false) ApprovalStatus status,
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "20") int size,
+        @RequestParam(defaultValue = "rating") String primarySortBy,
+        @RequestParam(defaultValue = "eventId") String secondarySortBy,
+        @RequestParam(defaultValue = "true") boolean ascending,
         HttpServletRequest request
     ) {
-        // TODO: maybe pagination
+        // TODO: test pagination
 
-        List<GetVenueResponseDto> response = mapper.toGetResponseList(
-            service.getUserOrAll(new GetUserOrAllVenuesArgs(mine, status))
+        Pageable pageable = HttpUtils.createPageable(page, size, primarySortBy, secondarySortBy, ascending);
+
+        Page<GetVenueResponseDto> response = mapper.toGetResponseList(
+            service.getUserOrAll(new GetUserOrAllVenuesArgs(mine, status), pageable)
         );
 
         return new GlobalOkDto(

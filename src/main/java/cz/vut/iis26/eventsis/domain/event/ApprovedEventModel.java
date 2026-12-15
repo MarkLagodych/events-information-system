@@ -3,6 +3,7 @@ package cz.vut.iis26.eventsis.domain.event;
 import cz.vut.iis26.eventsis.domain.shared.enums.ApprovalStatus;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import org.springframework.data.domain.Page;
 
 import java.time.Instant;
 import java.util.List;

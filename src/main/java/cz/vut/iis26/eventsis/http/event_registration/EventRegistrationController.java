@@ -1,21 +1,22 @@
 package cz.vut.iis26.eventsis.http.event_registration;
 
-import cz.vut.iis26.eventsis.domain.event_registration.args.CreateEventRegistrationArgs;
 import cz.vut.iis26.eventsis.domain.event_registration.EventRegistrationService;
+import cz.vut.iis26.eventsis.domain.event_registration.args.CreateEventRegistrationArgs;
 import cz.vut.iis26.eventsis.http.event_registration.dto.request.CreateEventRegistrationRequestDto;
 import cz.vut.iis26.eventsis.http.event_registration.dto.response.ConfirmEventRegistrationResponseDto;
 import cz.vut.iis26.eventsis.http.event_registration.dto.response.CreatedEventRegistrationResponseDto;
 import cz.vut.iis26.eventsis.http.event_registration.dto.response.GetEventRegistrationCountResponseDto;
 import cz.vut.iis26.eventsis.http.event_registration.dto.response.GetEventRegistrationResponseDto;
 import cz.vut.iis26.eventsis.http.event_registration.mapper.EventRegistrationPresentationMapper;
+import cz.vut.iis26.eventsis.http.shared.HttpUtils;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalCreatedDto;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalOkDto;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api")
@@ -70,13 +71,20 @@ public class EventRegistrationController {
     @ResponseStatus(HttpStatus.OK)
     public GlobalOkDto getUserOrAllEventRegistrations(
         @RequestParam(value = "mine", defaultValue = "true") boolean mine,
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "20") int size,
+        @RequestParam(defaultValue = "startsAt") String primarySortBy,
+        @RequestParam(defaultValue = "userLogin") String secondarySortBy,
+        @RequestParam(defaultValue = "true") boolean ascending,
         HttpServletRequest request
     ) {
-        // TODO: pagination
+        // TODO: test pagination
 
-        List<GetEventRegistrationResponseDto> response =
+        Pageable pageable = HttpUtils.createPageable(page, size, primarySortBy, secondarySortBy, ascending);
+
+        Page<GetEventRegistrationResponseDto> response =
             mapper.toGetResponseList(
-                service.getUserOrAllEventRegistrations(mine)
+                service.getUserOrAllEventRegistrations(mine, pageable)
             );
 
         return new GlobalOkDto(
@@ -90,13 +98,20 @@ public class EventRegistrationController {
     @ResponseStatus(HttpStatus.OK)
     public GlobalOkDto getEventRegistrations(
         @PathVariable("eventId") Long eventId,
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "20") int size,
+        @RequestParam(defaultValue = "startsAt") String primarySortBy,
+        @RequestParam(defaultValue = "userLogin") String secondarySortBy,
+        @RequestParam(defaultValue = "true") boolean ascending,
         HttpServletRequest request
     ) {
-        // TODO: pagination
+        // TODO: test pagination
 
-        List<GetEventRegistrationResponseDto> response =
+        Pageable pageable = HttpUtils.createPageable(page, size, primarySortBy, secondarySortBy, ascending);
+
+        Page<GetEventRegistrationResponseDto> response =
             mapper.toGetResponseList(
-                service.getEventRegistrations(eventId)
+                service.getEventRegistrations(eventId, pageable)
             );
 
         return new GlobalOkDto(

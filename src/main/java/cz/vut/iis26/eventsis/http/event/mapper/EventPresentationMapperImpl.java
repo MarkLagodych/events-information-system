@@ -10,6 +10,7 @@ import cz.vut.iis26.eventsis.http.event.dto.request.CreateEventRequestDto;
 import cz.vut.iis26.eventsis.http.event.dto.request.PatchEventFeeRequestDto;
 import cz.vut.iis26.eventsis.http.event.dto.request.PatchEventRequestDto;
 import cz.vut.iis26.eventsis.http.event.dto.response.*;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -39,13 +40,10 @@ public class EventPresentationMapperImpl implements EventPresentationMapper {
     }
 
     @Override
-    public List<ApprovedEventResponseDto> toGetApprovedResponseList(
-        List<ApprovedEventModel> models
+    public Page<ApprovedEventResponseDto> toGetApprovedResponseList(
+        Page<ApprovedEventModel> models
     ) {
-        return models
-            .stream()
-            .map(this::toGetApprovedResponse)
-            .toList();
+        return models.map(this::toGetApprovedResponse);
     }
 
     @Override
@@ -182,13 +180,11 @@ public class EventPresentationMapperImpl implements EventPresentationMapper {
     }
 
     @Override
-    public List<GetEventResponseDto> toGetResponseList(
-        List<GetEventModel> models
+    public Page<GetEventResponseDto> toGetResponseList(
+        Page<GetEventModel> models
     ) {
         return models
-            .stream()
-            .map(this::toGetResponse)
-            .toList();
+            .map(this::toGetResponse);
     }
 
     @Override
