@@ -48,7 +48,6 @@ public class EventController {
         @RequestParam(defaultValue = "true") boolean ascending,
         HttpServletRequest request
     ) {
-        // TODO: test pagination
         Pageable pageable = HttpUtils.createPageable(
             page, size, primarySortBy, secondarySortBy, ascending,
             "id", "title", "startsAt", "endsAt", "capacity"
@@ -111,7 +110,6 @@ public class EventController {
         @RequestParam(defaultValue = "true") boolean ascending,
         HttpServletRequest request
     ) {
-        // TODO: test pagination
         Pageable pageable = HttpUtils.createPageable(
             page, size, primarySortBy, secondarySortBy, ascending,
             "id", "title", "startsAt", "endsAt", "capacity"

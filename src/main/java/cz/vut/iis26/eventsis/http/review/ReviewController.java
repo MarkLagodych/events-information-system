@@ -45,7 +45,6 @@ public class ReviewController {
         @RequestParam(defaultValue = "true") boolean ascending,
         HttpServletRequest request
     ) {
-        // TODO: test pagination
         Pageable pageable = HttpUtils.createPageable(
             page, size, primarySortBy, secondarySortBy, ascending,
             "id", "rating"
