@@ -1,6 +1,6 @@
-import type { PageParams, PageResult } from "./types.ts";
+import type { PageParams, PageResult } from "./types";
 import { useState, useEffect, useCallback } from "react";
-import { getErrorMessage } from "../lib/errors.ts";
+import { getErrorMessage } from "../lib/errors";
 
 export function useServerPage<T>(
     fetcher: (params: PageParams) => Promise<PageResult<T>>,

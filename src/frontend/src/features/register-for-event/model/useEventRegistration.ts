@@ -1,9 +1,10 @@
+import type { RegistrationState } from "../../../entities/registration";
 import type { Dispatch, SetStateAction } from "react";
-import type { EventRecord, TicketType } from "../../../entities/catalog/index.ts";
+import type { EventRecord } from "../../../entities/catalog";
 import { useState } from "react";
-import { cancelEventRegistration, registerForEvent as sendEventRegistration } from "../api/registrationApi.ts";
-import { getErrorMessage } from "../../../shared/lib/errors.ts";
-import { removeId, appendUniqueId } from "../../../shared/lib/ids.ts";
+import { cancelEventRegistration, registerForEvent as sendEventRegistration } from "../api/registrationApi";
+import { getErrorMessage } from "../../../shared/lib/errors";
+import { removeId, appendUniqueId } from "../../../shared/lib/ids";
 
 function getRegistrationBlockReason({
     event,
@@ -32,47 +33,24 @@ function getRegistrationBlockReason({
 interface UseEventRegistrationParams {
     events: EventRecord[];
     isRegistered: boolean;
-    registeredIds: string[];
-    registrationIds: Record<string, number>;
-    pendingPaymentIds: string[];
-    setRegisteredIds: Dispatch<SetStateAction<string[]>>;
-    setCalendarIds: Dispatch<SetStateAction<string[]>>;
-    setRegistrationIds: Dispatch<
-        SetStateAction<Record<string, number>>
-    >;
-    setPendingPaymentIds: Dispatch<SetStateAction<string[]>>;
+    registrations: RegistrationState;
     setEvents: Dispatch<SetStateAction<EventRecord[]>>;
     refreshEventAttendees: (eventIds: string[]) => Promise<void>;
     currentTime: number;
     flash: (message: string) => void;
 }
 
-interface UseEventRegistrationReturn {
-    registrationEvent: EventRecord | undefined;
-    selectedTicketType: string;
-    setSelectedTicketType: Dispatch<SetStateAction<string>>;
-    paymentRequired: boolean;
-    selectedTicket: TicketType | undefined;
-    registerForEvent: (event: EventRecord) => void | Promise<void>;
-    confirmRegistration: () => Promise<void>;
-    cancelRegistration: () => void;
-}
-
 export function useEventRegistration({
     events,
     isRegistered,
-    registeredIds,
-    registrationIds,
-    pendingPaymentIds,
-    setRegisteredIds,
-    setCalendarIds,
-    setRegistrationIds,
-    setPendingPaymentIds,
+    registrations,
     setEvents,
     refreshEventAttendees,
     currentTime,
     flash,
-}: UseEventRegistrationParams): UseEventRegistrationReturn {
+}: UseEventRegistrationParams) {
+    const { registeredIds, registrationIds, pendingPaymentIds } = registrations.state;
+    const { setRegisteredIds, setCalendarIds, setRegistrationIds, setPendingPaymentIds } = registrations.actions;
     const [registrationEventId, setRegistrationEventId] = useState<string | null>(null);
     const [selectedTicketType, setSelectedTicketType] = useState("");
 
@@ -206,8 +184,6 @@ export function useEventRegistration({
         registrationEvent,
         selectedTicketType,
         setSelectedTicketType,
-        paymentRequired,
-        selectedTicket,
         registerForEvent,
         confirmRegistration,
         cancelRegistration: () => setRegistrationEventId(null),

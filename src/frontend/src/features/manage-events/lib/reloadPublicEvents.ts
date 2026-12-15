@@ -1,5 +1,5 @@
-import type { EventRecord } from "../../../entities/catalog/index.ts";
-import { loadPublicData, mapCatalogData } from "../../../entities/catalog/index.ts";
+import type { EventRecord } from "../../../entities/catalog";
+import { loadPublicData, mapCatalogData } from "../../../entities/catalog";
 
 export async function reloadPublicEvents(
     onEventsUpdated: (events: EventRecord[]) => void,

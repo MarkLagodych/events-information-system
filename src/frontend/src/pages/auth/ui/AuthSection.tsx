@@ -1,6 +1,7 @@
-import { AuthForm } from "../../../features/auth/index.ts";
+import type { Credentials } from "../../../features/auth";
+import { AuthForm } from "../../../features/auth";
 
-export interface AuthSectionProps {
+interface AuthSectionProps {
     mode: "login" | "register";
     busy: boolean;
     error: string;
@@ -8,7 +9,7 @@ export interface AuthSectionProps {
     onNavigate: (nextPage: string) => void;
     onAuthenticate: (
         mode: "login" | "register",
-        credentials: { email: string; login: string; password: string; },
+        credentials: Credentials,
     ) => Promise<void>;
 }
 

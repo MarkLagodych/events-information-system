@@ -1,6 +1,6 @@
-import type { Credentials } from "../model/types.ts";
-import type { AuthenticatedUser } from "../../../entities/user/index.ts";
-import { apiRequest, authTokenKey, clearSavedToken } from "../../../shared/api/httpClient.ts";
+import type { Credentials } from "../model/types";
+import type { AuthenticatedUser } from "../../../entities/user";
+import { apiRequest, authTokenKey, clearSavedToken } from "../../../shared/api/httpClient";
 
 export async function authenticate(
     mode: "login" | "register",

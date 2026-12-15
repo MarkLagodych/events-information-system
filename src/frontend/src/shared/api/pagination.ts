@@ -1,4 +1,4 @@
-import type { PageParams, ApiResponse, PageResult } from "./types.ts";
+import type { PageParams, ApiResponse, PageResult } from "./types";
 
 export function withPagination(
     path: string,

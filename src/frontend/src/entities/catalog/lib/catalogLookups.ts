@@ -1,4 +1,4 @@
-import type { PublicDataResponse } from "../api/responseTypes.ts";
+import type { PublicDataResponse } from "../api/responseTypes";
 
 export function indexCatalogLookups(
     publicData: Pick<PublicDataResponse, "categories" | "venues">,

@@ -1,9 +1,10 @@
-import { Button } from "../../../shared/ui/atoms/Button.tsx";
-import type { EventRecord, VenueRecord } from "../../../entities/catalog/index.ts";
-import { cardClass, buttonSecondary } from "../../../shared/ui/styles.ts";
-import { formatEventDate } from "../../../entities/catalog/index.ts";
-import { PaginationControls } from "../../../shared/ui/molecules/Pagination.tsx";
-import type { Suggestion } from "../../../entities/suggestion/index.ts";
+import type { ServerPage } from "../../../shared/api/types";
+import { Button } from "../../../shared/ui/atoms/Button";
+import type { EventRecord, VenueRecord } from "../../../entities/catalog";
+import { cardClass, buttonSecondary } from "../../../shared/ui/styles";
+import { formatEventDate } from "../../../entities/catalog";
+import { PaginationControls } from "../../../shared/ui/molecules/Pagination";
+import type { Suggestion } from "../../../entities/suggestion";
 
 export function PendingEventsPanel(
     { events, onApprove, onReject }: {
@@ -57,21 +58,14 @@ export function PendingEventsPanel(
 
 export function ApprovedVenuesPanel(
     {
-        venues,
         venuesPage,
-        venuesTotalPages,
-        venuesTotalItems,
-        onVenuesPageChange,
         onEdit,
     }: {
-        venues: VenueRecord[];
-        venuesPage: number;
-        venuesTotalPages: number;
-        venuesTotalItems: number;
-        onVenuesPageChange: (page: number) => void;
+        venuesPage: ServerPage<VenueRecord>;
         onEdit: (venue: VenueRecord) => void;
     },
 ) {
+    const venues = venuesPage.items;
     return (
         <section className={`${cardClass} p-6`}>
             <h2 className="text-xl font-black">Approved Venues</h2>
@@ -95,10 +89,7 @@ export function ApprovedVenuesPanel(
                 )}
             </div>
             <PaginationControls
-                currentPage={venuesPage}
-                totalPages={venuesTotalPages}
-                totalItems={venuesTotalItems}
-                onPageChange={onVenuesPageChange}
+                pagination={venuesPage}
             />
         </section>
     );

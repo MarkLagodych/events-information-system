@@ -1,1 +1,1 @@
-export { confirmEventRegistrationPayment } from "./api/paymentApi.ts";
+export { confirmEventRegistrationPayment } from "./api/paymentApi";

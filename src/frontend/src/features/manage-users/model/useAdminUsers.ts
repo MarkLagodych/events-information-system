@@ -1,5 +1,5 @@
-import { useServerPage } from "../../../shared/api/useServerPage.ts";
-import { getUsers } from "../../../entities/user/index.ts";
+import { useServerPage } from "../../../shared/api/useServerPage";
+import { getUsers } from "../../../entities/user";
 import { useEffect } from "react";
 
 export function useAdminUsers(

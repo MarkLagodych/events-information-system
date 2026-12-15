@@ -1,1 +1,1 @@
-export { ModerationSection } from "./ui/ModerationSection.tsx";
+export { ModerationSection } from "./ui/ModerationSection";

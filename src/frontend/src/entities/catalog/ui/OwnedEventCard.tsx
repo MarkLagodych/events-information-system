@@ -1,7 +1,7 @@
-import { Button } from "../../../shared/ui/atoms/Button.tsx";
-import type { EventRecord } from "../model/types.ts";
-import { cardClass } from "../../../shared/ui/styles.ts";
-import { formatEventDate } from "../lib/eventMapper.ts";
+import { Button } from "../../../shared/ui/atoms/Button";
+import type { EventRecord } from "../model/types";
+import { cardClass } from "../../../shared/ui/styles";
+import { formatEventDate } from "../lib/eventMapper";
 
 export function OwnedEventCard(
     { event, canEdit, onOpen, onEdit, onDelete }: {

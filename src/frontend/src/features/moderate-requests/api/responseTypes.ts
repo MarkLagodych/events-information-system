@@ -1,4 +1,4 @@
-import { loadModerationQueue, getMySuggestionRequests } from "./moderationApi.ts";
+import { loadModerationQueue, getMySuggestionRequests } from "./moderationApi";
 
 export type ModerationQueueResponse = Awaited<
     ReturnType<typeof loadModerationQueue>

@@ -1,4 +1,4 @@
-import { getUserLogin } from "../api/userApi.ts";
+import { getUserLogin } from "../api/userApi";
 
 export async function resolveUserLogins(
     userIds: Iterable<string>,

@@ -1,17 +1,15 @@
+import type { Pagination } from "../../../shared/api/types";
 import type { SubmitEvent } from "react";
-import { Button } from "../../../shared/ui/atoms/Button.tsx";
-import type { UserRecord } from "../../../entities/user/index.ts";
-import type { NewUserDraft, ProfileDraft } from "../../../features/manage-users/index.ts";
+import { Button } from "../../../shared/ui/atoms/Button";
+import type { UserRecord } from "../../../entities/user";
+import type { NewUserDraft, ProfileDraft } from "../../../features/manage-users";
 import { useState } from "react";
-import { SectionHeading } from "../../../shared/ui/molecules/SectionHeading.tsx";
-import { NewUserDialog, UserProfileDialog, UsersTable } from "../../../features/manage-users/index.ts";
+import { SectionHeading } from "../../../shared/ui/molecules/SectionHeading";
+import { NewUserDialog, UserProfileDialog, UsersTable } from "../../../features/manage-users";
 
 type UsersPageProps = {
     users: UserRecord[];
-    currentPage: number;
-    totalPages: number;
-    totalItems: number;
-    onPageChange: (page: number) => void;
+    pagination: Pagination;
     onCreateUser: (user: NewUserDraft) => void;
     onUpdateRole: (user: UserRecord, role: "USER" | "MODERATOR") => void;
     onToggleActive: (user: UserRecord) => void;
@@ -20,10 +18,7 @@ type UsersPageProps = {
 
 export function UsersPage({
     users,
-    currentPage,
-    totalPages,
-    totalItems,
-    onPageChange,
+    pagination,
     onCreateUser,
     onUpdateRole,
     onToggleActive,
@@ -103,10 +98,7 @@ export function UsersPage({
             )}
             <UsersTable
                 users={users}
-                currentPage={currentPage}
-                totalPages={totalPages}
-                totalItems={totalItems}
-                onPageChange={onPageChange}
+                pagination={pagination}
                 onEdit={openProfileEditor}
                 onUpdateRole={onUpdateRole}
                 onToggleActive={onToggleActive}

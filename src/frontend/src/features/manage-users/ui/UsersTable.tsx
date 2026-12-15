@@ -1,7 +1,8 @@
-import { Button } from "../../../shared/ui/atoms/Button.tsx";
-import type { UserRecord } from "../../../entities/user/index.ts";
-import { cardClass } from "../../../shared/ui/styles.ts";
-import { PaginationControls } from "../../../shared/ui/molecules/Pagination.tsx";
+import type { Pagination } from "../../../shared/api/types";
+import { Button } from "../../../shared/ui/atoms/Button";
+import type { UserRecord } from "../../../entities/user";
+import { cardClass } from "../../../shared/ui/styles";
+import { PaginationControls } from "../../../shared/ui/molecules/Pagination";
 
 function User({ user, onEdit, onUpdateRole, onToggleActive }: {
     user: UserRecord;
@@ -71,19 +72,13 @@ function User({ user, onEdit, onUpdateRole, onToggleActive }: {
 export function UsersTable(
     {
         users,
-        currentPage,
-        totalPages,
-        totalItems,
-        onPageChange,
+        pagination,
         onEdit,
         onUpdateRole,
         onToggleActive,
     }: {
         users: UserRecord[];
-        currentPage: number;
-        totalPages: number;
-        totalItems: number;
-        onPageChange: (page: number) => void;
+        pagination: Pagination;
         onEdit: (user: UserRecord) => void;
         onUpdateRole: (user: UserRecord, role: "USER" | "MODERATOR") => void;
         onToggleActive: (user: UserRecord) => void;
@@ -127,10 +122,7 @@ export function UsersTable(
                 </table>
             </div>
             <PaginationControls
-                currentPage={currentPage}
-                totalPages={totalPages}
-                totalItems={totalItems}
-                onPageChange={onPageChange}
+                pagination={pagination}
             />
         </div>
     );

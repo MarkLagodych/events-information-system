@@ -1,4 +1,4 @@
-import { apiRequest } from "../../../shared/api/httpClient.ts";
+import { apiRequest } from "../../../shared/api/httpClient";
 
 export async function submitEventComment(eventId: string, body: string) {
     await apiRequest(`/api/events/${eventId}/comments`, {

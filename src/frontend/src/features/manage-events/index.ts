@@ -1,4 +1,4 @@
-export { deleteEvent, updateEvent, createEvent } from "./api/eventApi.ts";
-export { reloadPublicEvents } from "./lib/reloadPublicEvents.ts";
-export type { EventEditForm } from "./ui/EventEditDialog.tsx";
-export { EventEditDialog } from "./ui/EventEditDialog.tsx";
+export { deleteEvent, updateEvent, createEvent } from "./api/eventApi";
+export { reloadPublicEvents } from "./lib/reloadPublicEvents";
+export type { EventEditForm } from "./ui/EventEditDialog";
+export { EventEditDialog } from "./ui/EventEditDialog";

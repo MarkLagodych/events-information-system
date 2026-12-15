@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { useLocation, useMatch, useNavigate } from "react-router";
-import { getEventPath, getPagePath, routePaths } from "./paths.ts";
+import { getEventPath, getPagePath, routePaths } from "./paths";
 
 export function useAppNavigation() {
     const location = useLocation();

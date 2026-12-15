@@ -1,11 +1,11 @@
-import type { Suggestion } from "../../../entities/suggestion/index.ts";
-import { approveVenueRequest, rejectVenueRequest, approveCategoryRequest, rejectCategoryRequest, approveEventRequest, rejectEventRequest, updateVenue } from "../../../features/moderate-requests/index.ts";
-import type { EventRecord, VenueRecord } from "../../../entities/catalog/index.ts";
-import { useServerPage } from "../../../shared/api/useServerPage.ts";
-import { getVenuesPage } from "../../../entities/catalog/index.ts";
+import type { Suggestion } from "../../../entities/suggestion";
+import { approveVenueRequest, rejectVenueRequest, approveCategoryRequest, rejectCategoryRequest, approveEventRequest, rejectEventRequest, updateVenue } from "../../../features/moderate-requests";
+import type { EventRecord, VenueRecord } from "../../../entities/catalog";
+import { useServerPage } from "../../../shared/api/useServerPage";
+import { getVenuesPage } from "../../../entities/catalog";
 import { useEffect } from "react";
-import { formatActionError } from "../../../shared/lib/errors.ts";
-import { ModerationPage } from "./ModerationPage.tsx";
+import { formatActionError } from "../../../shared/lib/errors";
+import { ModerationPage } from "./ModerationPage";
 
 function promptRejectionReason(
     promptMessage: string,
@@ -43,7 +43,7 @@ async function submitSuggestionDecision(
     }
 }
 
-export interface ModerationSectionProps {
+interface ModerationSectionProps {
     pendingEvents: EventRecord[];
     suggestions: Suggestion[];
     onRefreshModerationData: () => Promise<void>;
@@ -122,11 +122,7 @@ export function ModerationSection({
     return (
         <ModerationPage
             events={pendingEvents}
-            venues={venuesPage.items}
-            venuesPage={venuesPage.page}
-            venuesTotalPages={venuesPage.totalPages}
-            venuesTotalItems={venuesPage.totalItems}
-            onVenuesPageChange={venuesPage.setPage}
+            venuesPage={venuesPage}
             suggestions={suggestions}
             onReviewSuggestion={reviewSuggestion}
             onApproveEvent={(id) => void decideEventRequest(id, true)}

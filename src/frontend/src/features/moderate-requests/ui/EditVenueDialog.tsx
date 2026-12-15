@@ -1,10 +1,10 @@
-import { DialogForm } from "../../../shared/ui/organisms/DialogForm.tsx";
-import { Input } from "../../../shared/ui/atoms/Input.tsx";
-import { Button } from "../../../shared/ui/atoms/Button.tsx";
-import type { VenueRecord } from "../../../entities/catalog/index.ts";
+import { DialogForm } from "../../../shared/ui/organisms/DialogForm";
+import { Input } from "../../../shared/ui/atoms/Input";
+import { Button } from "../../../shared/ui/atoms/Button";
+import type { VenueRecord } from "../../../entities/catalog";
 import type { Dispatch, SetStateAction, SubmitEvent } from "react";
-import { cardClass, inputClass } from "../../../shared/ui/styles.ts";
-import { Field } from "../../../shared/ui/molecules/Field.tsx";
+import { cardClass, inputClass } from "../../../shared/ui/styles";
+import { Field } from "../../../shared/ui/molecules/Field";
 
 export type VenueDraft = Pick<VenueRecord, "name" | "address" | "description">;
 

@@ -1,1 +1,1 @@
-export type { BackendVenue, BackendEvent } from "../api/types.ts";
+export type { BackendVenue, BackendEvent } from "../api/types";

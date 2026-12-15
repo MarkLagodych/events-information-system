@@ -1,2 +1,4 @@
-export { useAuthSession } from "./model/useAuthSession.ts";
-export { AuthForm } from "./ui/AuthForm.tsx";
+export { useAuthSession } from "./model/useAuthSession";
+export { AuthForm } from "./ui/AuthForm";
+
+export type { Credentials } from "./model/types";

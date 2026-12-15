@@ -1,8 +1,8 @@
-import { Input } from "../../../shared/ui/atoms/Input.tsx";
-import type { Credentials } from "../model/types.ts";
+import { Input } from "../../../shared/ui/atoms/Input";
+import type { Credentials } from "../model/types";
 import { useState } from "react";
-import { cardClass, buttonPrimary } from "../../../shared/ui/styles.ts";
-import { Field } from "../../../shared/ui/molecules/Field.tsx";
+import { cardClass, buttonPrimary } from "../../../shared/ui/styles";
+import { Field } from "../../../shared/ui/molecules/Field";
 
 type AuthFormProps = {
     mode: "login" | "register";

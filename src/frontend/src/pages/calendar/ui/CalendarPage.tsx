@@ -1,7 +1,7 @@
-import type { EventRecord } from "../../../entities/catalog/index.ts";
-import { SectionHeading } from "../../../shared/ui/molecules/SectionHeading.tsx";
-import { cardClass } from "../../../shared/ui/styles.ts";
-import { formatEventDate } from "../../../entities/catalog/index.ts";
+import type { EventRecord } from "../../../entities/catalog";
+import { SectionHeading } from "../../../shared/ui/molecules/SectionHeading";
+import { cardClass } from "../../../shared/ui/styles";
+import { formatEventDate } from "../../../entities/catalog";
 
 export function CalendarPage(
     { events, onOpen }: { events: EventRecord[]; onOpen: (id: string) => void; },

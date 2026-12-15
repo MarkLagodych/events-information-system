@@ -1,7 +1,7 @@
-import type { EventRecord, VenueRecord, CategoryRecord } from "../../../entities/catalog/index.ts";
-import { deleteEvent, reloadPublicEvents, updateEvent } from "../../../features/manage-events/index.ts";
-import { formatActionError } from "../../../shared/lib/errors.ts";
-import { MyEventsPage } from "./MyEventsPage.tsx";
+import type { EventRecord, VenueRecord, CategoryRecord } from "../../../entities/catalog";
+import { deleteEvent, reloadPublicEvents, updateEvent } from "../../../features/manage-events";
+import { formatActionError } from "../../../shared/lib/errors";
+import { MyEventsPage } from "./MyEventsPage";
 
 function parseTicketPrice(price: string): number {
     return Number(price.replace(/,/g, ".").replace(/[^0-9.]/g, ""));
@@ -40,7 +40,7 @@ function getOwnedEvents(
     );
 }
 
-export interface MyEventsSectionProps {
+interface MyEventsSectionProps {
     events: EventRecord[];
     userId: string | undefined;
     myEventRequests: EventRecord[];

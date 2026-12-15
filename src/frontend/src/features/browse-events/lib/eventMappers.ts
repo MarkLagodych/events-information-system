@@ -1,6 +1,6 @@
-import type { EventRecord, EventFeedbackResponse, CategoryRecord } from "../../../entities/catalog/index.ts";
-import type { AuthenticatedUser, UserRecord } from "../../../entities/user/index.ts";
-import { categoryAndDescendantIds } from "../../../entities/catalog/index.ts";
+import type { EventRecord, EventFeedbackResponse, CategoryRecord } from "../../../entities/catalog";
+import type { AuthenticatedUser, UserRecord } from "../../../entities/user";
+import { categoryAndDescendantIds } from "../../../entities/catalog";
 
 function calculateAverageRating(ratings: Array<number | null>): number | null {
     const nonNullRatings = ratings.filter((rating): rating is number => rating != null);

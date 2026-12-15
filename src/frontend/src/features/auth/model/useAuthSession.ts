@@ -1,11 +1,12 @@
-import { getMyRegistrations } from "../../../entities/registration/index.ts";
-import type { PublicDataResponse } from "../../../entities/catalog/index.ts";
+import { getMyRegistrations, useRegistrationState } from "../../../entities/registration";
+import type { PublicDataResponse } from "../../../entities/catalog";
 import { useState, useCallback, useEffect } from "react";
-import type { AuthenticatedUser } from "../../../entities/user/index.ts";
-import { clearSavedToken, getSavedToken } from "../../../shared/api/httpClient.ts";
-import { loadPublicData } from "../../../entities/catalog/index.ts";
-import { getCurrentUser, authenticate as authenticateWithApi, logout } from "../api/authApi.ts";
-import { getErrorMessage } from "../../../shared/lib/errors.ts";
+import type { AuthenticatedUser } from "../../../entities/user";
+import { clearSavedToken, getSavedToken } from "../../../shared/api/httpClient";
+import { loadPublicData } from "../../../entities/catalog";
+import { getCurrentUser, authenticate as authenticateWithApi, logout } from "../api/authApi";
+import { getErrorMessage } from "../../../shared/lib/errors";
+import type { Credentials } from "./types";
 
 function partitionUserRegistrations(
     registrations: Awaited<ReturnType<typeof getMyRegistrations>>,
@@ -47,37 +48,22 @@ export function useAuthSession(
     const [user, setUser] = useState<AuthenticatedUser | null>(null);
     const [authBusy, setAuthBusy] = useState(false);
     const [authError, setAuthError] = useState("");
-    const [registeredIds, setRegisteredIds] = useState<string[]>([]);
-    const [calendarIds, setCalendarIds] = useState<string[]>([]);
-    const [registrationIds, setRegistrationIds] = useState<
-        Record<string, number>
-    >({});
-    const [pendingPaymentIds, setPendingPaymentIds] = useState<string[]>([]);
+    const registrations = useRegistrationState();
+    const { reset, restore } = registrations;
 
     const clearAuthState = useCallback(() => {
         clearSavedToken();
         setUser(null);
-        setRegisteredIds([]);
-        setCalendarIds([]);
-        setRegistrationIds({});
-        setPendingPaymentIds([]);
-    }, []);
+        reset();
+    }, [reset]);
 
     const loadMyRegistrations = useCallback(async (token: string) => {
         const [registrations, publicData] = await Promise.all([
             getMyRegistrations(token),
             loadPublicData(),
         ]);
-        const {
-            registeredIds,
-            registrationIds,
-            pendingPaymentIds,
-        } = partitionUserRegistrations(registrations, publicData.events);
-        setRegisteredIds(registeredIds);
-        setCalendarIds(registeredIds);
-        setRegistrationIds(registrationIds);
-        setPendingPaymentIds(pendingPaymentIds);
-    }, []);
+        restore(partitionUserRegistrations(registrations, publicData.events));
+    }, [restore]);
 
     useEffect(() => {
         let mounted = true;
@@ -127,7 +113,7 @@ export function useAuthSession(
 
     async function authenticate(
         mode: "login" | "register",
-        credentials: { email: string; login: string; password: string; },
+        credentials: Credentials,
     ) {
         setAuthBusy(true);
         setAuthError("");
@@ -169,14 +155,7 @@ export function useAuthSession(
         authBusy,
         authError,
         setAuthError,
-        registeredIds,
-        setRegisteredIds,
-        calendarIds,
-        setCalendarIds,
-        registrationIds,
-        setRegistrationIds,
-        pendingPaymentIds,
-        setPendingPaymentIds,
+        registrations,
         authenticate,
         signOut,
     };

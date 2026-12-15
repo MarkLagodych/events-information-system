@@ -1,10 +1,10 @@
-import { apiRequest } from "../../../shared/api/httpClient.ts";
-import type { BackendCategory, BackendVenue, BackendEvent } from "./types.ts";
-import { responseItems, withPagination, toPageResult } from "../../../shared/api/pagination.ts";
-import type { PageParams, PageResult } from "../../../shared/api/types.ts";
-import type { VenueRecord, EventRecord } from "../model/types.ts";
-import { formatStatus } from "../../../shared/lib/status.ts";
-import { toEventRecord } from "../lib/eventMapper.ts";
+import { apiRequest } from "../../../shared/api/httpClient";
+import type { BackendCategory, BackendVenue, BackendEvent } from "./types";
+import { responseItems, withPagination, toPageResult } from "../../../shared/api/pagination";
+import type { PageParams, PageResult } from "../../../shared/api/types";
+import type { VenueRecord, EventRecord } from "../model/types";
+import { formatStatus } from "../../../shared/lib/status";
+import { toEventRecord } from "../lib/eventMapper";
 
 export async function loadPublicData() {
     const [categoriesResponse, venuesResponse, eventsResponse] = await Promise

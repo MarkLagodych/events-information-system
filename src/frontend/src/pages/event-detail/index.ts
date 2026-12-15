@@ -1,1 +1,1 @@
-export { EventDetailSection } from "./ui/EventDetailSection.tsx";
+export { EventDetail } from "./ui/EventDetail";

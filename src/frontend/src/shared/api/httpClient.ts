@@ -1,4 +1,4 @@
-import type { ApiResponse } from "./types.ts";
+import type { ApiResponse } from "./types";
 
 export const authTokenKey = "eventis-auth-token";
 

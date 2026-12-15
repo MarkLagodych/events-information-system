@@ -1,7 +1,7 @@
-import type { PageParams, PageResult } from "../../../shared/api/types.ts";
-import type { UserRecord } from "../model/types.ts";
-import { apiRequest } from "../../../shared/api/httpClient.ts";
-import { withPagination, toPageResult } from "../../../shared/api/pagination.ts";
+import type { PageParams, PageResult } from "../../../shared/api/types";
+import type { UserRecord } from "../model/types";
+import { apiRequest } from "../../../shared/api/httpClient";
+import { withPagination, toPageResult } from "../../../shared/api/pagination";
 
 export async function getUsers(
     params: PageParams,

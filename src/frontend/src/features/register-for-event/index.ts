@@ -1,2 +1,2 @@
-export { useEventRegistration } from "./model/useEventRegistration.ts";
-export { RegistrationModal } from "./ui/RegistrationModal.tsx";
+export { useEventRegistration } from "./model/useEventRegistration";
+export { RegistrationModal } from "./ui/RegistrationModal";

@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { inputClass } from "../styles.ts";
+import { inputClass } from "../styles";
 
 export function Input({ className = inputClass, ...props }: ComponentProps<"input">) {
     return <input {...props} className={className} />;

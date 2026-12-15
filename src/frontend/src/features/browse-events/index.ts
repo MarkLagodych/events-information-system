@@ -1,2 +1,2 @@
-export { useCatalogData } from "./model/useCatalogData.ts";
-export { resolveDisplayEvents, filterVisibleEvents } from "./lib/eventMappers.ts";
+export { useCatalogData } from "./model/useCatalogData";
+export { resolveDisplayEvents, filterVisibleEvents } from "./lib/eventMappers";

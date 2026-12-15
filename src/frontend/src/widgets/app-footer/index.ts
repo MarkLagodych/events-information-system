@@ -1,1 +1,1 @@
-export { AppFooter } from "./ui/AppFooter.tsx";
+export { AppFooter } from "./ui/AppFooter";

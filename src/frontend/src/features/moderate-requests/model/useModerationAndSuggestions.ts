@@ -1,10 +1,10 @@
-import type { PublicDataResponse, EventRecord } from "../../../entities/catalog/index.ts";
-import { mapCatalogData, loadPublicData, toEventRecord, indexCatalogLookups } from "../../../entities/catalog/index.ts";
+import type { PublicDataResponse, EventRecord } from "../../../entities/catalog";
+import { mapCatalogData, loadPublicData, toEventRecord, indexCatalogLookups } from "../../../entities/catalog";
 import { useState, useCallback, useEffect } from "react";
-import type { Suggestion, PendingSuggestion, SuggestionDraft } from "../../../entities/suggestion/index.ts";
-import { loadModerationQueue, getMySuggestionRequests, getMyEventRequests, createVenueRequest, createCategoryRequest } from "../api/moderationApi.ts";
-import { mapModerationSuggestions, mapMySuggestions } from "../lib/suggestionMappers.ts";
-import { getErrorMessage } from "../../../shared/lib/errors.ts";
+import type { Suggestion, PendingSuggestion, SuggestionDraft } from "../../../entities/suggestion";
+import { loadModerationQueue, getMySuggestionRequests, getMyEventRequests, createVenueRequest, createCategoryRequest } from "../api/moderationApi";
+import { mapModerationSuggestions, mapMySuggestions } from "../lib/suggestionMappers";
+import { getErrorMessage } from "../../../shared/lib/errors";
 
 interface UseModerationAndSuggestionsParams {
     canModerate: boolean;

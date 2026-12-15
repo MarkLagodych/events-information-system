@@ -1,4 +1,4 @@
-import type { BackendVenue, BackendEvent } from "../../catalog/@x/suggestion.ts";
+import type { BackendVenue, BackendEvent } from "../../catalog/@x/suggestion";
 
 export type BackendVenueRequest = BackendVenue & {
     rejectionReason: string | null;

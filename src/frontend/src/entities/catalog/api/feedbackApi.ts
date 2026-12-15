@@ -1,6 +1,6 @@
-import { apiRequest } from "../../../shared/api/httpClient.ts";
-import type { PageParams, PageResult } from "../../../shared/api/types.ts";
-import { withPagination, toPageResult } from "../../../shared/api/pagination.ts";
+import { apiRequest } from "../../../shared/api/httpClient";
+import type { PageParams, PageResult } from "../../../shared/api/types";
+import { withPagination, toPageResult } from "../../../shared/api/pagination";
 
 export async function getEventFeedback(eventId: string) {
     const [comments, reviews] = await Promise.all([

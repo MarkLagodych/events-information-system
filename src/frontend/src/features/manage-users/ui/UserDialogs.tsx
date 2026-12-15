@@ -1,10 +1,10 @@
-import { DialogForm } from "../../../shared/ui/organisms/DialogForm.tsx";
-import { Input } from "../../../shared/ui/atoms/Input.tsx";
-import { Select } from "../../../shared/ui/atoms/Select.tsx";
-import { Button } from "../../../shared/ui/atoms/Button.tsx";
+import { DialogForm } from "../../../shared/ui/organisms/DialogForm";
+import { Input } from "../../../shared/ui/atoms/Input";
+import { Select } from "../../../shared/ui/atoms/Select";
+import { Button } from "../../../shared/ui/atoms/Button";
 import type { Dispatch, SetStateAction, SubmitEvent } from "react";
-import { cardClass } from "../../../shared/ui/styles.ts";
-import { Field } from "../../../shared/ui/molecules/Field.tsx";
+import { cardClass } from "../../../shared/ui/styles";
+import { Field } from "../../../shared/ui/molecules/Field";
 
 export type NewUserDraft = {
     login: string;

@@ -1,11 +1,11 @@
-import { loadPublicData } from "../../../entities/catalog/index.ts";
-import type { EventRecord } from "../../../entities/catalog/index.ts";
-import { useServerPage } from "../../../shared/api/useServerPage.ts";
-import { getEventRegistrationsPage } from "../../../entities/registration/index.ts";
+import { loadPublicData } from "../../../entities/catalog";
+import type { EventRecord } from "../../../entities/catalog";
+import { useServerPage } from "../../../shared/api/useServerPage";
+import { getEventRegistrationsPage } from "../../../entities/registration";
 import { useState, useEffect } from "react";
-import { formatActionError } from "../../../shared/lib/errors.ts";
-import { confirmEventRegistrationPayment } from "../../../features/confirm-payment/index.ts";
-import { PaymentPage } from "./PaymentPage.tsx";
+import { formatActionError } from "../../../shared/lib/errors";
+import { confirmEventRegistrationPayment } from "../../../features/confirm-payment";
+import { PaymentPage } from "./PaymentPage";
 
 function extractPaidFeeIds(
     publicEvents: Awaited<ReturnType<typeof loadPublicData>>["events"],
@@ -21,7 +21,7 @@ function extractPaidFeeIds(
     );
 }
 
-export interface PaymentsSectionProps {
+interface PaymentsSectionProps {
     events: EventRecord[];
     onFlash: (message: string) => void;
 }
@@ -72,10 +72,7 @@ export function PaymentsSection({ events, onFlash }: PaymentsSectionProps) {
             loading={paymentsPage.loading}
             events={events}
             paidFeeIds={paidFeeIds}
-            currentPage={paymentsPage.page}
-            totalPages={paymentsPage.totalPages}
-            totalItems={paymentsPage.totalItems}
-            onPageChange={paymentsPage.setPage}
+            pagination={paymentsPage}
             onConfirmPayment={(registrationId) => void confirmPayment(registrationId)}
         />
     );

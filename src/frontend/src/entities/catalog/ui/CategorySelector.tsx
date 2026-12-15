@@ -1,7 +1,7 @@
 import type { ChangeEvent } from "react";
-import { Select } from "../../../shared/ui/atoms/Select.tsx";
-import { Button } from "../../../shared/ui/atoms/Button.tsx";
-import type { CategoryRecord } from "../model/types.ts";
+import { Select } from "../../../shared/ui/atoms/Select";
+import { Button } from "../../../shared/ui/atoms/Button";
+import type { CategoryRecord } from "../model/types";
 import { useState } from "react";
 
 function SelectSubcategory(

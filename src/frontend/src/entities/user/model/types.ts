@@ -6,12 +6,6 @@ export type UserRecord = {
     active: boolean;
 };
 
-export type AuthenticatedUser = {
-    id: string;
-    login: string;
-    email: string;
-    role: "USER" | "MODERATOR" | "ADMIN";
-    active: boolean;
-};
+export type AuthenticatedUser = UserRecord;
 
 export type BackendUser = UserRecord;

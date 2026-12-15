@@ -1,13 +1,13 @@
-import { DialogForm } from "../../../shared/ui/organisms/DialogForm.tsx";
-import { Input } from "../../../shared/ui/atoms/Input.tsx";
-import { Button } from "../../../shared/ui/atoms/Button.tsx";
-import type { SuggestionDraft } from "../../../entities/suggestion/index.ts";
-import type { CategoryRecord } from "../../../entities/catalog/index.ts";
+import { DialogForm } from "../../../shared/ui/organisms/DialogForm";
+import { Input } from "../../../shared/ui/atoms/Input";
+import { Button } from "../../../shared/ui/atoms/Button";
+import type { SuggestionDraft } from "../../../entities/suggestion";
+import type { CategoryRecord } from "../../../entities/catalog";
 import { useState } from "react";
-import { categoryPath, CategorySelector } from "../../../entities/catalog/index.ts";
+import { categoryPath, CategorySelector } from "../../../entities/catalog";
 import type { SubmitEvent } from "react";
-import { cardClass, inputClass } from "../../../shared/ui/styles.ts";
-import { Field } from "../../../shared/ui/molecules/Field.tsx";
+import { cardClass, inputClass } from "../../../shared/ui/styles";
+import { Field } from "../../../shared/ui/molecules/Field";
 
 type SuggestionFields = {
     name: string;

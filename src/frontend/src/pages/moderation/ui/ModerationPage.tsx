@@ -1,18 +1,15 @@
+import type { ServerPage } from "../../../shared/api/types";
 import type { SubmitEvent } from "react";
-import type { EventRecord, VenueRecord } from "../../../entities/catalog/index.ts";
-import type { Suggestion } from "../../../entities/suggestion/index.ts";
+import type { EventRecord, VenueRecord } from "../../../entities/catalog";
+import type { Suggestion } from "../../../entities/suggestion";
 import { useState } from "react";
-import type { VenueDraft } from "../../../features/moderate-requests/index.ts";
-import { SectionHeading } from "../../../shared/ui/molecules/SectionHeading.tsx";
-import { PendingEventsPanel, ApprovedVenuesPanel, SuggestionRequestsPanel, EditVenueDialog } from "../../../features/moderate-requests/index.ts";
+import type { VenueDraft } from "../../../features/moderate-requests";
+import { SectionHeading } from "../../../shared/ui/molecules/SectionHeading";
+import { PendingEventsPanel, ApprovedVenuesPanel, SuggestionRequestsPanel, EditVenueDialog } from "../../../features/moderate-requests";
 
 type ModerationPageProps = {
     events: EventRecord[];
-    venues: VenueRecord[];
-    venuesPage: number;
-    venuesTotalPages: number;
-    venuesTotalItems: number;
-    onVenuesPageChange: (page: number) => void;
+    venuesPage: ServerPage<VenueRecord>;
     suggestions: Suggestion[];
     onReviewSuggestion: (suggestion: Suggestion, approved: boolean) => void;
     onApproveEvent: (id: string) => void;
@@ -25,11 +22,7 @@ type ModerationPageProps = {
 
 export function ModerationPage({
     events,
-    venues,
     venuesPage,
-    venuesTotalPages,
-    venuesTotalItems,
-    onVenuesPageChange,
     suggestions,
     onReviewSuggestion,
     onApproveEvent,
@@ -80,11 +73,7 @@ export function ModerationPage({
                     onReject={onRejectEvent}
                 />
                 <ApprovedVenuesPanel
-                    venues={venues}
                     venuesPage={venuesPage}
-                    venuesTotalPages={venuesTotalPages}
-                    venuesTotalItems={venuesTotalItems}
-                    onVenuesPageChange={onVenuesPageChange}
                     onEdit={editVenue}
                 />
                 <SuggestionRequestsPanel

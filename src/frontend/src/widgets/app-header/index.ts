@@ -1,1 +1,1 @@
-export { AppHeader } from "./ui/AppHeader.tsx";
+export { AppHeader } from "./ui/AppHeader";

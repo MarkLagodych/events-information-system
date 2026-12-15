@@ -1,1 +1,1 @@
-export { AuthSection } from "./ui/AuthSection.tsx";
+export { AuthSection } from "./ui/AuthSection";

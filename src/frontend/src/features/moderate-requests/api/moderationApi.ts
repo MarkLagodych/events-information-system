@@ -1,5 +1,5 @@
-import { apiRequest } from "../../../shared/api/httpClient.ts";
-import type { BackendEventRequest, BackendVenueRequest, BackendCategoryRequest } from "../../../entities/suggestion/index.ts";
+import { apiRequest } from "../../../shared/api/httpClient";
+import type { BackendEventRequest, BackendVenueRequest, BackendCategoryRequest } from "../../../entities/suggestion";
 
 export async function loadModerationQueue() {
     const [events, venues, categories] = await Promise.all([

@@ -1,1 +1,1 @@
-export { SuggestPage } from "./ui/SuggestPage.tsx";
+export { SuggestPage } from "./ui/SuggestPage";

@@ -1,7 +1,7 @@
-import { apiRequest } from "../../../shared/api/httpClient.ts";
-import type { BackendRegistration, BackendEventRegistration, BackendEventRegistrationCount } from "./types.ts";
-import type { PageParams, PageResult } from "../../../shared/api/types.ts";
-import { withPagination, toPageResult } from "../../../shared/api/pagination.ts";
+import { apiRequest } from "../../../shared/api/httpClient";
+import type { BackendRegistration, BackendEventRegistration, BackendEventRegistrationCount } from "./types";
+import type { PageParams, PageResult } from "../../../shared/api/types";
+import { withPagination, toPageResult } from "../../../shared/api/pagination";
 
 export async function getMyRegistrations(token: string) {
     const response = await apiRequest<BackendRegistration[]>(

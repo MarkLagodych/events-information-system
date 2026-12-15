@@ -1,4 +1,4 @@
-import { apiRequest } from "../../../shared/api/httpClient.ts";
+import { apiRequest } from "../../../shared/api/httpClient";
 
 export async function createUser(user: {
     email: string;

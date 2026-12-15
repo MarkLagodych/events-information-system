@@ -1,1 +1,1 @@
-export { CalendarPage } from "./ui/CalendarPage.tsx";
+export { CalendarPage } from "./ui/CalendarPage";

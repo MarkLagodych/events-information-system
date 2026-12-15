@@ -21,3 +21,5 @@ export type ServerPage<T> = PageResult<T> & {
     setPage: (page: number) => void;
     reload: () => void;
 };
+
+export type Pagination = Pick<ServerPage<unknown>, "page" | "totalPages" | "totalItems" | "setPage">;

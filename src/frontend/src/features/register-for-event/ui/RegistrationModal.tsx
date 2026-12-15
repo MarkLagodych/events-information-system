@@ -1,9 +1,9 @@
-import { DialogForm } from "../../../shared/ui/organisms/DialogForm.tsx";
-import { Select } from "../../../shared/ui/atoms/Select.tsx";
-import { Button } from "../../../shared/ui/atoms/Button.tsx";
-import type { EventRecord } from "../../../entities/catalog/index.ts";
-import { cardClass } from "../../../shared/ui/styles.ts";
-import { Field } from "../../../shared/ui/molecules/Field.tsx";
+import { DialogForm } from "../../../shared/ui/organisms/DialogForm";
+import { Select } from "../../../shared/ui/atoms/Select";
+import { Button } from "../../../shared/ui/atoms/Button";
+import type { EventRecord } from "../../../entities/catalog";
+import { cardClass } from "../../../shared/ui/styles";
+import { Field } from "../../../shared/ui/molecules/Field";
 
 type RegistrationModalProps = {
     event: EventRecord | null;

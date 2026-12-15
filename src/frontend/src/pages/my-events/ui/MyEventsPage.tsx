@@ -1,11 +1,11 @@
-import type { EventRecord, VenueRecord, CategoryRecord, TicketType } from "../../../entities/catalog/index.ts";
+import type { EventRecord, VenueRecord, CategoryRecord } from "../../../entities/catalog";
 import { useState } from "react";
-import type { EventEditForm } from "../../../features/manage-events/index.ts";
+import type { EventEditForm } from "../../../features/manage-events";
 import type { SubmitEvent } from "react";
-import { SectionHeading } from "../../../shared/ui/molecules/SectionHeading.tsx";
-import { EventRequestCard, OwnedEventCard } from "../../../entities/catalog/index.ts";
-import { cardClass } from "../../../shared/ui/styles.ts";
-import { EventEditDialog } from "../../../features/manage-events/index.ts";
+import { SectionHeading } from "../../../shared/ui/molecules/SectionHeading";
+import { EventRequestCard, OwnedEventCard } from "../../../entities/catalog";
+import { cardClass } from "../../../shared/ui/styles";
+import { EventEditDialog } from "../../../features/manage-events";
 
 export function MyEventsPage(
     {
@@ -35,9 +35,9 @@ export function MyEventsPage(
         start: "",
         end: "",
         venueId: 0,
-        capacity: "" as number | string,
+        capacity: "",
         advancePaymentRequired: false,
-        ticketTypes: [] as TicketType[],
+        ticketTypes: [],
         description: "",
     });
 

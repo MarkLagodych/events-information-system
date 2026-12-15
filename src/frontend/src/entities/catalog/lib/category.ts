@@ -1,4 +1,4 @@
-import type { CategoryRecord } from "../model/types.ts";
+import type { CategoryRecord } from "../model/types";
 
 export function categoryPath(
     category: CategoryRecord,

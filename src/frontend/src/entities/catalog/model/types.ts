@@ -1,4 +1,4 @@
-import type { ServerPage } from "../../../shared/api/types.ts";
+import type { ServerPage } from "../../../shared/api/types";
 
 export type TicketType = { id?: number; name: string; price: string; };
 

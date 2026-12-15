@@ -1,10 +1,10 @@
-import type { VenueRecord, CategoryRecord, EventRecord, EventCreateData } from "../../../entities/catalog/index.ts";
-import type { SuggestionDraft } from "../../../entities/suggestion/index.ts";
-import { createEvent as createEventRequest, reloadPublicEvents } from "../../../features/manage-events/index.ts";
-import { formatActionError } from "../../../shared/lib/errors.ts";
-import { CreateEventPage } from "./CreateEventPage.tsx";
+import type { VenueRecord, CategoryRecord, EventRecord, EventCreateData } from "../../../entities/catalog";
+import type { SuggestionDraft } from "../../../entities/suggestion";
+import { createEvent as createEventRequest, reloadPublicEvents } from "../../../features/manage-events";
+import { formatActionError } from "../../../shared/lib/errors";
+import { CreateEventPage } from "./CreateEventPage";
 
-export interface CreateEventSectionProps {
+interface CreateEventSectionProps {
     venues: VenueRecord[];
     categories: CategoryRecord[];
     onSuggest: (suggestion: SuggestionDraft) => Promise<void>;

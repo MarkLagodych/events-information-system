@@ -1,24 +1,16 @@
-import { DialogForm } from "../../../shared/ui/organisms/DialogForm.tsx";
-import { Input } from "../../../shared/ui/atoms/Input.tsx";
-import { Select } from "../../../shared/ui/atoms/Select.tsx";
-import { Button } from "../../../shared/ui/atoms/Button.tsx";
-import type { TicketType, CategoryRecord, VenueRecord } from "../../../entities/catalog/index.ts";
+import { DialogForm } from "../../../shared/ui/organisms/DialogForm";
+import { Input } from "../../../shared/ui/atoms/Input";
+import { Select } from "../../../shared/ui/atoms/Select";
+import { Button } from "../../../shared/ui/atoms/Button";
+import type { EventRecord, CategoryRecord, VenueRecord } from "../../../entities/catalog";
 import type { Dispatch, SetStateAction, SubmitEvent } from "react";
-import { cardClass, inputClass } from "../../../shared/ui/styles.ts";
-import { Field } from "../../../shared/ui/molecules/Field.tsx";
-import { categoryPath } from "../../../entities/catalog/index.ts";
+import { cardClass, inputClass } from "../../../shared/ui/styles";
+import { Field } from "../../../shared/ui/molecules/Field";
+import { categoryPath } from "../../../entities/catalog";
 
-export type EventEditForm = {
-    title: string;
-    categoryId: number;
-    start: string;
-    end: string;
-    venueId: number;
-    capacity: number | string;
-    advancePaymentRequired: boolean;
-    ticketTypes: TicketType[];
-    description: string;
-};
+export type EventEditForm = Pick<EventRecord,
+    "title" | "categoryId" | "start" | "end" | "venueId" | "advancePaymentRequired" | "ticketTypes" | "description"
+> & { capacity: number | string };
 
 export function EventEditDialog(
     { form, setForm, categories, venues, onSubmit, onClose, onUpdateTicket }: {
@@ -31,6 +23,12 @@ export function EventEditDialog(
         onUpdateTicket: (index: number, key: "name" | "price", value: string) => void;
     },
 ) {
+    const categoriesById = new Map(categories.map((category) => [category.id, category]));
+
+    function setField<K extends keyof EventEditForm>(key: K, value: EventEditForm[K]) {
+        setForm((previous) => ({ ...previous, [key]: value }));
+    }
+
     return (
         <DialogForm
             aria-labelledby="edit-event-title"
@@ -45,31 +43,18 @@ export function EventEditDialog(
                     <Input
                         required
                         value={form.title}
-                        onChange={(event) =>
-                            setForm((prev) => ({
-                                ...prev,
-                                title: event.target.value,
-                            }))}
+                        onChange={(event) => setField("title", event.target.value)}
                     />
                 </Field>
                 <Field label="Category">
                     <Select
                         required
                         value={form.categoryId}
-                        onChange={(event) =>
-                            setForm((prev) => ({
-                                ...prev,
-                                categoryId: Number(event.target.value),
-                            }))}
+                        onChange={(event) => setField("categoryId", Number(event.target.value))}
                     >
                         {categories.map((category) => (
                             <option key={category.id} value={category.id}>
-                                {categoryPath(
-                                    category,
-                                    new Map(
-                                        categories.map((item) => [item.id, item]),
-                                    ),
-                                )}
+                                {categoryPath(category, categoriesById)}
                             </option>
                         ))}
                     </Select>
@@ -79,11 +64,7 @@ export function EventEditDialog(
                         required
                         type="datetime-local"
                         value={form.start}
-                        onChange={(event) =>
-                            setForm((prev) => ({
-                                ...prev,
-                                start: event.target.value,
-                            }))}
+                        onChange={(event) => setField("start", event.target.value)}
                     />
                 </Field>
                 <Field label="End Date and Time">
@@ -91,22 +72,14 @@ export function EventEditDialog(
                         required
                         type="datetime-local"
                         value={form.end}
-                        onChange={(event) =>
-                            setForm((prev) => ({
-                                ...prev,
-                                end: event.target.value,
-                            }))}
+                        onChange={(event) => setField("end", event.target.value)}
                     />
                 </Field>
                 <Field label="Venue">
                     <Select
                         required
                         value={form.venueId}
-                        onChange={(event) =>
-                            setForm((prev) => ({
-                                ...prev,
-                                venueId: Number(event.target.value),
-                            }))}
+                        onChange={(event) => setField("venueId", Number(event.target.value))}
                     >
                         {venues.filter((venue) => venue.status === "Approved").map((
                             venue,
@@ -122,11 +95,7 @@ export function EventEditDialog(
                         type="number"
                         min="1"
                         value={form.capacity}
-                        onChange={(event) =>
-                            setForm((prev) => ({
-                                ...prev,
-                                capacity: event.target.value,
-                            }))}
+                        onChange={(event) => setField("capacity", event.target.value)}
                         placeholder="Leave empty for unlimited"
                     />
                 </Field>
@@ -134,11 +103,7 @@ export function EventEditDialog(
                     <input
                         type="checkbox"
                         checked={form.advancePaymentRequired}
-                        onChange={(event) =>
-                            setForm((prev) => ({
-                                ...prev,
-                                advancePaymentRequired: event.target.checked,
-                            }))}
+                        onChange={(event) => setField("advancePaymentRequired", event.target.checked)}
                     />
                     <span className="text-sm font-bold text-slate-700">
                         Require advance payment
@@ -212,11 +177,7 @@ export function EventEditDialog(
                     <Field label="Description">
                         <textarea
                             value={form.description}
-                            onChange={(event) =>
-                                setForm((prev) => ({
-                                    ...prev,
-                                    description: event.target.value,
-                                }))}
+                            onChange={(event) => setField("description", event.target.value)}
                             className={`${inputClass} min-h-28`}
                         />
                     </Field>

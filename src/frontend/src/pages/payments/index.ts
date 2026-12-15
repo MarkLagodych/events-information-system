@@ -1,1 +1,1 @@
-export { PaymentsSection } from "./ui/PaymentsSection.tsx";
+export { PaymentsSection } from "./ui/PaymentsSection";

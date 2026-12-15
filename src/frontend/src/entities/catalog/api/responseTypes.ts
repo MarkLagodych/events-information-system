@@ -1,5 +1,5 @@
-import { loadPublicData } from "./catalogApi.ts";
-import { getEventFeedback } from "./feedbackApi.ts";
+import { loadPublicData } from "./catalogApi";
+import { getEventFeedback } from "./feedbackApi";
 
 export type PublicDataResponse = Awaited<ReturnType<typeof loadPublicData>>;
 

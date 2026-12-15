@@ -1,1 +1,1 @@
-export { EventsPage } from "./ui/EventsPage.tsx";
+export { EventsPage } from "./ui/EventsPage";

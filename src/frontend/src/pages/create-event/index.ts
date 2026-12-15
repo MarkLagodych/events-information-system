@@ -1,1 +1,1 @@
-export { CreateEventSection } from "./ui/CreateEventSection.tsx";
+export { CreateEventSection } from "./ui/CreateEventSection";

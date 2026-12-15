@@ -1,9 +1,9 @@
-import type { PublicDataResponse } from "../api/responseTypes.ts";
-import type { CategoryRecord, VenueRecord, EventRecord } from "../model/types.ts";
-import { categoryPath, flattenCategories } from "./category.ts";
-import { indexCatalogLookups } from "./catalogLookups.ts";
-import { formatStatus } from "../../../shared/lib/status.ts";
-import { toEventRecord } from "./eventMapper.ts";
+import type { PublicDataResponse } from "../api/responseTypes";
+import type { CategoryRecord, VenueRecord, EventRecord } from "../model/types";
+import { categoryPath, flattenCategories } from "./category";
+import { indexCatalogLookups } from "./catalogLookups";
+import { formatStatus } from "../../../shared/lib/status";
+import { toEventRecord } from "./eventMapper";
 
 function buildCategoryHierarchy(
     rawCategories: PublicDataResponse["categories"],

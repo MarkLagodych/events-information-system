@@ -1,38 +1,51 @@
-import { Button } from "../../../shared/ui/atoms/Button.tsx";
-import type { AuthenticatedUser } from "../../../entities/user/index.ts";
-import { NavButton } from "../../../shared/ui/atoms/NavButton.tsx";
-import { MobileNav } from "../../../shared/ui/atoms/MobileNav.tsx";
+import { Button } from "../../../shared/ui/atoms/Button";
+import type { AuthenticatedUser } from "../../../entities/user";
+import { NavButton } from "../../../shared/ui/atoms/NavButton";
+import { MobileNav } from "../../../shared/ui/atoms/MobileNav";
 
-type AppHeaderProps = {
-    page: string;
+interface HeaderSession {
     user: AuthenticatedUser | null;
     role: string;
     isRegistered: boolean;
     canModerate: boolean;
     isAdmin: boolean;
-    mobileMenu: boolean;
-    onNavigate: (page: string) => void;
-    onToggleMobileMenu: () => void;
-    onSignOut: () => void;
-};
+    signOut: () => void;
+}
 
-export function AppHeader({
-    page,
-    user,
-    role,
-    isRegistered,
-    canModerate,
-    isAdmin,
-    mobileMenu,
-    onNavigate,
-    onToggleMobileMenu,
-    onSignOut,
-}: AppHeaderProps) {
+interface HeaderNavigation {
+    page: string;
+    mobileMenu: boolean;
+    navigate: (page: string) => void;
+    toggleMobileMenu: () => void;
+}
+
+function getMenuItems({ isRegistered, canModerate, isAdmin }: HeaderSession) {
+    const events = { page: "events", label: "Events" };
+    const calendar = { page: "calendar", label: "My Calendar" };
+    const suggest = { page: "suggest", label: "Suggest" };
+    const myEvents = { page: "my-events", label: "My Events" };
+    const create = { page: "create", label: "Create Event" };
+    const management = [
+        ...(canModerate ? [{ page: "moderation", label: "Moderation" }] : []),
+        ...(isAdmin ? [{ page: "users", label: "Users" }, { page: "payments", label: "Payments" }] : []),
+    ];
+
+    return {
+        desktop: [events, ...(isRegistered ? [calendar, suggest, myEvents, create] : []), ...management],
+        mobile: [events, ...(isRegistered ? [calendar, myEvents, create, suggest] : []), ...management],
+    };
+}
+
+export function AppHeader({ session, navigation }: { session: HeaderSession; navigation: HeaderNavigation }) {
+    const { user, role, signOut } = session;
+    const { page, mobileMenu, navigate, toggleMobileMenu } = navigation;
+    const menu = getMenuItems(session);
+
     return (
         <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
             <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
                 <button
-                    onClick={() => onNavigate("events")}
+                    onClick={() => navigate("events")}
                     className="flex items-center gap-2 text-xl font-black tracking-tight text-slate-900"
                 >
                     <span className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-600 text-white">
@@ -41,68 +54,11 @@ export function AppHeader({
                     Eventis
                 </button>
                 <nav className="hidden items-center gap-1 lg:flex">
-                    <NavButton
-                        active={page === "events"}
-                        onClick={() => onNavigate("events")}
-                    >
-                        Events
-                    </NavButton>
-                    {isRegistered && (
-                        <NavButton
-                            active={page === "calendar"}
-                            onClick={() => onNavigate("calendar")}
-                        >
-                            My Calendar
+                    {menu.desktop.map((item) => (
+                        <NavButton key={item.page} active={page === item.page} onClick={() => navigate(item.page)}>
+                            {item.label}
                         </NavButton>
-                    )}
-                    {isRegistered && (
-                        <NavButton
-                            active={page === "suggest"}
-                            onClick={() => onNavigate("suggest")}
-                        >
-                            Suggest
-                        </NavButton>
-                    )}
-                    {isRegistered && (
-                        <NavButton
-                            active={page === "my-events"}
-                            onClick={() => onNavigate("my-events")}
-                        >
-                            My Events
-                        </NavButton>
-                    )}
-                    {isRegistered && (
-                        <NavButton
-                            active={page === "create"}
-                            onClick={() => onNavigate("create")}
-                        >
-                            Create Event
-                        </NavButton>
-                    )}
-                    {canModerate && (
-                        <NavButton
-                            active={page === "moderation"}
-                            onClick={() => onNavigate("moderation")}
-                        >
-                            Moderation
-                        </NavButton>
-                    )}
-                    {isAdmin && (
-                        <NavButton
-                            active={page === "users"}
-                            onClick={() => onNavigate("users")}
-                        >
-                            Users
-                        </NavButton>
-                    )}
-                    {isAdmin && (
-                        <NavButton
-                            active={page === "payments"}
-                            onClick={() => onNavigate("payments")}
-                        >
-                            Payments
-                        </NavButton>
-                    )}
+                    ))}
                 </nav>
 
                 <div className="hidden items-center gap-2 md:flex">
@@ -113,7 +69,7 @@ export function AppHeader({
                                     {user.login} · {role}
                                 </span>
                                 <Button
-                                    onClick={onSignOut}
+                                    onClick={signOut}
                                     variant="secondary"
                                 >
                                     Sign out
@@ -123,13 +79,13 @@ export function AppHeader({
                         : (
                             <>
                                 <Button
-                                    onClick={() => onNavigate("login")}
+                                    onClick={() => navigate("login")}
                                     variant="secondary"
                                 >
                                     Sign in
                                 </Button>
                                 <Button
-                                    onClick={() => onNavigate("register")}
+                                    onClick={() => navigate("register")}
                                     variant="primary"
                                 >
                                     Create account
@@ -139,7 +95,7 @@ export function AppHeader({
                 </div>
 
                 <button
-                    onClick={onToggleMobileMenu}
+                    onClick={toggleMobileMenu}
                     className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold lg:hidden"
                 >
                     Menu
@@ -149,44 +105,11 @@ export function AppHeader({
             {mobileMenu && (
                 <div className="border-t border-slate-200 bg-white px-4 py-6 lg:hidden">
                     <div className="grid gap-4">
-                        <MobileNav onClick={() => onNavigate("events")}>
-                            Events
-                        </MobileNav>
-                        {isRegistered && (
-                            <MobileNav onClick={() => onNavigate("calendar")}>
-                                My Calendar
+                        {menu.mobile.map((item) => (
+                            <MobileNav key={item.page} onClick={() => navigate(item.page)}>
+                                {item.label}
                             </MobileNav>
-                        )}
-                        {isRegistered && (
-                            <MobileNav onClick={() => onNavigate("my-events")}>
-                                My Events
-                            </MobileNav>
-                        )}
-                        {isRegistered && (
-                            <MobileNav onClick={() => onNavigate("create")}>
-                                Create Event
-                            </MobileNav>
-                        )}
-                        {isRegistered && (
-                            <MobileNav onClick={() => onNavigate("suggest")}>
-                                Suggest
-                            </MobileNav>
-                        )}
-                        {canModerate && (
-                            <MobileNav onClick={() => onNavigate("moderation")}>
-                                Moderation
-                            </MobileNav>
-                        )}
-                        {isAdmin && (
-                            <MobileNav onClick={() => onNavigate("users")}>
-                                Users
-                            </MobileNav>
-                        )}
-                        {isAdmin && (
-                            <MobileNav onClick={() => onNavigate("payments")}>
-                                Payments
-                            </MobileNav>
-                        )}
+                        ))}
                         {user
                             ? (
                                 <div className="flex items-center justify-between gap-3">
@@ -194,7 +117,7 @@ export function AppHeader({
                                         {user.login} · {role}
                                     </span>
                                     <Button
-                                        onClick={onSignOut}
+                                        onClick={signOut}
                                         variant="secondary"
                                     >
                                         Sign out
@@ -204,14 +127,14 @@ export function AppHeader({
                             : (
                                 <div className="grid grid-cols-2 gap-3">
                                     <Button
-                                        onClick={() => onNavigate("login")}
+                                        onClick={() => navigate("login")}
                                         variant="secondary"
                                     >
                                         Sign in
                                     </Button>
                                     <Button
                                         onClick={() =>
-                                            onNavigate("register")}
+                                            navigate("register")}
                                         variant="primary"
                                     >
                                         Register

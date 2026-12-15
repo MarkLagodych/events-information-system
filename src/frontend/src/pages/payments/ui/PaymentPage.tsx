@@ -1,24 +1,18 @@
-import { Button } from "../../../shared/ui/atoms/Button.tsx";
-import type { BackendEventRegistration } from "../../../entities/registration/index.ts";
-import { formatEventDate } from "../../../entities/catalog/index.ts";
-import { cardClass } from "../../../shared/ui/styles.ts";
-import { SectionHeading } from "../../../shared/ui/molecules/SectionHeading.tsx";
-import { PaginationControls } from "../../../shared/ui/molecules/Pagination.tsx";
+import type { EventRecord } from "../../../entities/catalog";
+import type { Pagination } from "../../../shared/api/types";
+import { Button } from "../../../shared/ui/atoms/Button";
+import type { BackendEventRegistration } from "../../../entities/registration";
+import { formatEventDate } from "../../../entities/catalog";
+import { cardClass } from "../../../shared/ui/styles";
+import { SectionHeading } from "../../../shared/ui/molecules/SectionHeading";
+import { PaginationControls } from "../../../shared/ui/molecules/Pagination";
 
 type PaymentPageProps = {
     registrations: BackendEventRegistration[];
     loading: boolean;
-    currentPage: number;
-    totalPages: number;
-    totalItems: number;
-    onPageChange: (page: number) => void;
+    pagination: Pagination;
     paidFeeIds: Set<number>;
-    events: Array<{
-        id: string;
-        title: string;
-        start: string;
-        ticketTypes: Array<{ id?: number; name: string; price: string; }>;
-    }>;
+    events: Pick<EventRecord, "id" | "title" | "start" | "ticketTypes">[];
     onConfirmPayment: (registrationId: number) => void;
 };
 
@@ -92,10 +86,7 @@ function PendingPayment(
 export function PaymentPage({
     registrations,
     loading,
-    currentPage,
-    totalPages,
-    totalItems,
-    onPageChange,
+    pagination,
     events,
     paidFeeIds,
     onConfirmPayment,
@@ -153,10 +144,7 @@ export function PaymentPage({
                         </p>
                     )}
                 <PaginationControls
-                    currentPage={currentPage}
-                    totalPages={totalPages}
-                    totalItems={totalItems}
-                    onPageChange={onPageChange}
+                    pagination={pagination}
                 />
             </section>
         </>

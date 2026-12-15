@@ -1,5 +1,5 @@
-import type { EventCreateData } from "../../../entities/catalog/index.ts";
-import { apiRequest } from "../../../shared/api/httpClient.ts";
+import type { EventCreateData } from "../../../entities/catalog";
+import { apiRequest } from "../../../shared/api/httpClient";
 
 export async function createEvent(
     data: EventCreateData,

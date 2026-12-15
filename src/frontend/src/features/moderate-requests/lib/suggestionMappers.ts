@@ -1,6 +1,6 @@
-import type { ModerationQueueResponse, MySuggestionRequestsResponse } from "../api/responseTypes.ts";
-import type { Suggestion, PendingSuggestion } from "../../../entities/suggestion/index.ts";
-import { formatStatus } from "../../../shared/lib/status.ts";
+import type { ModerationQueueResponse, MySuggestionRequestsResponse } from "../api/responseTypes";
+import type { Suggestion, PendingSuggestion } from "../../../entities/suggestion";
+import { formatStatus } from "../../../shared/lib/status";
 
 function invertCategoryIds(
     categoryIds: Record<string, number>,
