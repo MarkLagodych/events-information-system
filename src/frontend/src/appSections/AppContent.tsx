@@ -228,6 +228,7 @@ export function AppContent({
                         onRefreshMyEvents={onRefreshMyEvents}
                         onEventsUpdated={onEventsUpdated}
                         onFlash={onFlash}
+                        currentTime={currentTime}
                     />
                 }
             />

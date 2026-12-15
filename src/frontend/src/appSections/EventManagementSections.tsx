@@ -102,6 +102,7 @@ export interface MyEventsSectionProps {
     onRefreshMyEvents: () => Promise<void>;
     onEventsUpdated: (events: EventRecord[]) => void;
     onFlash: (message: string) => void;
+    currentTime: number;
 }
 
 export function MyEventsSection({
@@ -114,6 +115,7 @@ export function MyEventsSection({
     onRefreshMyEvents,
     onEventsUpdated,
     onFlash,
+    currentTime,
 }: MyEventsSectionProps) {
     async function handleDeleteEvent(event: EventRecord) {
         if (!window.confirm(`Delete "${event.title}"?`)) return;
@@ -150,6 +152,7 @@ export function MyEventsSection({
             onOpen={onSelectEvent}
             onEdit={(event) => void handleEditEvent(event)}
             onDelete={(event) => void handleDeleteEvent(event)}
+            currentTime={currentTime}
         />
     );
 }

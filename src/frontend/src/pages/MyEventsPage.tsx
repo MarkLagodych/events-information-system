@@ -16,6 +16,7 @@ export function MyEventsPage(
         onDelete,
         venues,
         categories,
+        currentTime,
     }: {
         events: EventRecord[];
         requests?: EventRecord[];
@@ -24,6 +25,7 @@ export function MyEventsPage(
         onDelete: (event: EventRecord) => void;
         venues: VenueRecord[];
         categories: CategoryRecord[];
+        currentTime: number;
     },
 ) {
     const [editingEvent, setEditingEvent] = useState<EventRecord | null>(null);
@@ -43,7 +45,7 @@ export function MyEventsPage(
         if (
             event.attendees > 0 ||
             (event.status !== "Rejected" &&
-                new Date(event.start).getTime() <= Date.now())
+                new Date(event.start).getTime() <= currentTime)
         ) {
             return;
         }
@@ -114,7 +116,7 @@ export function MyEventsPage(
 
     function canEditEvent(event: EventRecord): boolean {
         return event.attendees === 0 &&
-            new Date(event.start).getTime() > Date.now();
+            new Date(event.start).getTime() > currentTime;
     }
 
     return (

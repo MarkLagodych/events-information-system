@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useState } from "react";
 import {
     deleteComment,
     getEventFeedback,
@@ -139,14 +139,21 @@ export function useCatalogData({
         );
     }, []);
 
-    useEffect(() => {
-        if (events.length === 0) return;
+    const loadAttendees = useEffectEvent(() => {
         void refreshEventAttendees(events.map((event) => event.id)).catch(
             (error: Error) => {
                 flash(`Could not load attendee counts: ${error.message}`);
             },
         );
-    }, [isRegistered, canModerate, events.length, page]);
+    });
+    // The following effect updates the event array.
+    // Avoid infinite loops by running the effect only when the actual event IDs change,
+    // i.e. when eventIdsKey changes.
+    const eventIdsKey = events.map((event) => event.id).sort().join(",");
+    useEffect(() => {
+        if (eventIdsKey === "") return;
+        loadAttendees();
+    }, [isRegistered, canModerate, eventIdsKey, page]);
 
     const refreshEventFeedback = useCallback(
         async (eventId: string) => {
