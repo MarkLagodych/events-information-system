@@ -80,7 +80,7 @@ public class EventService {
             if (category.getParentId() != null) {
                 children.computeIfAbsent(
                     category.getParentId(),
-                    id -> new ArrayList<>()
+                    _ -> new ArrayList<>()
                 ).add(category.getId());
             }
         }

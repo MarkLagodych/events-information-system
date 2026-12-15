@@ -73,14 +73,18 @@ public class EventRegistrationController {
         @RequestParam(value = "mine", defaultValue = "true") boolean mine,
         @RequestParam(defaultValue = "0") int page,
         @RequestParam(defaultValue = "20") int size,
-        @RequestParam(defaultValue = "startsAt") String primarySortBy,
-        @RequestParam(defaultValue = "userLogin") String secondarySortBy,
+        @RequestParam(defaultValue = "event.startsAt") String primarySortBy,
+        @RequestParam(defaultValue = "user.login") String secondarySortBy,
         @RequestParam(defaultValue = "true") boolean ascending,
         HttpServletRequest request
     ) {
         // TODO: test pagination
-
-        Pageable pageable = HttpUtils.createPageable(page, size, primarySortBy, secondarySortBy, ascending);
+        Pageable pageable = HttpUtils.createPageable(
+            page, size, primarySortBy, secondarySortBy, ascending,
+            "id", "registeredAt", "paymentConfirmedAt",
+            "event.startsAt", "event.endsAt", "event.title",
+            "user.login"
+        );
 
         Page<GetEventRegistrationResponseDto> response =
             mapper.toGetResponseList(
@@ -100,14 +104,18 @@ public class EventRegistrationController {
         @PathVariable("eventId") Long eventId,
         @RequestParam(defaultValue = "0") int page,
         @RequestParam(defaultValue = "20") int size,
-        @RequestParam(defaultValue = "startsAt") String primarySortBy,
-        @RequestParam(defaultValue = "userLogin") String secondarySortBy,
+        @RequestParam(defaultValue = "event.startsAt") String primarySortBy,
+        @RequestParam(defaultValue = "user.login") String secondarySortBy,
         @RequestParam(defaultValue = "true") boolean ascending,
         HttpServletRequest request
     ) {
         // TODO: test pagination
-
-        Pageable pageable = HttpUtils.createPageable(page, size, primarySortBy, secondarySortBy, ascending);
+        Pageable pageable = HttpUtils.createPageable(
+            page, size, primarySortBy, secondarySortBy, ascending,
+            "id", "registeredAt", "paymentConfirmedAt",
+            "event.startsAt", "event.endsAt", "event.title",
+            "user.login"
+        );
 
         Page<GetEventRegistrationResponseDto> response =
             mapper.toGetResponseList(

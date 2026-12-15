@@ -9,14 +9,13 @@ import cz.vut.iis26.eventsis.http.comment.dto.request.PatchedCommentResponseDto;
 import cz.vut.iis26.eventsis.http.comment.dto.response.CreatedCommentResponseDto;
 import cz.vut.iis26.eventsis.http.comment.dto.response.GetCommentResponseDto;
 import cz.vut.iis26.eventsis.http.comment.mapper.CommentPresentationMapper;
+import cz.vut.iis26.eventsis.http.shared.HttpUtils;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalCreatedDto;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalOkDto;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -47,14 +46,9 @@ public class CommentController {
         HttpServletRequest request
     ) {
         // TODO: test pagination
-        Sort.Order primarySort = ascending ? Sort.Order.asc(primarySortBy) : Sort.Order.desc(primarySortBy);
-        Sort.Order secondarySort = ascending ? Sort.Order.asc(secondarySortBy) : Sort.Order.desc(secondarySortBy);
-
-        Pageable pageable = PageRequest.of(
-            page, size, Sort.by(
-                primarySort,
-                secondarySort
-            )
+        Pageable pageable = HttpUtils.createPageable(
+            page, size, primarySortBy, secondarySortBy, ascending,
+            "id", "createdAt"
         );
 
         Page<GetCommentResponseDto> response =

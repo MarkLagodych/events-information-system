@@ -49,8 +49,10 @@ public class EventController {
         HttpServletRequest request
     ) {
         // TODO: test pagination
-
-        Pageable pageable = HttpUtils.createPageable(page, size, primarySortBy, secondarySortBy, ascending);
+        Pageable pageable = HttpUtils.createPageable(
+            page, size, primarySortBy, secondarySortBy, ascending,
+            "id", "title", "startsAt", "endsAt", "capacity"
+        );
 
         Page<ApprovedEventResponseDto> response =
             mapper.toGetApprovedResponseList(
@@ -110,7 +112,10 @@ public class EventController {
         HttpServletRequest request
     ) {
         // TODO: test pagination
-        Pageable pageable = HttpUtils.createPageable(page, size, primarySortBy, secondarySortBy, ascending);
+        Pageable pageable = HttpUtils.createPageable(
+            page, size, primarySortBy, secondarySortBy, ascending,
+            "id", "title", "startsAt", "endsAt", "capacity"
+        );
 
         Page<GetEventResponseDto> response = mapper.toGetResponseList(
             service.getUserOrAll(new GetUserOrAllEventsArgs(mine, status), pageable)

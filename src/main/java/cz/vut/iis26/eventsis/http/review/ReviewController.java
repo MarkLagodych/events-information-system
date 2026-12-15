@@ -41,12 +41,15 @@ public class ReviewController {
         @RequestParam(defaultValue = "0") int page,
         @RequestParam(defaultValue = "20") int size,
         @RequestParam(defaultValue = "rating") String primarySortBy,
-        @RequestParam(defaultValue = "eventId") String secondarySortBy,
+        @RequestParam(defaultValue = "id") String secondarySortBy,
         @RequestParam(defaultValue = "true") boolean ascending,
         HttpServletRequest request
     ) {
         // TODO: test pagination
-        Pageable pageable = HttpUtils.createPageable(page, size, primarySortBy, secondarySortBy, ascending);
+        Pageable pageable = HttpUtils.createPageable(
+            page, size, primarySortBy, secondarySortBy, ascending,
+            "id", "rating"
+        );
 
         Page<GetReviewResponseDto> response =
             mapper.toGetResponseList(service.getAllReviews(eventId, pageable));

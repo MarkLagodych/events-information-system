@@ -42,14 +42,17 @@ public class VenueController {
     public GlobalOkDto getAllApprovedVenues(
         @RequestParam(defaultValue = "0") int page,
         @RequestParam(defaultValue = "20") int size,
-        @RequestParam(defaultValue = "rating") String primarySortBy,
-        @RequestParam(defaultValue = "eventId") String secondarySortBy,
+        @RequestParam(defaultValue = "name") String primarySortBy,
+        @RequestParam(defaultValue = "id") String secondarySortBy,
         @RequestParam(defaultValue = "true") boolean ascending,
         HttpServletRequest request
     ) {
         // TODO: test pagination
 
-        Pageable pageable = HttpUtils.createPageable(page, size, primarySortBy, secondarySortBy, ascending);
+        Pageable pageable = HttpUtils.createPageable(
+            page, size, primarySortBy, secondarySortBy, ascending,
+            "id", "name", "address"
+        );
 
         Page<ApprovedVenueResponseDto> response =
             mapper.toApprovedResponseList(service.getAllApproved(pageable));
@@ -101,14 +104,16 @@ public class VenueController {
         @RequestParam(value = "status", required = false) ApprovalStatus status,
         @RequestParam(defaultValue = "0") int page,
         @RequestParam(defaultValue = "20") int size,
-        @RequestParam(defaultValue = "rating") String primarySortBy,
-        @RequestParam(defaultValue = "eventId") String secondarySortBy,
+        @RequestParam(defaultValue = "name") String primarySortBy,
+        @RequestParam(defaultValue = "id") String secondarySortBy,
         @RequestParam(defaultValue = "true") boolean ascending,
         HttpServletRequest request
     ) {
         // TODO: test pagination
-
-        Pageable pageable = HttpUtils.createPageable(page, size, primarySortBy, secondarySortBy, ascending);
+        Pageable pageable = HttpUtils.createPageable(
+            page, size, primarySortBy, secondarySortBy, ascending,
+            "id", "name", "address"
+        );
 
         Page<GetVenueResponseDto> response = mapper.toGetResponseList(
             service.getUserOrAll(new GetUserOrAllVenuesArgs(mine, status), pageable)
