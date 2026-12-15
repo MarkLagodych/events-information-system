@@ -12,10 +12,54 @@ import {
     BackendVenueRequest,
     Credentials,
     EventCreateData,
+    EventRecord,
+    PageParams,
+    PageResult,
     UserRecord,
+    VenueRecord,
 } from "../types.ts";
+import { formatStatus } from "../appData/helpers.ts";
+import { toEventRecord } from "./eventMapper.ts";
 
 const authTokenKey = "eventis-auth-token";
+
+export function withPagination(
+    path: string,
+    params: PageParams,
+): string {
+    const searchParams = new URLSearchParams({
+        page: String(Math.max(0, params.page - 1)),
+        size: String(params.pageSize),
+    });
+    return `${path}?${searchParams.toString()}`;
+}
+
+export function toPageResult<TRaw, TItem>(
+    raw: ApiResponse<{
+        content?: TRaw[];
+        number?: number;
+        totalPages?: number;
+        totalElements?: number;
+    }>,
+    mapItem: (item: TRaw) => TItem,
+): PageResult<TItem> {
+    const details = raw.data?.details;
+    return {
+        items: (details?.content ?? []).map(mapItem),
+        page: (details?.number ?? 0) + 1,
+        totalPages: Math.max(1, details?.totalPages ?? 0),
+        totalItems: details?.totalElements ?? 0,
+    };
+}
+
+function responseItems<T>(
+    response: ApiResponse<T[] | { content?: T[] }>,
+): T[] {
+    const details = response.data?.details;
+    if (!details) return [];
+    if (Array.isArray(details)) return details;
+    return details.content ?? [];
+}
 
 export async function apiRequest<T>(
     path: string,
@@ -25,11 +69,12 @@ export async function apiRequest<T>(
     headers.set("Content-Type", "application/json");
     const token = window.localStorage.getItem(authTokenKey);
     const method = (options.method ?? "GET").toUpperCase();
+    const requestPath = path.split("?", 1)[0];
     const isPublicGet = method === "GET" && (
-        path === "/api/categories" ||
-        path === "/api/venues" ||
-        path === "/api/events" ||
-        /^\/api\/events\/[^/]+$/.test(path)
+        requestPath === "/api/categories" ||
+        requestPath === "/api/venues" ||
+        requestPath === "/api/events" ||
+        /^\/api\/events\/[^/]+$/.test(requestPath)
     );
     if (token && !headers.has("Authorization") && !isPublicGet) {
         headers.set("Authorization", `Bearer ${token}`);
@@ -60,15 +105,21 @@ export async function apiRequest<T>(
 export async function loadPublicData() {
     const [categoriesResponse, venuesResponse, eventsResponse] = await Promise
         .all([
-            apiRequest<BackendCategory[]>("/api/categories"),
-            apiRequest<BackendVenue[]>("/api/venues"),
-            apiRequest<BackendEvent[]>("/api/events"),
+            apiRequest<BackendCategory[] | { content?: BackendCategory[] }>(
+                "/api/categories",
+            ),
+            apiRequest<BackendVenue[] | { content?: BackendVenue[] }>(
+                "/api/venues",
+            ),
+            apiRequest<BackendEvent[] | { content?: BackendEvent[] }>(
+                "/api/events",
+            ),
         ]);
 
     return {
-        categories: categoriesResponse.data?.details ?? [],
-        venues: venuesResponse.data?.details ?? [],
-        events: eventsResponse.data?.details ?? [],
+        categories: responseItems(categoriesResponse),
+        venues: responseItems(venuesResponse),
+        events: responseItems(eventsResponse),
     };
 }
 
@@ -151,6 +202,35 @@ export async function getAllEventRegistrations() {
     return response.data?.details ?? [];
 }
 
+export async function getEventRegistrationsPage(
+    params: PageParams,
+): Promise<PageResult<BackendEventRegistration>> {
+    const response = await apiRequest<{
+        content?: BackendEventRegistration[];
+        number?: number;
+        totalPages?: number;
+        totalElements?: number;
+    }>(
+        `${withPagination("/api/event-registrations", params)}&mine=false`,
+    );
+    return toPageResult(response, (registration) => registration);
+}
+
+export async function getVenuesPage(
+    params: PageParams,
+): Promise<PageResult<VenueRecord>> {
+    const response = await apiRequest<{
+        content?: VenueRecord[];
+        number?: number;
+        totalPages?: number;
+        totalElements?: number;
+    }>(withPagination("/api/venues", params));
+    return toPageResult(response, (venue) => ({
+        ...venue,
+        status: formatStatus(venue.status),
+    }));
+}
+
 export async function confirmEventRegistrationPayment(registrationId: number) {
     await apiRequest(`/api/event-registrations/${registrationId}`, {
         method: "PATCH",
@@ -162,6 +242,20 @@ export async function getEventRegistrationCount(eventId: string) {
         `/api/events/${eventId}/registrations/count`,
     );
     return response.data?.details?.count ?? 0;
+}
+
+export async function getEventsPage(
+    params: PageParams,
+    categoriesById: Map<number, BackendCategory>,
+    venuesById: Map<number, BackendVenue>,
+): Promise<PageResult<EventRecord>> {
+    const response = await apiRequest<{
+        content?: BackendEvent[];
+        number?: number;
+        totalPages?: number;
+        totalElements?: number;
+    }>(withPagination("/api/events", params));
+    return toPageResult(response, (event) => toEventRecord(event, categoriesById, venuesById));
 }
 
 export async function registerForEvent(
@@ -349,9 +443,16 @@ export async function rejectCategoryRequest(
     });
 }
 
-export async function getUsers() {
-    const response = await apiRequest<UserRecord[]>("/api/users");
-    return response.data?.details ?? [];
+export async function getUsers(
+    params: PageParams,
+): Promise<PageResult<UserRecord>> {
+    const response = await apiRequest<{
+        content?: UserRecord[];
+        number?: number;
+        totalPages?: number;
+        totalElements?: number;
+    }>(withPagination("/api/users", params));
+    return toPageResult(response, (user) => user);
 }
 
 export async function getUserLogin(userId: string): Promise<string | null> {
@@ -406,6 +507,36 @@ export async function getEventFeedback(eventId: string) {
         comments: comments.data?.details ?? [],
         reviews: reviews.data?.details ?? [],
     };
+}
+
+export async function getEventCommentsPage(
+    eventId: string,
+    params: PageParams,
+): Promise<PageResult<BackendComment>> {
+    const response = await apiRequest<{
+        content?: BackendComment[];
+        number?: number;
+        totalPages?: number;
+        totalElements?: number;
+    }>(
+        withPagination(`/api/events/${eventId}/comments`, params),
+    );
+    return toPageResult(response, (comment) => comment);
+}
+
+export async function getEventReviewsPage(
+    eventId: string,
+    params: PageParams,
+): Promise<PageResult<BackendReview>> {
+    const response = await apiRequest<{
+        content?: BackendReview[];
+        number?: number;
+        totalPages?: number;
+        totalElements?: number;
+    }>(
+        withPagination(`/api/events/${eventId}/reviews`, params),
+    );
+    return toPageResult(response, (review) => review);
 }
 
 export type BackendComment = {

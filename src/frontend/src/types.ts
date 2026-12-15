@@ -104,6 +104,27 @@ export type ApiResponse<T> = {
     error?: { message?: string; details?: unknown };
 };
 
+export interface PageParams {
+    page: number;
+    pageSize: number;
+}
+
+export interface PageResult<T> {
+    items: T[];
+    page: number;
+    totalPages: number;
+    totalItems: number;
+}
+
+export type ServerPage<T> = PageResult<T> & {
+    error: string;
+    loading: boolean;
+    setPage: (page: number) => void;
+    reload: () => void;
+};
+
+export type EventFeedbackPage = ServerPage<EventReview>;
+
 export type BackendCategory = {
     id: number;
     name: string;

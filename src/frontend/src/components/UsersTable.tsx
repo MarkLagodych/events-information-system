@@ -1,4 +1,5 @@
 import { UserRecord } from "../types.ts";
+import { PaginationControls } from "./Pagination.tsx";
 import { buttonSecondary, cardClass } from "./utils.tsx";
 
 function User({ user, onEdit, onUpdateRole, onToggleActive }: {
@@ -68,8 +69,21 @@ function User({ user, onEdit, onUpdateRole, onToggleActive }: {
 }
 
 export function UsersTable(
-    { users, onEdit, onUpdateRole, onToggleActive }: {
+    {
+        users,
+        currentPage,
+        totalPages,
+        totalItems,
+        onPageChange,
+        onEdit,
+        onUpdateRole,
+        onToggleActive,
+    }: {
         users: UserRecord[];
+        currentPage: number;
+        totalPages: number;
+        totalItems: number;
+        onPageChange: (page: number) => void;
         onEdit: (user: UserRecord) => void;
         onUpdateRole: (user: UserRecord, role: "USER" | "MODERATOR") => void;
         onToggleActive: (user: UserRecord) => void;
@@ -112,6 +126,12 @@ export function UsersTable(
                     </tbody>
                 </table>
             </div>
+            <PaginationControls
+                currentPage={currentPage}
+                totalPages={totalPages}
+                totalItems={totalItems}
+                onPageChange={onPageChange}
+            />
         </div>
     );
 }

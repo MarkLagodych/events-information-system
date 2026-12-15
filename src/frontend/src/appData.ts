@@ -12,3 +12,4 @@ export { useAdminUsers } from "./appData/useAdminUsers.ts";
 export { useCatalogData } from "./appData/useCatalogData.ts";
 export { useEventRegistration } from "./appData/useEventRegistration.ts";
 export { useModerationAndSuggestions } from "./appData/useModerationAndSuggestions.ts";
+export { useServerPage } from "./appData/useServerPage.ts";

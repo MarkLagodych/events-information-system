@@ -5,8 +5,10 @@ import { SuggestPage } from "../pages/SuggestPage.tsx";
 import {
     AuthenticatedUser,
     CategoryRecord,
+    EventFeedbackPage,
     EventRecord,
     PendingSuggestion,
+    ServerPage,
     Suggestion,
     SuggestionDraft,
     UserRecord,
@@ -32,12 +34,18 @@ export interface AppContentProps {
     authBusy: boolean;
     authError: string;
     events: EventRecord[];
+    eventsPage: ServerPage<EventRecord>;
     visibleEvents: EventRecord[];
     selectedEvent?: EventRecord;
+    commentsPage: EventFeedbackPage;
+    reviewsPage: EventFeedbackPage;
     eventsLoading: boolean;
     eventsError: string;
     venues: VenueRecord[];
     users: UserRecord[];
+    currentPage: number;
+    totalPages: number;
+    totalItems: number;
     categories: CategoryRecord[];
     pendingEvents: EventRecord[];
     suggestions: Suggestion[];
@@ -70,7 +78,8 @@ export interface AppContentProps {
     onEventsUpdated: (events: EventRecord[]) => void;
     onRefreshMyEvents: () => Promise<void>;
     onRefreshModerationData: () => Promise<void>;
-    onUsersUpdated: (users: UserRecord[]) => void;
+    onPageChange: (page: number) => void;
+    onReloadUsers: () => void;
     onQueryChange: (query: string) => void;
     onCategoryChange: (category: CategoryRecord | null) => void;
     onFlash: (message: string) => void;
@@ -84,12 +93,18 @@ export function AppContent({
     authBusy,
     authError,
     events,
+    eventsPage,
     visibleEvents,
     selectedEvent,
+    commentsPage,
+    reviewsPage,
     eventsLoading,
     eventsError,
     venues,
     users,
+    currentPage,
+    totalPages,
+    totalItems,
     categories,
     pendingEvents,
     suggestions,
@@ -115,17 +130,22 @@ export function AppContent({
     onEventsUpdated,
     onRefreshMyEvents,
     onRefreshModerationData,
-    onUsersUpdated,
+    onPageChange,
+    onReloadUsers,
     onQueryChange,
     onCategoryChange,
     onFlash,
 }: AppContentProps) {
-    const eventsPage = (
+    const eventsPageView = (
         <EventsPage
             events={visibleEvents}
+            currentPage={eventsPage.page}
+            totalPages={eventsPage.totalPages}
+            totalItems={eventsPage.totalItems}
+            onPageChange={eventsPage.setPage}
             categories={categories}
-            loading={eventsLoading}
-            error={eventsError}
+            loading={eventsLoading || eventsPage.loading}
+            error={eventsPage.error || eventsError}
             query={query}
             setQuery={onQueryChange}
             setCategory={onCategoryChange}
@@ -139,14 +159,16 @@ export function AppContent({
 
     return (
         <Routes>
-            <Route path="/" element={eventsPage} />
-            <Route path="/spa/events" element={eventsPage} />
+            <Route path="/" element={eventsPageView} />
+            <Route path="/spa/events" element={eventsPageView} />
             <Route
                 path="/spa/events/:eventId"
                 element={selectedEvent
                     ? (
                         <EventDetailSection
                             event={selectedEvent}
+                            commentsPage={commentsPage}
+                            reviewsPage={reviewsPage}
                             registered={registeredIds.includes(
                                 selectedEvent.id,
                             )}
@@ -164,7 +186,7 @@ export function AppContent({
                             onEditReview={onEditReview}
                         />
                     )
-                    : eventsPage}
+                    : eventsPageView}
             />
             <Route
                 path="/spa/login"
@@ -213,7 +235,7 @@ export function AppContent({
                             onSubmit={(suggestion) => void onSubmitSuggestion(suggestion)}
                         />
                     )
-                    : eventsPage}
+                    : eventsPageView}
             />
             <Route
                 path="/spa/my-events"
@@ -250,7 +272,6 @@ export function AppContent({
                 element={
                     <ModerationSection
                         pendingEvents={pendingEvents}
-                        venues={venues}
                         suggestions={suggestions}
                         onRefreshModerationData={onRefreshModerationData}
                         onFlash={onFlash}
@@ -261,14 +282,18 @@ export function AppContent({
                 path="/spa/payments"
                 element={isAdmin
                     ? <PaymentsSection events={events} onFlash={onFlash} />
-                    : eventsPage}
+                    : eventsPageView}
             />
             <Route
                 path="/spa/users"
                 element={
                     <UsersSection
                         users={users}
-                        onUsersUpdated={onUsersUpdated}
+                        currentPage={currentPage}
+                        totalPages={totalPages}
+                        totalItems={totalItems}
+                        onPageChange={onPageChange}
+                        onReloadUsers={onReloadUsers}
                         onFlash={onFlash}
                     />
                 }

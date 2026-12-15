@@ -2,10 +2,15 @@ import { formatEventDate } from "../services/eventMapper.ts";
 import { CategoryRecord, EventRecord } from "../types.ts";
 import { buttonPrimary, cardClass, inputClass } from "../components/utils.tsx";
 import { CategorySelector } from "../components/CategorySelector.tsx";
+import { PaginationControls } from "../components/Pagination.tsx";
 
 export function EventsPage(
     {
         events,
+        currentPage,
+        totalPages,
+        totalItems,
+        onPageChange,
         categories,
         loading,
         error,
@@ -19,6 +24,10 @@ export function EventsPage(
         currentTime,
     }: {
         events: EventRecord[];
+        currentPage: number;
+        totalPages: number;
+        totalItems: number;
+        onPageChange: (page: number) => void;
         categories: CategoryRecord[];
         loading: boolean;
         error: string;
@@ -155,20 +164,25 @@ export function EventsPage(
                         </div>
                     </article>
                 ))}
+                {events.length === 0 && (
+                    <div className={`p-10 text-center ${cardClass} md:col-span-2 xl:col-span-3`}>
+                        <p className="text-lg font-bold">
+                            {loading
+                                ? "Loading events..."
+                                : error
+                                ? "Events could not be loaded."
+                                : "No events are available yet."}
+                        </p>
+                        {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+                    </div>
+                )}
             </div>
-
-            {events.length === 0 && (
-                <div className={`mt-6 p-10 text-center ${cardClass}`}>
-                    <p className="text-lg font-bold">
-                        {loading
-                            ? "Loading events..."
-                            : error
-                            ? "Events could not be loaded."
-                            : "No events are available yet."}
-                    </p>
-                    {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
-                </div>
-            )}
+            <PaginationControls
+                currentPage={currentPage}
+                totalPages={totalPages}
+                totalItems={totalItems}
+                onPageChange={onPageChange}
+            />
         </>
     );
 }

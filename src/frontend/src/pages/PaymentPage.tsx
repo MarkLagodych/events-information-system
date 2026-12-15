@@ -1,11 +1,16 @@
 import { BackendEventRegistration } from "../types.ts";
 import { formatEventDate } from "../services/eventMapper.ts";
 import { SectionHeading } from "../components/nav.tsx";
+import { PaginationControls } from "../components/Pagination.tsx";
 import { buttonPrimary, cardClass } from "../components/utils.tsx";
 
 type PaymentPageProps = {
     registrations: BackendEventRegistration[];
     loading: boolean;
+    currentPage: number;
+    totalPages: number;
+    totalItems: number;
+    onPageChange: (page: number) => void;
     paidFeeIds: Set<number>;
     events: Array<{
         id: string;
@@ -86,6 +91,10 @@ function PendingPayment(
 export function PaymentPage({
     registrations,
     loading,
+    currentPage,
+    totalPages,
+    totalItems,
+    onPageChange,
     events,
     paidFeeIds,
     onConfirmPayment,
@@ -142,6 +151,12 @@ export function PaymentPage({
                                 : "No paid registrations are waiting for payment confirmation."}
                         </p>
                     )}
+                <PaginationControls
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    totalItems={totalItems}
+                    onPageChange={onPageChange}
+                />
             </section>
         </>
     );

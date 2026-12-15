@@ -1,5 +1,6 @@
 import { EventRecord, Suggestion, VenueRecord } from "../types.ts";
 import { formatEventDate } from "../services/eventMapper.ts";
+import { PaginationControls } from "./Pagination.tsx";
 import { buttonPrimary, buttonSecondary, cardClass } from "./utils.tsx";
 
 export function PendingEventsPanel(
@@ -53,8 +54,19 @@ export function PendingEventsPanel(
 }
 
 export function ApprovedVenuesPanel(
-    { venues, onEdit }: {
+    {
+        venues,
+        venuesPage,
+        venuesTotalPages,
+        venuesTotalItems,
+        onVenuesPageChange,
+        onEdit,
+    }: {
         venues: VenueRecord[];
+        venuesPage: number;
+        venuesTotalPages: number;
+        venuesTotalItems: number;
+        onVenuesPageChange: (page: number) => void;
         onEdit: (venue: VenueRecord) => void;
     },
 ) {
@@ -80,6 +92,12 @@ export function ApprovedVenuesPanel(
                     </p>
                 )}
             </div>
+            <PaginationControls
+                currentPage={venuesPage}
+                totalPages={venuesTotalPages}
+                totalItems={venuesTotalItems}
+                onPageChange={onVenuesPageChange}
+            />
         </section>
     );
 }

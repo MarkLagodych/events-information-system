@@ -1,24 +1,19 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { getUsers } from "../services/api.ts";
-import { UserRecord } from "../types.ts";
-import { getErrorMessage } from "./helpers.ts";
+import { useServerPage } from "./useServerPage.ts";
 
 export function useAdminUsers(
     isAdmin: boolean,
     page: string,
     flash: (message: string) => void,
 ) {
-    const [users, setUsers] = useState<UserRecord[]>([]);
+    const usersPage = useServerPage(getUsers, 10, isAdmin && page === "users");
 
     useEffect(() => {
-        if (isAdmin && page === "users") {
-            getUsers()
-                .then(setUsers)
-                .catch((error: unknown) =>
-                    flash(`Could not load users: ${getErrorMessage(error)}`)
-                );
+        if (usersPage.error) {
+            flash(`Could not load users: ${usersPage.error}`);
         }
-    }, [page, isAdmin, flash]);
+    }, [usersPage.error, flash]);
 
-    return { users, setUsers };
+    return usersPage;
 }

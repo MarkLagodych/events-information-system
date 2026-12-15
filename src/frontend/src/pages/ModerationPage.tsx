@@ -11,6 +11,10 @@ import {
 type ModerationPageProps = {
     events: EventRecord[];
     venues: VenueRecord[];
+    venuesPage: number;
+    venuesTotalPages: number;
+    venuesTotalItems: number;
+    onVenuesPageChange: (page: number) => void;
     suggestions: Suggestion[];
     onReviewSuggestion: (suggestion: Suggestion, approved: boolean) => void;
     onApproveEvent: (id: string) => void;
@@ -24,6 +28,10 @@ type ModerationPageProps = {
 export function ModerationPage({
     events,
     venues,
+    venuesPage,
+    venuesTotalPages,
+    venuesTotalItems,
+    onVenuesPageChange,
     suggestions,
     onReviewSuggestion,
     onApproveEvent,
@@ -73,7 +81,14 @@ export function ModerationPage({
                     onApprove={onApproveEvent}
                     onReject={onRejectEvent}
                 />
-                <ApprovedVenuesPanel venues={venues} onEdit={editVenue} />
+                <ApprovedVenuesPanel
+                    venues={venues}
+                    venuesPage={venuesPage}
+                    venuesTotalPages={venuesTotalPages}
+                    venuesTotalItems={venuesTotalItems}
+                    onVenuesPageChange={onVenuesPageChange}
+                    onEdit={editVenue}
+                />
                 <SuggestionRequestsPanel
                     suggestions={suggestions}
                     onReview={onReviewSuggestion}

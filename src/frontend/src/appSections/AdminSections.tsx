@@ -1,15 +1,16 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { ModerationPage } from "../pages/ModerationPage.tsx";
 import { PaymentPage } from "../pages/PaymentPage.tsx";
 import { UsersPage } from "../pages/UsersPage.tsx";
+import { useServerPage } from "../appData/useServerPage.ts";
 import {
     approveCategoryRequest,
     approveEventRequest,
     approveVenueRequest,
     confirmEventRegistrationPayment,
     createUser as createUserRequest,
-    getAllEventRegistrations,
-    getUsers,
+    getEventRegistrationsPage,
+    getVenuesPage,
     loadPublicData,
     rejectCategoryRequest,
     rejectEventRequest,
@@ -19,13 +20,7 @@ import {
     updateUserProfile,
     updateVenue,
 } from "../services/api.ts";
-import {
-    BackendEventRegistration,
-    EventRecord,
-    Suggestion,
-    UserRecord,
-    VenueRecord,
-} from "../types.ts";
+import { EventRecord, Suggestion, UserRecord, VenueRecord } from "../types.ts";
 import { formatActionError } from "./helpers.ts";
 
 function promptRejectionReason(
@@ -80,7 +75,6 @@ function extractPaidFeeIds(
 
 export interface ModerationSectionProps {
     pendingEvents: EventRecord[];
-    venues: VenueRecord[];
     suggestions: Suggestion[];
     onRefreshModerationData: () => Promise<void>;
     onFlash: (message: string) => void;
@@ -88,11 +82,18 @@ export interface ModerationSectionProps {
 
 export function ModerationSection({
     pendingEvents,
-    venues,
     suggestions,
     onRefreshModerationData,
     onFlash,
 }: ModerationSectionProps) {
+    const venuesPage = useServerPage(getVenuesPage, 10);
+
+    useEffect(() => {
+        if (venuesPage.error) {
+            onFlash(formatActionError("Could not load venues", venuesPage.error));
+        }
+    }, [venuesPage.error, onFlash]);
+
     async function decideEventRequest(id: string, approved: boolean) {
         let rejectionReason = "";
         if (!approved) {
@@ -140,6 +141,7 @@ export function ModerationSection({
     ) {
         try {
             await updateVenue(venue.id, changes);
+            venuesPage.reload();
             await onRefreshModerationData();
             onFlash("Venue updated.");
         } catch (error) {
@@ -150,7 +152,11 @@ export function ModerationSection({
     return (
         <ModerationPage
             events={pendingEvents}
-            venues={venues}
+            venues={venuesPage.items}
+            venuesPage={venuesPage.page}
+            venuesTotalPages={venuesPage.totalPages}
+            venuesTotalItems={venuesPage.totalItems}
+            onVenuesPageChange={venuesPage.setPage}
             suggestions={suggestions}
             onReviewSuggestion={reviewSuggestion}
             onApproveEvent={(id) => void decideEventRequest(id, true)}
@@ -166,36 +172,39 @@ export interface PaymentsSectionProps {
 }
 
 export function PaymentsSection({ events, onFlash }: PaymentsSectionProps) {
-    const [registrations, setRegistrations] = useState<
-        BackendEventRegistration[]
-    >([]);
+    const paymentsPage = useServerPage(getEventRegistrationsPage, 10);
     const [paidFeeIds, setPaidFeeIds] = useState<Set<number>>(new Set());
-    const [loading, setLoading] = useState(true);
-
-    const refreshPayments = useCallback(async () => {
-        setLoading(true);
-        try {
-            const [items, publicData] = await Promise.all([
-                getAllEventRegistrations(),
-                loadPublicData(),
-            ]);
-            setRegistrations(items);
-            setPaidFeeIds(extractPaidFeeIds(publicData.events));
-        } finally {
-            setLoading(false);
-        }
-    }, []);
 
     useEffect(() => {
-        refreshPayments().catch((error: unknown) => {
-            onFlash(formatActionError("Could not load payments", error));
-        });
-    }, [refreshPayments, onFlash]);
+        let active = true;
+        loadPublicData()
+            .then((publicData) => {
+                if (!active) return;
+                setPaidFeeIds(extractPaidFeeIds(publicData.events));
+            })
+            .catch((error: unknown) => {
+                if (active) {
+                    onFlash(formatActionError("Could not load payments", error));
+                }
+            });
+
+        return () => {
+            active = false;
+        };
+    }, [onFlash]);
+
+    useEffect(() => {
+        if (paymentsPage.error) {
+            onFlash(
+                formatActionError("Could not load payments", paymentsPage.error),
+            );
+        }
+    }, [paymentsPage.error, onFlash]);
 
     async function confirmPayment(registrationId: number) {
         try {
             await confirmEventRegistrationPayment(registrationId);
-            await refreshPayments();
+            paymentsPage.reload();
             onFlash("Payment confirmed.");
         } catch (error) {
             onFlash(formatActionError("Could not confirm payment", error));
@@ -204,10 +213,14 @@ export function PaymentsSection({ events, onFlash }: PaymentsSectionProps) {
 
     return (
         <PaymentPage
-            registrations={registrations}
-            loading={loading}
+            registrations={paymentsPage.items}
+            loading={paymentsPage.loading}
             events={events}
             paidFeeIds={paidFeeIds}
+            currentPage={paymentsPage.page}
+            totalPages={paymentsPage.totalPages}
+            totalItems={paymentsPage.totalItems}
+            onPageChange={paymentsPage.setPage}
             onConfirmPayment={(registrationId) => void confirmPayment(registrationId)}
         />
     );
@@ -215,11 +228,23 @@ export function PaymentsSection({ events, onFlash }: PaymentsSectionProps) {
 
 export interface UsersSectionProps {
     users: UserRecord[];
-    onUsersUpdated: (users: UserRecord[]) => void;
+    currentPage: number;
+    totalPages: number;
+    totalItems: number;
+    onPageChange: (page: number) => void;
+    onReloadUsers: () => void;
     onFlash: (message: string) => void;
 }
 
-export function UsersSection({ users, onUsersUpdated, onFlash }: UsersSectionProps) {
+export function UsersSection({
+    users,
+    currentPage,
+    totalPages,
+    totalItems,
+    onPageChange,
+    onReloadUsers,
+    onFlash,
+}: UsersSectionProps) {
     async function createAdminUser(details: {
         login: string;
         email: string;
@@ -228,7 +253,7 @@ export function UsersSection({ users, onUsersUpdated, onFlash }: UsersSectionPro
     }) {
         try {
             await createUserRequest(details);
-            onUsersUpdated(await getUsers());
+            onReloadUsers();
             onFlash("User account created.");
         } catch (error) {
             onFlash(formatActionError("Could not create user", error));
@@ -242,7 +267,7 @@ export function UsersSection({ users, onUsersUpdated, onFlash }: UsersSectionPro
     ) {
         try {
             await updateUserProfile(target.id, { email, login });
-            onUsersUpdated(await getUsers());
+            onReloadUsers();
             onFlash("User profile updated.");
         } catch (error) {
             onFlash(formatActionError("Could not update user profile", error));
@@ -255,7 +280,7 @@ export function UsersSection({ users, onUsersUpdated, onFlash }: UsersSectionPro
     ) {
         try {
             await setUserRole(target.id, nextRole);
-            onUsersUpdated(await getUsers());
+            onReloadUsers();
             onFlash("User role updated.");
         } catch (error) {
             onFlash(formatActionError("Could not update user role", error));
@@ -265,7 +290,7 @@ export function UsersSection({ users, onUsersUpdated, onFlash }: UsersSectionPro
     async function toggleUserActive(target: UserRecord) {
         try {
             await setUserActive(target.id, !target.active);
-            onUsersUpdated(await getUsers());
+            onReloadUsers();
             onFlash(target.active ? "User blocked." : "User activated.");
         } catch (error) {
             onFlash(formatActionError("Could not update user status", error));
@@ -275,6 +300,10 @@ export function UsersSection({ users, onUsersUpdated, onFlash }: UsersSectionPro
     return (
         <UsersPage
             users={users}
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={totalItems}
+            onPageChange={onPageChange}
             onCreateUser={createAdminUser}
             onUpdateRole={changeUserRole}
             onUpdateProfile={changeUserProfile}

@@ -1,18 +1,30 @@
-import { useCallback, useEffect, useEffectEvent, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
     deleteComment,
-    getEventFeedback,
+    getEventCommentsPage,
     getEventRegistrationCount,
+    getEventReviewsPage,
+    getEventsPage,
     loadPublicData,
     submitEventComment,
     submitEventRating,
     updateComment,
     updateEventReview,
 } from "../services/api.ts";
-import { AuthenticatedUser, CategoryRecord, EventRecord, VenueRecord } from "../types.ts";
+import {
+    AuthenticatedUser,
+    BackendCategory,
+    BackendVenue,
+    CategoryRecord,
+    EventRecord,
+    EventReview,
+    PageParams,
+    VenueRecord,
+} from "../types.ts";
 import { getErrorMessage, resolveUserLogins } from "./helpers.ts";
-import { mapCatalogData, mapEventFeedback } from "./catalogMappers.ts";
+import { mapCatalogData } from "./catalogMappers.ts";
 import { PublicDataResponse } from "./types.ts";
+import { useServerPage } from "./useServerPage.ts";
 
 function mergePreservedAttendees(
     nextEvents: EventRecord[],
@@ -43,9 +55,6 @@ function applyResolvedOrganizers(
 
 interface UseCatalogDataParams {
     flash: (message: string) => void;
-    isRegistered: boolean;
-    canModerate: boolean;
-    page: string;
     selectedEventId: string | null;
     user: AuthenticatedUser | null;
     registeredIds: string[];
@@ -54,9 +63,6 @@ interface UseCatalogDataParams {
 
 export function useCatalogData({
     flash,
-    isRegistered,
-    canModerate,
-    page,
     selectedEventId,
     user,
     registeredIds,
@@ -67,12 +73,64 @@ export function useCatalogData({
     const [eventsError, setEventsError] = useState("");
     const [venues, setVenues] = useState<VenueRecord[]>([]);
     const [categories, setCategories] = useState<CategoryRecord[]>([]);
+    const [categoriesById, setCategoriesById] = useState<
+        Map<number, BackendCategory>
+    >(new Map());
+    const [venuesById, setVenuesById] = useState<
+        Map<number, BackendVenue>
+    >(new Map());
     const [categoryIds, setCategoryIds] = useState<Record<string, number>>({});
+    const [ratingReloadTick, setRatingReloadTick] = useState(0);
+
+    const fetchEventsPage = useCallback(
+        async (params: PageParams) => {
+            const result = await getEventsPage(
+                params,
+                categoriesById,
+                venuesById,
+            );
+            const loginById = await resolveUserLogins(
+                result.items.flatMap((event) => event.owner ? [event.owner] : []),
+            );
+            const eventsWithOrganizers = applyResolvedOrganizers(
+                result.items,
+                loginById,
+            );
+            const registrationCounts = await Promise.all(
+                eventsWithOrganizers.map(async (event) => {
+                    try {
+                        return [
+                            event.id,
+                            await getEventRegistrationCount(event.id),
+                        ] as const;
+                    } catch {
+                        return [event.id, null] as const;
+                    }
+                }),
+            );
+            const countsByEventId = new Map(registrationCounts);
+            return {
+                ...result,
+                items: eventsWithOrganizers.map((event) => {
+                    const attendees = countsByEventId.get(event.id);
+                    return attendees == null ? event : { ...event, attendees };
+                }),
+            };
+        },
+        [categoriesById, venuesById],
+    );
+    const eventsPage = useServerPage(
+        fetchEventsPage,
+        9,
+        categoriesById.size > 0 || !eventsLoading,
+    );
 
     const applyPublicCatalog = useCallback(
         (publicData: PublicDataResponse, preserveAttendees = false) => {
             const mapped = mapCatalogData(publicData);
             setCategoryIds(mapped.categoryIds);
+            setCategoriesById(mapped.categoriesById);
+            setVenuesById(mapped.venuesById);
             setCategories(mapped.categories);
             setVenues(mapped.venues);
 
@@ -89,10 +147,11 @@ export function useCatalogData({
             ).then((loginById) => {
                 setEvents((previousEvents) => applyResolvedOrganizers(previousEvents, loginById));
             });
+            eventsPage.reload();
 
             return mapped;
         },
-        [],
+        [eventsPage.reload],
     );
 
     useEffect(() => {
@@ -139,49 +198,118 @@ export function useCatalogData({
         );
     }, []);
 
-    const loadAttendees = useEffectEvent(() => {
-        void refreshEventAttendees(events.map((event) => event.id)).catch(
-            (error: Error) => {
-                flash(`Could not load attendee counts: ${error.message}`);
-            },
-        );
-    });
-    // The following effect updates the event array.
-    // Avoid infinite loops by running the effect only when the actual event IDs change,
-    // i.e. when eventIdsKey changes.
-    const eventIdsKey = events.map((event) => event.id).sort().join(",");
-    useEffect(() => {
-        if (eventIdsKey === "") return;
-        loadAttendees();
-    }, [isRegistered, canModerate, eventIdsKey, page]);
-
-    const refreshEventFeedback = useCallback(
-        async (eventId: string) => {
-            const response = await getEventFeedback(eventId);
-            const loginById = await resolveUserLogins([
-                ...response.comments.map((comment) => comment.authorId),
-                ...response.reviews.map((review) => review.authorId),
-            ]);
-            const { feedback, rating } = mapEventFeedback(
-                response,
-                user,
-                loginById,
+    const commentsFetcher = useCallback(
+        async (params: PageParams) => {
+            const result = await getEventCommentsPage(selectedEventId!, params);
+            const loginById = await resolveUserLogins(
+                result.items.map((comment) => comment.authorId),
             );
-            setEvents((prev) =>
-                prev.map((event) =>
-                    event.id === eventId ? { ...event, reviews: feedback, rating } : event
-                )
-            );
+            return {
+                ...result,
+                items: result.items.map((comment): EventReview => ({
+                    id: `comment-${comment.id}`,
+                    commentId: comment.id,
+                    comment: comment.body,
+                    rating: null,
+                    authorId: comment.authorId,
+                    author: comment.authorId === user?.id
+                        ? user.login
+                        : loginById.get(comment.authorId) ?? "Attendee",
+                })),
+            };
         },
-        [user],
+        [selectedEventId, user],
+    );
+    const commentsPage = useServerPage(
+        commentsFetcher,
+        5,
+        Boolean(selectedEventId),
+    );
+
+    const reviewsFetcher = useCallback(
+        async (params: PageParams) => {
+            const result = await getEventReviewsPage(selectedEventId!, params);
+            const loginById = await resolveUserLogins(
+                result.items.map((review) => review.authorId),
+            );
+            return {
+                ...result,
+                items: result.items.map((review): EventReview => ({
+                    id: `review-${review.id}`,
+                    reviewId: review.id,
+                    rating: review.rating,
+                    comment: "",
+                    commentId: null,
+                    authorId: review.authorId,
+                    author: review.authorId === user?.id
+                        ? user.login
+                        : loginById.get(review.authorId) ?? "Attendee",
+                })),
+            };
+        },
+        [selectedEventId, user],
+    );
+    const reviewsPage = useServerPage(
+        reviewsFetcher,
+        5,
+        Boolean(selectedEventId),
     );
 
     useEffect(() => {
         if (!selectedEventId) return;
-        refreshEventFeedback(selectedEventId).catch((error: Error) => {
-            flash(`Could not load event feedback: ${error.message}`);
+        if (commentsPage.error) {
+            flash(`Could not load event comments: ${commentsPage.error}`);
+        }
+    }, [commentsPage.error, flash, selectedEventId]);
+
+    useEffect(() => {
+        if (!selectedEventId) return;
+        if (reviewsPage.error) {
+            flash(`Could not load event reviews: ${reviewsPage.error}`);
+        }
+    }, [reviewsPage.error, flash, selectedEventId]);
+
+    const loadOverallEventRating = useCallback(async (eventId: string) => {
+        const pageSize = 100;
+        const firstPage = await getEventReviewsPage(eventId, {
+            page: 1,
+            pageSize,
         });
-    }, [selectedEventId, refreshEventFeedback, flash]);
+        const ratings = firstPage.items.map((review) => review.rating);
+        for (let page = 2; page <= firstPage.totalPages; page++) {
+            const result = await getEventReviewsPage(eventId, {
+                page,
+                pageSize,
+            });
+            ratings.push(...result.items.map((review) => review.rating));
+        }
+        return ratings.length === 0 ? null : ratings.reduce((total, rating) => total + rating, 0) /
+            ratings.length;
+    }, []);
+
+    useEffect(() => {
+        if (!selectedEventId) return;
+        let active = true;
+        loadOverallEventRating(selectedEventId)
+            .then((rating) => {
+                if (!active) return;
+                setEvents((previousEvents) =>
+                    previousEvents.map((event) =>
+                        event.id === selectedEventId ? { ...event, rating } : event
+                    )
+                );
+            })
+            .catch((error: unknown) => {
+                if (active) {
+                    flash(
+                        `Could not load event rating: ${getErrorMessage(error)}`,
+                    );
+                }
+            });
+        return () => {
+            active = false;
+        };
+    }, [flash, loadOverallEventRating, ratingReloadTick, selectedEventId]);
 
     async function submitEventReview(
         eventId: string,
@@ -192,38 +320,27 @@ export function useCatalogData({
         const event = events.find((item) => item.id === eventId);
         if (!event || new Date(event.end).getTime() >= currentTime) return;
 
-        async function refreshAfterSubmitError(originalError: unknown) {
-            try {
-                await refreshEventFeedback(eventId);
-            } catch (refreshError) {
-                flash(
-                    `Could not save your review or refresh feedback: ${
-                        getErrorMessage(refreshError)
-                    }`,
-                );
-                return;
-            }
-            flash(
-                `Could not save your review: ${getErrorMessage(originalError)}`,
-            );
-        }
-
         try {
             await Promise.all([
                 submitEventComment(eventId, comment),
                 submitEventRating(eventId, rating),
             ]);
-            await refreshEventFeedback(eventId);
+            commentsPage.reload();
+            reviewsPage.reload();
+            setRatingReloadTick((tick) => tick + 1);
             flash("Your rating and comment have been posted.");
         } catch (error) {
-            await refreshAfterSubmitError(error);
+            commentsPage.reload();
+            reviewsPage.reload();
+            setRatingReloadTick((tick) => tick + 1);
+            flash(`Could not save your review: ${getErrorMessage(error)}`);
         }
     }
 
     async function editEventComment(commentId: number, body: string) {
         try {
             await updateComment(commentId, body);
-            if (selectedEventId) await refreshEventFeedback(selectedEventId);
+            commentsPage.reload();
             flash("Comment updated.");
         } catch (error) {
             flash(
@@ -235,7 +352,8 @@ export function useCatalogData({
     async function editEventReview(reviewId: number, rating: number) {
         try {
             await updateEventReview(reviewId, rating);
-            if (selectedEventId) await refreshEventFeedback(selectedEventId);
+            reviewsPage.reload();
+            setRatingReloadTick((tick) => tick + 1);
             flash("Rating updated.");
         } catch (error) {
             flash(
@@ -245,13 +363,14 @@ export function useCatalogData({
     }
 
     async function removeEventReview(eventId: string, reviewId: string) {
-        const commentId = events
-            .find((item) => item.id === eventId)
-            ?.reviews.find((review) => review.id === reviewId)?.commentId;
+        const commentId = selectedEventId === eventId
+            ? commentsPage.items.find((review) => review.id === reviewId)
+                ?.commentId
+            : null;
         if (commentId == null) return;
         try {
             await deleteComment(commentId);
-            await refreshEventFeedback(eventId);
+            commentsPage.reload();
             flash("Comment removed.");
         } catch (error) {
             flash(
@@ -263,6 +382,7 @@ export function useCatalogData({
     return {
         events,
         setEvents,
+        eventsPage,
         eventsLoading,
         eventsError,
         venues,
@@ -270,6 +390,8 @@ export function useCatalogData({
         categoryIds,
         applyPublicCatalog,
         refreshEventAttendees,
+        commentsPage,
+        reviewsPage,
         currentTime,
         submitEventReview,
         removeEventReview,

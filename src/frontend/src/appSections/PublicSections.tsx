@@ -1,6 +1,6 @@
 import { AuthPage } from "../pages/AuthPage.tsx";
 import { EventDetail } from "../pages/EventDetailPage.tsx";
-import { EventRecord } from "../types.ts";
+import { EventFeedbackPage, EventRecord } from "../types.ts";
 
 export interface AuthSectionProps {
     mode: "login" | "register";
@@ -38,6 +38,8 @@ export function AuthSection({
 
 export interface EventDetailSectionProps {
     event: EventRecord;
+    commentsPage: EventFeedbackPage;
+    reviewsPage: EventFeedbackPage;
     registered: boolean;
     paymentPending: boolean;
     currentTime: number;
@@ -57,6 +59,8 @@ export interface EventDetailSectionProps {
 
 export function EventDetailSection({
     event,
+    commentsPage,
+    reviewsPage,
     registered,
     paymentPending,
     currentTime,
@@ -72,6 +76,8 @@ export function EventDetailSection({
     return (
         <EventDetail
             event={event}
+            commentsPage={commentsPage}
+            reviewsPage={reviewsPage}
             registered={registered}
             paymentPending={paymentPending}
             currentTime={currentTime}

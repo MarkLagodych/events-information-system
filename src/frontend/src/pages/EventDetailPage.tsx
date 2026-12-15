@@ -1,6 +1,7 @@
 import { SubmitEvent, useState } from "react";
 import { formatEventDate } from "../services/eventMapper.ts";
-import { EventRecord } from "../types.ts";
+import { EventFeedbackPage, EventRecord } from "../types.ts";
+import { PaginationControls } from "../components/Pagination.tsx";
 import {
     buttonPrimary,
     buttonSecondary,
@@ -146,8 +147,19 @@ function ReviewCard(
 }
 
 function ReviewList(
-    { reviews, currentUserId, canModerate, onRemoveReview, onEditComment, onEditReview }: {
+    {
+        reviews,
+        loading,
+        emptyMessage,
+        currentUserId,
+        canModerate,
+        onRemoveReview,
+        onEditComment,
+        onEditReview,
+    }: {
         reviews: EventRecord["reviews"];
+        loading: boolean;
+        emptyMessage: string;
         currentUserId?: string;
         canModerate: boolean;
         onRemoveReview: (reviewId: string) => void;
@@ -168,7 +180,11 @@ function ReviewList(
                     onEditReview={onEditReview}
                 />
             ))}
-            {reviews.length === 0 && <p className="mt-3 text-sm text-slate-500">No reviews yet.</p>}
+            {reviews.length === 0 && (
+                <p className="mt-3 text-sm text-slate-500">
+                    {loading ? "Loading..." : emptyMessage}
+                </p>
+            )}
         </div>
     );
 }
@@ -182,7 +198,8 @@ function CommentsAndRatings(
         onRatingChange,
         onCommentChange,
         onSubmit,
-        reviews,
+        commentsPage,
+        reviewsPage,
         currentUserId,
         canModerate,
         onRemoveReview,
@@ -196,7 +213,8 @@ function CommentsAndRatings(
         onRatingChange: (rating: string) => void;
         onCommentChange: (comment: string) => void;
         onSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
-        reviews: EventRecord["reviews"];
+        commentsPage: EventFeedbackPage;
+        reviewsPage: EventFeedbackPage;
         currentUserId?: string;
         canModerate: boolean;
         onRemoveReview: (reviewId: string) => void;
@@ -226,14 +244,44 @@ function CommentsAndRatings(
                     Only registered attendees can leave a review.
                 </p>
             )}
-            <ReviewList
-                reviews={reviews}
-                currentUserId={currentUserId}
-                canModerate={canModerate}
-                onRemoveReview={onRemoveReview}
-                onEditComment={onEditComment}
-                onEditReview={onEditReview}
-            />
+            <section className="mt-6 border-t border-slate-200 pt-5">
+                <h4 className="font-bold">Comments</h4>
+                <ReviewList
+                    reviews={commentsPage.items}
+                    loading={commentsPage.loading}
+                    emptyMessage="No comments yet."
+                    currentUserId={currentUserId}
+                    canModerate={canModerate}
+                    onRemoveReview={onRemoveReview}
+                    onEditComment={onEditComment}
+                    onEditReview={onEditReview}
+                />
+                <PaginationControls
+                    currentPage={commentsPage.page}
+                    totalPages={commentsPage.totalPages}
+                    totalItems={commentsPage.totalItems}
+                    onPageChange={commentsPage.setPage}
+                />
+            </section>
+            <section className="mt-6 border-t border-slate-200 pt-5">
+                <h4 className="font-bold">Ratings</h4>
+                <ReviewList
+                    reviews={reviewsPage.items}
+                    loading={reviewsPage.loading}
+                    emptyMessage="No ratings yet."
+                    currentUserId={currentUserId}
+                    canModerate={canModerate}
+                    onRemoveReview={onRemoveReview}
+                    onEditComment={onEditComment}
+                    onEditReview={onEditReview}
+                />
+                <PaginationControls
+                    currentPage={reviewsPage.page}
+                    totalPages={reviewsPage.totalPages}
+                    totalItems={reviewsPage.totalItems}
+                    onPageChange={reviewsPage.setPage}
+                />
+            </section>
         </div>
     );
 }
@@ -241,6 +289,8 @@ function CommentsAndRatings(
 export function EventDetail(
     {
         event,
+        commentsPage,
+        reviewsPage,
         registered,
         paymentPending,
         onBack,
@@ -254,6 +304,8 @@ export function EventDetail(
         currentTime,
     }: {
         event: EventRecord;
+        commentsPage: EventFeedbackPage;
+        reviewsPage: EventFeedbackPage;
         registered: boolean;
         paymentPending: boolean;
         onBack: () => void;
@@ -398,7 +450,8 @@ export function EventDetail(
                         onRatingChange={setReviewRating}
                         onCommentChange={setReviewComment}
                         onSubmit={submitReview}
-                        reviews={event.reviews}
+                        commentsPage={commentsPage}
+                        reviewsPage={reviewsPage}
                         currentUserId={currentUserId}
                         canModerate={canModerate}
                         onRemoveReview={onRemoveReview}

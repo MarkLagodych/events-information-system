@@ -47,19 +47,32 @@ export function App() {
     }, [routerNavigate]);
 
     const auth = useAuthSession(flash, navigate);
-    const { users, setUsers } = useAdminUsers(auth.isAdmin, page, flash);
+    const usersPage = useAdminUsers(auth.isAdmin, page, flash);
     const catalog = useCatalogData({
         flash,
-        isRegistered: auth.isRegistered,
-        canModerate: auth.canModerate,
-        page,
         selectedEventId,
         user: auth.user,
         registeredIds: auth.registeredIds,
         currentTime,
     });
+    const updateCatalogEvents = useCallback(
+        (nextEvents: Parameters<typeof catalog.setEvents>[0]) => {
+            catalog.setEvents(nextEvents);
+            catalog.eventsPage.reload();
+        },
+        [catalog.setEvents, catalog.eventsPage.reload],
+    );
+    const registrationEvents = useMemo(() => {
+        const eventsById = new Map(
+            catalog.events.map((event) => [event.id, event] as const),
+        );
+        for (const event of catalog.eventsPage.items) {
+            eventsById.set(event.id, event);
+        }
+        return [...eventsById.values()];
+    }, [catalog.events, catalog.eventsPage.items]);
     const registration = useEventRegistration({
-        events: catalog.events,
+        events: registrationEvents,
         isRegistered: auth.isRegistered,
         registeredIds: auth.registeredIds,
         registrationIds: auth.registrationIds,
@@ -68,7 +81,7 @@ export function App() {
         setCalendarIds: auth.setCalendarIds,
         setRegistrationIds: auth.setRegistrationIds,
         setPendingPaymentIds: auth.setPendingPaymentIds,
-        setEvents: catalog.setEvents,
+        setEvents: updateCatalogEvents,
         refreshEventAttendees: catalog.refreshEventAttendees,
         currentTime,
         flash,
@@ -84,10 +97,20 @@ export function App() {
     });
 
     const displayEvents = useMemo(
-        () => resolveDisplayEvents(catalog.events, auth.user, users),
-        [catalog.events, auth.user, users],
+        () =>
+            resolveDisplayEvents(
+                catalog.eventsPage.items,
+                auth.user,
+                usersPage.items,
+            ),
+        [catalog.eventsPage.items, auth.user, usersPage.items],
     );
-    const selectedEvent = displayEvents.find((event) => event.id === selectedEventId);
+    const catalogDisplayEvents = useMemo(
+        () => resolveDisplayEvents(catalog.events, auth.user, usersPage.items),
+        [catalog.events, auth.user, usersPage.items],
+    );
+    const selectedEvent = displayEvents.find((event) => event.id === selectedEventId) ??
+        catalogDisplayEvents.find((event) => event.id === selectedEventId);
     const visibleEvents = useMemo(
         () =>
             filterVisibleEvents(
@@ -131,12 +154,18 @@ export function App() {
                     authBusy={auth.authBusy}
                     authError={auth.authError}
                     events={catalog.events}
+                    eventsPage={catalog.eventsPage}
                     visibleEvents={visibleEvents}
                     selectedEvent={selectedEvent}
+                    commentsPage={catalog.commentsPage}
+                    reviewsPage={catalog.reviewsPage}
                     eventsLoading={catalog.eventsLoading}
                     eventsError={catalog.eventsError}
                     venues={catalog.venues}
-                    users={users}
+                    users={usersPage.items}
+                    currentPage={usersPage.page}
+                    totalPages={usersPage.totalPages}
+                    totalItems={usersPage.totalItems}
                     categories={catalog.categories}
                     pendingEvents={moderation.pendingEvents}
                     suggestions={moderation.suggestions}
@@ -159,10 +188,11 @@ export function App() {
                     onEditComment={catalog.editEventComment}
                     onEditReview={catalog.editEventReview}
                     onSubmitSuggestion={moderation.submitSuggestion}
-                    onEventsUpdated={catalog.setEvents}
+                    onEventsUpdated={updateCatalogEvents}
                     onRefreshMyEvents={moderation.refreshMyEventRequests}
                     onRefreshModerationData={moderation.refreshModerationData}
-                    onUsersUpdated={setUsers}
+                    onPageChange={usersPage.setPage}
+                    onReloadUsers={usersPage.reload}
                     onQueryChange={setQuery}
                     onCategoryChange={setCategory}
                     onFlash={flash}

@@ -12,6 +12,10 @@ import { buttonPrimary } from "../components/utils.tsx";
 
 type UsersPageProps = {
     users: UserRecord[];
+    currentPage: number;
+    totalPages: number;
+    totalItems: number;
+    onPageChange: (page: number) => void;
     onCreateUser: (user: NewUserDraft) => void;
     onUpdateRole: (user: UserRecord, role: "USER" | "MODERATOR") => void;
     onToggleActive: (user: UserRecord) => void;
@@ -20,6 +24,10 @@ type UsersPageProps = {
 
 export function UsersPage({
     users,
+    currentPage,
+    totalPages,
+    totalItems,
+    onPageChange,
     onCreateUser,
     onUpdateRole,
     onToggleActive,
@@ -99,6 +107,10 @@ export function UsersPage({
             )}
             <UsersTable
                 users={users}
+                currentPage={currentPage}
+                totalPages={totalPages}
+                totalItems={totalItems}
+                onPageChange={onPageChange}
                 onEdit={openProfileEditor}
                 onUpdateRole={onUpdateRole}
                 onToggleActive={onToggleActive}
