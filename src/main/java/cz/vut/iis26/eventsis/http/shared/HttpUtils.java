@@ -37,6 +37,12 @@ public final class HttpUtils {
             );
         }
 
+        if ((long) page * size > Integer.MAX_VALUE) {
+            throw new IllegalFieldValueException(
+                "Page offset exceeds the maximum supported value."
+            );
+        }
+
         Set<String> allowedFields = Set.of(allowedSortFields);
 
         if (!allowedFields.contains(primarySortBy)) {

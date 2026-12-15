@@ -77,6 +77,22 @@ class HttpUtilsTest {
         );
     }
 
+    @Test
+    void shouldRejectOffsetOverflow() {
+        assertThrows(
+            IllegalFieldValueException.class,
+            () -> HttpUtils.createPageable(
+                Integer.MAX_VALUE,
+                100,
+                "title",
+                "id",
+                true,
+                "title",
+                "id"
+            )
+        );
+    }
+
     @ParameterizedTest
     @CsvSource({
         "-1, 20",
