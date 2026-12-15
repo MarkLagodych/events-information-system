@@ -11,12 +11,13 @@ import cz.vut.iis26.eventsis.domain.shared.exceptions.IllegalFieldValueException
 import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceConflictException;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.UnauthorizedException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
-import java.util.List;
 
 @Service
 public class EventRegistrationService {
@@ -128,11 +129,12 @@ public class EventRegistrationService {
 
     @Transactional(readOnly = true)
     @PreAuthorize("isAuthenticated()")
-    public List<GetEventRegistrationModel> getUserOrAllEventRegistrations(
-        boolean mine
+    public Page<GetEventRegistrationModel> getUserOrAllEventRegistrations(
+        boolean mine,
+        Pageable pageable
     ) {
         if (mine) {
-            return repository.findAllByUserId(currentUser.getId());
+            return repository.findAllByUserId(currentUser.getId(), pageable);
         }
 
         if (!currentUser.hasAnyRole(UserRole.ADMIN)) {
@@ -141,12 +143,12 @@ public class EventRegistrationService {
             );
         }
 
-        return repository.findAll();
+        return repository.findAll(pageable);
     }
 
     @Transactional(readOnly = true)
     @PreAuthorize("isAuthenticated()")
-    public List<GetEventRegistrationModel> getEventRegistrations(Long eventId) {
+    public Page<GetEventRegistrationModel> getEventRegistrations(Long eventId, Pageable pageable) {
         GetEventModel event = eventRepository
             .findById(eventId)
             .orElseThrow(
@@ -168,7 +170,7 @@ public class EventRegistrationService {
             );
         }
 
-        return repository.findAllByEventId(eventId);
+        return repository.findAllByEventId(eventId, pageable);
     }
 
     @Transactional(readOnly = true)
@@ -235,11 +237,11 @@ public class EventRegistrationService {
                 )
             );
         boolean isOwner = currentUser.getId().equals(registration.getUserId());
-        boolean isAdmin = currentUser.hasAnyRole(UserRole.ADMIN);
+        boolean isAdminOrModerator = currentUser.hasAnyRole(UserRole.ADMIN, UserRole.MODERATOR);
 
-        if (!isOwner && !isAdmin) {
+        if (!isOwner && !isAdminOrModerator) {
             throw new UnauthorizedException(
-                "Only the registration owner or administrator can confirm payment."
+                "Only the registration owner, administrator or moderator can confirm payment."
             );
         }
 

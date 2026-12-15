@@ -6,9 +6,8 @@ import cz.vut.iis26.eventsis.domain.event_registration.GetEventRegistrationModel
 import cz.vut.iis26.eventsis.http.event_registration.dto.response.ConfirmEventRegistrationResponseDto;
 import cz.vut.iis26.eventsis.http.event_registration.dto.response.CreatedEventRegistrationResponseDto;
 import cz.vut.iis26.eventsis.http.event_registration.dto.response.GetEventRegistrationResponseDto;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
-
-import java.util.List;
 
 @Component
 public class EventRegistrationPresentationMapperImpl
@@ -49,13 +48,10 @@ public class EventRegistrationPresentationMapperImpl
     }
 
     @Override
-    public List<GetEventRegistrationResponseDto> toGetResponseList(
-        List<GetEventRegistrationModel> models
+    public Page<GetEventRegistrationResponseDto> toGetResponseList(
+        Page<GetEventRegistrationModel> models
     ) {
-        return models
-            .stream()
-            .map(this::toGetResponse)
-            .toList();
+        return models.map(this::toGetResponse);
     }
 
     @Override

@@ -2,6 +2,7 @@ package cz.vut.iis26.eventsis.http.user;
 
 import cz.vut.iis26.eventsis.domain.user.UserModel;
 import cz.vut.iis26.eventsis.domain.user.UserService;
+import cz.vut.iis26.eventsis.http.shared.HttpUtils;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalCreatedDto;
 import cz.vut.iis26.eventsis.http.shared.dtos.GlobalOkDto;
 import cz.vut.iis26.eventsis.http.user.dto.request.ChangeUserRoleRequestDto;
@@ -12,10 +13,11 @@ import cz.vut.iis26.eventsis.http.user.dto.response.PublicUserResponseDto;
 import cz.vut.iis26.eventsis.http.user.mapper.UserPresentationMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -57,7 +59,8 @@ public class UserController {
             "Public user profile retrieved successfully",
             new PublicUserResponseDto(
                 user.getId(),
-                user.getLogin()
+                user.getLogin(),
+                user.getEmail()
             ),
             request.getRequestURI()
         );
@@ -66,13 +69,40 @@ public class UserController {
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
     public GlobalOkDto getAllUsers(
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "20") int size,
+        @RequestParam(defaultValue = "login") String primarySortBy,
+        @RequestParam(defaultValue = "id") String secondarySortBy,
+        @RequestParam(defaultValue = "true") boolean ascending,
         HttpServletRequest request
     ) {
-        List<UserModel> users = service.getAll();
+        Pageable pageable = HttpUtils.createPageable(
+            page, size, primarySortBy, secondarySortBy, ascending,
+            "id", "login", "email", "role", "active"
+        );
+
+        Page<UserModel> users = service.getAll(pageable);
 
         return new GlobalOkDto(
             "Users retrieved successfully",
             users,
+            request.getRequestURI()
+        );
+    }
+
+    @PatchMapping("/me")
+    @ResponseStatus(HttpStatus.OK)
+    public GlobalOkDto updateMe(
+        @Valid @RequestBody UpdateUserProfileRequestDto dto,
+        HttpServletRequest request
+    ) {
+        return new GlobalOkDto(
+            "User profile updated successfully",
+            service.updateMe(
+                dto.getEmail(),
+                dto.getLogin(),
+                dto.getPassword()
+            ),
             request.getRequestURI()
         );
     }

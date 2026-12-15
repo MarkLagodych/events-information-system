@@ -7,9 +7,10 @@ import cz.vut.iis26.eventsis.domain.venue.args.ApproveVenueRepositoryArgs;
 import cz.vut.iis26.eventsis.domain.venue.args.CreateVenueRepositoryArgs;
 import cz.vut.iis26.eventsis.domain.venue.args.PatchVenueRepositoryArgs;
 import cz.vut.iis26.eventsis.domain.venue.args.RejectVenueRepositoryArgs;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -26,35 +27,39 @@ public class PersistentVenueRepository implements VenueRepository {
     }
 
     @Override
-    public List<ApprovedVenueModel> findAllApproved() {
-        return jpaVenueRepository.findByStatus(ApprovalStatus.APPROVED).stream()
-            .map(mapper::toDomainApproved)
-            .toList();
+    public Page<ApprovedVenueModel> findAllApproved(Pageable pageable) {
+        return jpaVenueRepository
+            .findByStatus(ApprovalStatus.APPROVED, pageable)
+            .map(mapper::toDomainApproved);
     }
 
     @Override
-    public List<VenueModel> findAll() {
-        return jpaVenueRepository.findAll().stream().map(mapper::toDomain).toList();
+    public Page<VenueModel> findAll(Pageable pageable) {
+        return jpaVenueRepository
+            .findAll(pageable)
+            .map(mapper::toDomain);
     }
 
     @Override
-    public List<VenueModel> findAllByProposedById(UUID proposedById) {
-        return jpaVenueRepository.findByProposedById(proposedById).stream()
-            .map(mapper::toDomain)
-            .toList();
+    public Page<VenueModel> findAllByProposedById(UUID proposedById, Pageable pageable) {
+        return jpaVenueRepository
+            .findByProposedById(proposedById, pageable)
+            .map(mapper::toDomain);
     }
 
     @Override
-    public List<VenueModel> findAllByStatus(ApprovalStatus status) {
-        return jpaVenueRepository.findByStatus(status).stream().map(mapper::toDomain).toList();
+    public Page<VenueModel> findAllByStatus(ApprovalStatus status, Pageable pageable) {
+        return jpaVenueRepository
+            .findByStatus(status, pageable)
+            .map(mapper::toDomain);
     }
 
     @Override
-    public List<VenueModel> findAllByProposedByIdAndStatus(
-        UUID proposedById, ApprovalStatus status) {
-        return jpaVenueRepository.findByProposedByIdAndStatus(proposedById, status).stream()
-            .map(mapper::toDomain)
-            .toList();
+    public Page<VenueModel> findAllByProposedByIdAndStatus(
+        UUID proposedById, ApprovalStatus status, Pageable pageable) {
+        return jpaVenueRepository
+            .findByProposedByIdAndStatus(proposedById, status, pageable)
+            .map(mapper::toDomain);
     }
 
     @Override

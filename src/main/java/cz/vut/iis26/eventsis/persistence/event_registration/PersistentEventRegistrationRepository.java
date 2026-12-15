@@ -1,17 +1,17 @@
 package cz.vut.iis26.eventsis.persistence.event_registration;
 
-import cz.vut.iis26.eventsis.domain.event_registration.args.CreateEventRegistrationRepositoryArgs;
 import cz.vut.iis26.eventsis.domain.event_registration.CreatedEventRegistrationModel;
 import cz.vut.iis26.eventsis.domain.event_registration.EventRegistrationRepository;
 import cz.vut.iis26.eventsis.domain.event_registration.GetEventRegistrationModel;
+import cz.vut.iis26.eventsis.domain.event_registration.args.CreateEventRegistrationRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Component;
 
 import java.time.Instant;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-
-import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
-import org.springframework.stereotype.Component;
 
 @Component
 public class PersistentEventRegistrationRepository implements EventRegistrationRepository {
@@ -38,18 +38,22 @@ public class PersistentEventRegistrationRepository implements EventRegistrationR
     }
 
     @Override
-    public List<GetEventRegistrationModel> findAll() {
-        return jpaRepository.findAll().stream().map(mapper::toDomain).toList();
+    public Page<GetEventRegistrationModel> findAll(Pageable pageable) {
+        return jpaRepository
+            .findAll(pageable)
+            .map(mapper::toDomain);
     }
 
     @Override
-    public List<GetEventRegistrationModel> findAllByUserId(UUID userId) {
-        return jpaRepository.findByUserId(userId).stream().map(mapper::toDomain).toList();
+    public Page<GetEventRegistrationModel> findAllByUserId(UUID userId, Pageable pageable) {
+        return jpaRepository.findByUserId(userId, pageable).map(mapper::toDomain);
     }
 
     @Override
-    public List<GetEventRegistrationModel> findAllByEventId(Long eventId) {
-        return jpaRepository.findByEventId(eventId).stream().map(mapper::toDomain).toList();
+    public Page<GetEventRegistrationModel> findAllByEventId(Long eventId, Pageable pageable) {
+        return jpaRepository
+            .findByEventId(eventId, pageable)
+            .map(mapper::toDomain);
     }
 
     @Override

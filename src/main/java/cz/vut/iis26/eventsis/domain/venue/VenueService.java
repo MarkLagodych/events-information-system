@@ -10,11 +10,11 @@ import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
 import cz.vut.iis26.eventsis.domain.shared.exceptions.UnauthorizedException;
 import cz.vut.iis26.eventsis.domain.venue.args.*;
 import cz.vut.iis26.eventsis.domain.venue.mapper.VenueDomainMapper;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 public class VenueService {
@@ -37,8 +37,8 @@ public class VenueService {
     }
 
     @Transactional(readOnly = true)
-    public List<ApprovedVenueModel> getAllApproved() {
-        return repository.findAllApproved();
+    public Page<ApprovedVenueModel> getAllApproved(Pageable pageable) {
+        return repository.findAllApproved(pageable);
     }
 
     @Transactional(readOnly = true)
@@ -65,15 +65,16 @@ public class VenueService {
 
     @Transactional(readOnly = true)
     @PreAuthorize("isAuthenticated()")
-    public List<VenueModel> getUserOrAll(GetUserOrAllVenuesArgs args) {
+    public Page<VenueModel> getUserOrAll(GetUserOrAllVenuesArgs args, Pageable pageable) {
         if (args.isMine()) {
             if (args.getStatus() == null) {
-                return repository.findAllByProposedById(currentUser.getId());
+                return repository.findAllByProposedById(currentUser.getId(), pageable);
             }
 
             return repository.findAllByProposedByIdAndStatus(
                 currentUser.getId(),
-                args.getStatus()
+                args.getStatus(),
+                pageable
             );
         }
 
@@ -84,10 +85,10 @@ public class VenueService {
         }
 
         if (args.getStatus() == null) {
-            return repository.findAll();
+            return repository.findAll(pageable);
         }
 
-        return repository.findAllByStatus(args.getStatus());
+        return repository.findAllByStatus(args.getStatus(), pageable);
     }
 
     @Transactional(readOnly = true)

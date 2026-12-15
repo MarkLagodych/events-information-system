@@ -1,17 +1,18 @@
 package cz.vut.iis26.eventsis.persistence.review;
 
-import cz.vut.iis26.eventsis.domain.review.args.CreateReviewRepositoryArgs;
 import cz.vut.iis26.eventsis.domain.review.CreatedReviewModel;
 import cz.vut.iis26.eventsis.domain.review.GetReviewModel;
-import cz.vut.iis26.eventsis.domain.review.args.PatchReviewRepositoryArgs;
 import cz.vut.iis26.eventsis.domain.review.PatchedReviewModel;
 import cz.vut.iis26.eventsis.domain.review.ReviewRepository;
-import java.util.List;
+import cz.vut.iis26.eventsis.domain.review.args.CreateReviewRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.review.args.PatchReviewRepositoryArgs;
+import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Component;
+
 import java.util.Optional;
 import java.util.UUID;
-
-import cz.vut.iis26.eventsis.domain.shared.exceptions.ResourceNotFoundException;
-import org.springframework.stereotype.Component;
 
 @Component
 public class PersistentReviewRepository implements ReviewRepository {
@@ -31,8 +32,10 @@ public class PersistentReviewRepository implements ReviewRepository {
     }
 
     @Override
-    public List<GetReviewModel> findByEventId(Long eventId) {
-        return jpaRepo.findByEventId(eventId).stream().map(mapper::toDomain).toList();
+    public Page<GetReviewModel> findByEventId(Long eventId, Pageable pageable) {
+        return jpaRepo
+            .findByEventId(eventId, pageable)
+            .map(mapper::toDomain);
     }
 
     @Override

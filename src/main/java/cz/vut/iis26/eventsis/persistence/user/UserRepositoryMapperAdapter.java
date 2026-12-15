@@ -5,9 +5,10 @@ import cz.vut.iis26.eventsis.domain.user.*;
 import cz.vut.iis26.eventsis.domain.user.args.CreateUserRepositoryArgs;
 import cz.vut.iis26.eventsis.domain.user.args.PatchUserRoleRepositoryArgs;
 import cz.vut.iis26.eventsis.domain.user.args.UpdateUserProfileRepositoryArgs;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -40,26 +41,8 @@ public class UserRepositoryMapperAdapter implements UserRepository {
     }
 
     @Override
-    public Optional<UserModel> findByLogin(String login) {
-        return repository
-            .findByLogin(login)
-            .map(mapper::toModel);
-    }
-
-    @Override
-    public Optional<UserModel> findByEmail(String email) {
-        return repository
-            .findByEmail(email)
-            .map(mapper::toModel);
-    }
-
-    @Override
-    public List<UserModel> findAll() {
-        return repository
-            .findAll()
-            .stream()
-            .map(mapper::toModel)
-            .toList();
+    public Page<UserModel> findAll(Pageable pageable) {
+        return repository.findAll(pageable).map(mapper::toModel);
     }
 
     @Override
@@ -75,6 +58,10 @@ public class UserRepositoryMapperAdapter implements UserRepository {
 
         if (args.getLogin() != null) {
             entity.changeLogin(args.getLogin());
+        }
+
+        if (args.getPasswordHash() != null) {
+            entity.changePasswordHash(args.getPasswordHash());
         }
 
         return mapper.toModel(repository.saveAndFlush(entity));
@@ -108,11 +95,6 @@ public class UserRepositoryMapperAdapter implements UserRepository {
         existing.changeRole(args.getRole());
 
         repository.saveAndFlush(existing);
-    }
-
-    @Override
-    public boolean existsById(UUID id) {
-        return repository.existsById(id);
     }
 
     @Override
