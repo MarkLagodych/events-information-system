@@ -1,11 +1,12 @@
 import { type SubmitEvent, useState } from "react";
-import { categoryAndDescendantIds, type CategoryRecord } from "../../../entities/catalog";
+import {
+    categoryAndDescendantIds,
+    CategorySelector,
+    type CategoryRecord,
+} from "../../../entities/catalog";
 import { Button } from "../../../shared/ui/atoms/Button";
 import { Input } from "../../../shared/ui/atoms/Input";
-import { Select } from "../../../shared/ui/atoms/Select";
 import { Field } from "../../../shared/ui/molecules/Field";
-import { PaginationControls } from "../../../shared/ui/molecules/Pagination";
-import { useLocalPage } from "../../../shared/api/useLocalPage";
 import { cardClass } from "../../../shared/ui/styles";
 import { deleteCategory, updateCategory } from "../api/moderationApi";
 import { getErrorMessage } from "../../../shared/lib/errors";
@@ -20,14 +21,16 @@ interface CategoryEditorProps {
 
 function CategoryEditor({ category, categories, onSave, onCancel, busy }: CategoryEditorProps) {
     const [name, setName] = useState(category.name);
-    const [parent, setParent] = useState(category.parent == null ? "" : String(category.parent));
+    const [parentId, setParentId] = useState(category.parent);
     const excluded = categoryAndDescendantIds(category, categories);
-    const availableParents = categories.filter((item) => !excluded.has(item.id));
+    const availableParents = new Map(
+        categories.filter((item) => !excluded.has(item.id)).map((item) => [item.id, item]),
+    );
 
     function submit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
         if (name.trim()) {
-            onSave(name.trim(), parent ? Number(parent) : null);
+            onSave(name.trim(), parentId);
         }
     }
 
@@ -42,14 +45,13 @@ function CategoryEditor({ category, categories, onSave, onCancel, busy }: Catego
                 />
             </Field>
             <Field label="Parent category">
-                <Select value={parent} onChange={(event) => setParent(event.target.value)}>
-                    <option value="">No parent</option>
-                    {availableParents.map((item) => (
-                        <option key={item.id} value={item.id}>
-                            {item.name}
-                        </option>
-                    ))}
-                </Select>
+                <CategorySelector
+                    displayType="selectParent"
+                    categoriesById={availableParents}
+                    selectedId={parentId}
+                    disabled={busy}
+                    onSelect={(parent) => setParentId(parent?.id ?? null)}
+                />
             </Field>
             <div className="flex gap-2">
                 <Button variant="primary" disabled={busy} type="submit">
@@ -69,9 +71,14 @@ interface ApprovedCategoriesPanelProps {
 }
 
 export function ApprovedCategoriesPanel({ categories, refresh }: ApprovedCategoriesPanelProps) {
-    const page = useLocalPage(categories, 10);
+    const [selectedParentId, setSelectedParentId] = useState<number | null>(null);
     const [editing, setEditing] = useState<number | null>(null);
     const [busy, setBusy] = useState(false);
+    const categoriesById = new Map(categories.map((category) => [category.id, category]));
+    const parentId = selectedParentId != null && categoriesById.has(selectedParentId)
+        ? selectedParentId
+        : null;
+    const directSubcategories = categories.filter((category) => category.parent === parentId);
 
     async function perform(action: () => Promise<void>) {
         setBusy(true);
@@ -107,8 +114,27 @@ export function ApprovedCategoriesPanel({ categories, refresh }: ApprovedCategor
     return (
         <section className={`${cardClass} mt-6 p-6`}>
             <h2 className="text-xl font-black">Approved Categories</h2>
+            <div className="mt-4">
+                <Field label="Parent category">
+                    <CategorySelector
+                        displayType="selectParent"
+                        categoriesById={categoriesById}
+                        selectedId={parentId}
+                        disabled={busy}
+                        onSelect={(parent) => {
+                            setSelectedParentId(parent?.id ?? null);
+                            setEditing(null);
+                        }}
+                    />
+                </Field>
+            </div>
+            {directSubcategories.length === 0 && (
+                <p className="mt-4 text-sm text-slate-500">
+                    {parentId == null ? "No top-level categories." : "No subcategories."}
+                </p>
+            )}
             <ul className="mt-4 space-y-3">
-                {page.items.map((category) => (
+                {directSubcategories.map((category) => (
                     <li key={category.id} className="rounded-xl bg-slate-50 p-4">
                         <h3 className="font-bold">{category.name}</h3>
                         {editing === category.id
@@ -117,8 +143,7 @@ export function ApprovedCategoriesPanel({ categories, refresh }: ApprovedCategor
                                     category={category}
                                     categories={categories}
                                     onSave={(name, parent) => save(category, name, parent)}
-                                    onCancel={() =>
-                                        setEditing(null)}
+                                    onCancel={() => setEditing(null)}
                                     busy={busy}
                                 />
                             )
@@ -134,8 +159,7 @@ export function ApprovedCategoriesPanel({ categories, refresh }: ApprovedCategor
                                     <Button
                                         disabled={busy}
                                         variant="secondary"
-                                        onClick={() =>
-                                            remove(category)}
+                                        onClick={() => remove(category)}
                                     >
                                         Delete
                                     </Button>
@@ -144,7 +168,6 @@ export function ApprovedCategoriesPanel({ categories, refresh }: ApprovedCategor
                     </li>
                 ))}
             </ul>
-            <PaginationControls pagination={page} />
         </section>
     );
 }
