@@ -1,14 +1,21 @@
 # Events Information System
 
-Authors:
+Full-stack event discovery and management platform for creating, discovering, and attending events.
 
-- Patrik Bajzík (260266, xbajzip00)
-- Mark Lagodych (272020, xlagodm00)
-- Frederik Heck (260441, xheckfr00)
+Made with Java 25, TypeScript,
+Spring Boot, PostgreSQL,
+Deno, React, Tailwind, React Router, TanStack Query,
+Vite, Gradle, and Docker Compose.
 
-## Task
+The backend uses domain-driven design and hexagonal architecture.
 
-See the [Moodle course](https://moodle.vut.cz/mod/page/view.php?id=707585).
+The frontend is a single-page application (SPA) that uses feature-sliced architecture
+and atomic design.
+
+![home](./docs/screenshots/home.png)
+![event-detail](./docs/screenshots/event-detail.png)
+![event-moderation](./docs/screenshots/event-moderation.png)
+![user-management](./docs/screenshots/user-management.png)
 
 ## Build & run
 
@@ -121,5 +128,5 @@ Also, for backend development:
 ## Teacher export
 
 ```sh
-zip xbajzip00.zip $(git ls-files) -x docs/*.pdf
+zip xbajzip00.zip $(git ls-files) -x docs/**/*
 ```
